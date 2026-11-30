@@ -78,17 +78,19 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
 
 ## Skills (`.claude/skills/`)
 
-| Tarea                                                       | Skill          |
-| ----------------------------------------------------------- | -------------- |
-| Convertir el template en el proyecto real                   | `new-project`  |
-| Crear una pantalla o un componente                          | `new-page`     |
-| Conectar un endpoint (servicio, tipos, test y mock MSW)     | `api-endpoint` |
-| Añadir o cambiar textos visibles                            | `i18n`         |
-| Escribir tests unitarios                                    | `unit-testing` |
-| Escribir tests e2e                                          | `e2e-testing`  |
-| Cerrar una tarea (Definition of Done)                       | `verify`       |
-| Registrar o resolver un TODO                                | `track-todos`  |
-| Crear una skill nueva                                       | `create-skill` |
+| Tarea                                                     | Skill            |
+| --------------------------------------------------------- | ---------------- |
+| Convertir el template en el proyecto real                 | `new-project`    |
+| Crear una pantalla o un componente                        | `new-page`       |
+| Conectar un endpoint (servicio, tipos, test y mock MSW)   | `api-endpoint`   |
+| Añadir o cambiar textos visibles                          | `i18n`           |
+| Escribir tests unitarios                                  | `unit-testing`   |
+| Escribir tests e2e                                        | `e2e-testing`    |
+| Cerrar una tarea (Definition of Done)                     | `verify`         |
+| Registrar o resolver un TODO                              | `track-todos`    |
+| Definir una tarea con criterios de aceptación (backlog)   | `new-task`       |
+| Implementar una tarea del backlog (plan → código → tests) | `implement-task` |
+| Crear una skill nueva                                     | `create-skill`   |
 
 ## Antes de…
 

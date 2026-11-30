@@ -105,7 +105,8 @@ Se conservan: el interceptor (`core/interceptors/`), i18n, `shared/` (header/foo
 
 ## 6. Paso 4 — Construir los dominios
 
-Por cada dominio, en este orden:
+Si el usuario quiere planificar el trabajo, cada flujo se convierte primero en una tarea del backlog
+(skill `new-task`) y se construye con `implement-task`. Por cada dominio, en este orden:
 
 1. **Endpoints** → skill `api-endpoint` (servicio + tipos + test + mock MSW registrado).
 2. **Pantallas y componentes** → skill `new-page` (vertical slice en `pages/{domain}/`, ruta lazy).
@@ -126,7 +127,8 @@ implementa en `core/` (y en el interceptor si es HTTP) y se documenta en
   `.claude/skills/README.md` y `AGENTS.md`; `scripts/rename-project.mjs`, el script `rename` de
   `package.json` y su fila en el README. Editar `package.json` pide confirmación humana: explica
   que es la limpieza del template.
-- `docs/project/TODOS.md`: solo pendientes reales.
+- `docs/project/TODOS.md`: solo pendientes reales. `docs/project/BACKLOG.md` se conserva (vacío o
+  con las tareas creadas).
 
 ## 8. Paso 6 — Definition of Done
 

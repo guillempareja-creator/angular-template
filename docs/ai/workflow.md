@@ -130,10 +130,14 @@ pasar.
 ## 6. Flujo de trabajo recomendado
 
 1. **Describe la tarea con criterios de aceptación** (qué ve y hace el usuario).
-   Para trabajo planificado, guarda las historias en `docs/project/` (cada tipo
-   en su subcarpeta).
-2. **Modo plan** para todo lo que no sea trivial: la IA explora, pregunta y
-   propone; tú apruebas.
+   Con `/new-task` la IA te entrevista, propone los criterios (incluidos los
+   casos de error y límite que no hayas pensado) y la guarda en
+   `docs/project/tasks/` con su fila en `docs/project/BACKLOG.md`. Tú fijas el
+   **qué** y, si quieres, restricciones técnicas (dependencias, contratos…).
+2. **Modo plan** para todo lo que no sea trivial: con `/implement-task` la IA
+   explora, propone el **cómo**, te pregunta solo las decisiones técnicas reales
+   (con su recomendación) y escribe el plan en la tarea; tú apruebas. Al cerrar,
+   cada criterio queda enlazado a su test.
 3. **E2E primero** para un flujo nuevo: define "terminado" desde el punto de
    vista del usuario.
 4. **Implementación + tests unitarios** con el bucle rápido

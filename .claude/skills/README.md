@@ -19,4 +19,6 @@ Todas asumen la Definition of Done de [`AGENTS.md`](../../AGENTS.md): la tarea n
 | `e2e-testing`  | Tests e2e con Playwright: specs por flujo, Page Objects, fixtures, modo mock (overrides por test) e integrado (`@integrated`), depuración |
 | `verify`       | Definition of Done: `npm run check` → corregir la primera fase que falla → repetir hasta verde, sin relajar gates |
 | `track-todos`  | Registra cada `// TODO` en `docs/project/TODOS.md` y lo elimina al resolverse                             |
+| `new-task`     | Define una tarea antes de implementarla: entrevista, criterios de aceptación propuestos por la IA (con errores y límites), Definition of Ready, fichero `docs/project/tasks/T-NNN-{slug}.md` y fila en `docs/project/BACKLOG.md` |
+| `implement-task` | Implementa una tarea: modo plan (la IA propone el cómo y pregunta solo las decisiones reales), plan escrito en la tarea, un test por criterio con su trazabilidad y estados en el backlog |
 | `create-skill` | Crea una skill nueva con el frontmatter correcto y la añade a este índice                                  |

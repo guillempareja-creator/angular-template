@@ -239,19 +239,20 @@ e2e) y checklist manual en [`accessibility.md`](accessibility.md).
 
 ## 7. Dónde va cada cosa — decisión rápida
 
-| Necesito…                                   | Va en                                                                      |
-| ------------------------------------------- | -------------------------------------------------------------------------- |
-| Llamar a un endpoint                        | `core/api/{api}/{familia}/` + mock en `fake-backend/` ([`api.md`](api.md)) |
-| Una pantalla nueva                          | `pages/{domain}/{screen}/` + ruta + e2e                                    |
-| Un componente que usa una sola pantalla     | `components/` de esa pantalla                                              |
-| Un componente que usan 2+ dominios          | `shared/components/`                                                       |
-| Una transformación pura                     | `*.utils.ts` (local o `shared/utils/`)                                     |
-| Un tipo de dominio compartido (átomo)       | `shared/models/`                                                           |
-| Un valor de diseño (color, espacio…)        | `src/styles/base/_variables.scss` ([`styles.md`](styles.md))               |
-| Un texto visible                            | `src/assets/i18n/es.json` ([`i18n.md`](i18n.md))                           |
-| Lógica transversal de HTTP (auth, errores…) | `core/interceptors/` ([`api.md`](api.md) §6)                               |
-| Un pendiente                                | `// TODO` + fila en `docs/project/TODOS.md` (skill `track-todos`)          |
-| Documentación nueva                         | Subcarpeta de `docs/` (§8)                                                 |
+| Necesito…                                   | Va en                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Llamar a un endpoint                        | `core/api/{api}/{familia}/` + mock en `fake-backend/` ([`api.md`](api.md))                  |
+| Una pantalla nueva                          | `pages/{domain}/{screen}/` + ruta + e2e                                                     |
+| Un componente que usa una sola pantalla     | `components/` de esa pantalla                                                               |
+| Un componente que usan 2+ dominios          | `shared/components/`                                                                        |
+| Una transformación pura                     | `*.utils.ts` (local o `shared/utils/`)                                                      |
+| Un tipo de dominio compartido (átomo)       | `shared/models/`                                                                            |
+| Un valor de diseño (color, espacio…)        | `src/styles/base/_variables.scss` ([`styles.md`](styles.md))                                |
+| Un texto visible                            | `src/assets/i18n/es.json` ([`i18n.md`](i18n.md))                                            |
+| Lógica transversal de HTTP (auth, errores…) | `core/interceptors/` ([`api.md`](api.md) §6)                                                |
+| Un pendiente                                | `// TODO` + fila en `docs/project/TODOS.md` (skill `track-todos`)                           |
+| Una tarea planificada                       | `docs/project/tasks/T-NNN-{slug}.md` + fila en `docs/project/BACKLOG.md` (skill `new-task`) |
+| Documentación nueva                         | Subcarpeta de `docs/` (§8)                                                                  |
 
 ---
 
@@ -260,12 +261,12 @@ e2e) y checklist manual en [`accessibility.md`](accessibility.md).
 `docs/` se organiza **siempre en subcarpetas**; nunca hay ficheros sueltos en su
 raíz:
 
-| Carpeta         | Contenido                                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `architecture/` | Cómo se construye: arquitectura agnóstica de framework                                                                                                       |
-| `stack/`        | Particularidades del framework y librerías del proyecto                                                                                                      |
-| `ai/`           | Cómo trabajamos con agentes de IA                                                                                                                            |
-| `project/`      | Gestión del proyecto: `TODOS.md` y, cuando existan, historias de usuario, tareas… (cada tipo en su propia subcarpeta: `project/stories/`, `project/tasks/`…) |
+| Carpeta         | Contenido                                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `architecture/` | Cómo se construye: arquitectura agnóstica de framework                                                                                                                 |
+| `stack/`        | Particularidades del framework y librerías del proyecto                                                                                                                |
+| `ai/`           | Cómo trabajamos con agentes de IA                                                                                                                                      |
+| `project/`      | Gestión del proyecto: `TODOS.md`, `BACKLOG.md` y `tasks/` (una tarea por fichero, skills `new-task` e `implement-task`); otros tipos, cada uno en su propia subcarpeta |
 
 En la raíz del repo solo quedan `README.md` y `AGENTS.md` (las herramientas los
 buscan ahí). Cuando cambia una convención, se actualiza su documento (una regla

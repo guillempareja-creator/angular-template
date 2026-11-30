@@ -67,6 +67,7 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 | [`docs/ai/workflow.md`](docs/ai/workflow.md)                     | Cómo trabajamos con IA y cómo se auto-valida                    |
 | [`.claude/skills/README.md`](.claude/skills/README.md)           | Skills disponibles (procedimientos paso a paso)                 |
 | [`docs/project/TODOS.md`](docs/project/TODOS.md)                 | Pendientes reales del proyecto                                  |
+| [`docs/project/BACKLOG.md`](docs/project/BACKLOG.md)             | Backlog de tareas con criterios de aceptación (`docs/project/tasks/`) |
 
 ---
 
