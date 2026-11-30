@@ -16,15 +16,17 @@
 
 ## 2. Qué lee cada herramienta
 
-| Fichero                                     | Para qué                                        | Copilot (VS Code / CLI) | Copilot cloud agent |        Claude Code        |
-| ------------------------------------------- | ----------------------------------------------- | :---------------------: | :-----------------: | :-----------------------: |
-| `AGENTS.md`                                 | Instrucciones siempre cargadas (fuente única)   |            ✓            |          ✓          | ✓ vía `.claude/CLAUDE.md` |
-| `.claude/CLAUDE.md`                         | Importa `AGENTS.md` (`@../AGENTS.md`)           |            —            |          —          |             ✓             |
-| `.claude/skills/*/SKILL.md`                 | Procedimientos bajo demanda                     |            ✓            |          ✓          |             ✓             |
-| `.claude/settings.json` → `hooks`           | Auto-validación determinista (§5)               | ✓ (en VS Code, preview) |          ✗          |             ✓             |
-| `.claude/settings.json` → `permissions`     | Comandos seguros sin confirmación               |            —            |          —          |             ✓             |
-| `.github/workflows/copilot-setup-steps.yml` | Entorno del agente cloud (Node, deps, Chromium) |            —            |          ✓          |             —             |
-| `docs/`                                     | Referencia detallada (se lee cuando toca)       |            ✓            |          ✓          |             ✓             |
+| Fichero                                     | Para qué                                        | Copilot (VS Code / CLI) | Copilot cloud agent | Claude Code (local y cloud) |
+| ------------------------------------------- | ----------------------------------------------- | :---------------------: | :-----------------: | :-------------------------: |
+| `AGENTS.md`                                 | Instrucciones siempre cargadas (fuente única)   |            ✓            |          ✓          |  ✓ vía `.claude/CLAUDE.md`  |
+| `.claude/CLAUDE.md`                         | Importa `AGENTS.md` (`@../AGENTS.md`)           |            —            |          —          |              ✓              |
+| `.claude/skills/*/SKILL.md`                 | Procedimientos bajo demanda                     |            ✓            |          ✓          |              ✓              |
+| `.claude/settings.json` → `hooks`           | Auto-validación determinista (§5)               |            ✓            |          ✗          |              ✓              |
+| `.github/hooks/quality-gates.json`          | Los mismos hooks, para el agente cloud (§5)     |    — (no hacen nada)    |          ✓          |              —              |
+| `.claude/settings.json` → `permissions`     | Comandos seguros sin confirmación               |            —            |          —          |              ✓              |
+| `.github/workflows/copilot-setup-steps.yml` | Entorno del agente cloud (Node + `setup.mjs`)   |            —            |          ✓          |              —              |
+| `scripts/ai/setup.mjs`                      | Prepara una máquina cloud: deps y Chromium (§8) |            —            |          ✓          | ✓ solo cloud (SessionStart) |
+| `docs/`                                     | Referencia detallada (se lee cuando toca)       |            ✓            |          ✓          |              ✓              |
 
 Por qué así:
 
@@ -37,9 +39,15 @@ Por qué así:
   herramientas de forma nativa (Copilot busca skills de proyecto en
   `.github/skills/`, `.agents/skills/` y `.claude/skills/`; Claude Code solo en
   `.claude/skills/`). Una sola copia, sin sincronizar nada.
-- **Hooks en `.claude/settings.json`**: el runtime de Copilot también lee ese
-  fichero (formato de Claude), así que un único fichero de hooks sirve para las
-  dos herramientas.
+- **Hooks en `.claude/settings.json`**: el runtime de Copilot (VS Code, CLI y
+  app) también lee ese fichero (formato de Claude), así que un único fichero de
+  hooks sirve para las dos herramientas, en local y en las sesiones cloud de
+  Claude Code.
+- **`.github/hooks/quality-gates.json`**: el agente cloud de Copilot **solo**
+  lee hooks de `.github/hooks/`. Ese fichero llama a los **mismos scripts** con
+  `--copilot-cloud`: fuera del agente cloud (que se detecta por la variable
+  `COPILOT_AGENT_PROMPT`) no hacen nada, porque Copilot en VS Code y CLI leen
+  las dos carpetas y cada hook se ejecutaría dos veces.
 
 ## 3. Dónde vive cada cosa
 
@@ -86,9 +94,12 @@ dependen de su memoria.
   edita cualquier fichero, no si se hace commit) en
   `node_modules/.cache/ai-dod/`. Si tras un `npm run check` en verde solo se
   retoca documentación (`*.md`), basta un `npm run check:static` encima.
+  **Solo** esos dos scripts pueden escribir el sello: una llamada manual a
+  `dod.mjs stamp` se rechaza, así la IA no puede "sellar" sin pasar los gates.
   `node scripts/ai/dod.mjs status` dice si el estado actual está verificado.
 - **SessionStart** (`hooks/session-start.mjs`): guarda la huella al empezar la
-  sesión, para no exigir a la IA que verifique cambios que ya eran tuyos.
+  sesión, para no exigir a la IA que verifique cambios que ya eran tuyos. En una
+  sesión cloud de Claude Code, antes prepara la máquina (§8).
 - **Stop** (`hooks/stop.mjs`): cuando la IA termina un turno, si ha cambiado
   ficheros durante la sesión y no hay un sello válido para el estado actual,
   **bloquea el cierre una vez** pidiéndole que ejecute `verify`
@@ -108,9 +119,10 @@ dependen de su memoria.
   `eslint.config.mjs`, `stylelint.config.js`, `knip.json`,
   `.dependency-cruiser.cjs`, `tsconfig*.json`, `angular.json`,
   `playwright.config.ts`, `package.json`, `.prettier*`, `.husky/`,
-  `.github/workflows/`, `.claude/settings*.json` o `scripts/ai/`, te pide
-  confirmación. En modos sin humano (autopilot, agente cloud) la edición se
-  deniega y la IA debe parar y explicártelo.
+  `.github/workflows/`, `.github/hooks/`, `.claude/settings*.json` o
+  `scripts/ai/`, te pide confirmación (leerlos nunca la pide). En modos sin
+  humano (autopilot, agente cloud de Copilot) la edición se deniega y la IA debe
+  parar y explicártelo.
 
 Los hooks nunca rompen el trabajo: si algo falla (sin git, sin Node…), dejan
 pasar.
@@ -147,7 +159,24 @@ pasar.
 - Mantén `AGENTS.md` corto: cada línea se carga en todas las peticiones.
 - Un patrón nuevo que se repite → skill nueva con `/create-skill`.
 
-## 8. Workflows de GitHub y opcionales
+## 8. Entornos, workflows de GitHub y opcionales
+
+Dónde se ejecuta la IA y quién prepara su máquina para pasar `npm run check`:
+
+| Dónde trabaja la IA                                            | Quién prepara la máquina                                                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Tu PC (Copilot o Claude Code en VS Code o en terminal)         | Tú, una vez: `npm ci` + `npm run e2e:install`. No hace falta ningún fichero más          |
+| Agente cloud de Copilot (issue asignada a Copilot en GitHub)   | `copilot-setup-steps.yml` → `node scripts/ai/setup.mjs`                                  |
+| Sesión cloud de Claude Code (claude.ai/code, `claude --cloud`) | Hook SessionStart → `setup.mjs` cuando `CLAUDE_CODE_REMOTE=true` (en local no hace nada) |
+
+`scripts/ai/setup.mjs` es la fuente única de "qué necesita la máquina" (`npm ci`
+si cambió el `package-lock.json` y Chromium de Playwright). Para las sesiones
+cloud de Claude Code, el entorno (en claude.ai/code) debe tener red **Limited**
+con **Allow package managers** (la opción por defecto); si la descarga de
+Chromium falla por red, añade los hosts de descarga de Playwright
+(`cdn.playwright.dev`, `playwright.download.prss.microsoft.com`) en _Allowed
+domains_. Si la preparación falla, el hook se lo dice a la IA para que te lo
+explique en lugar de relajar un gate.
 
 - **Incluidos**: `ci.yml` y `copilot-setup-steps.yml` (explicados en
   [`../architecture/quality.md`](../architecture/quality.md) §4).
@@ -173,11 +202,16 @@ pasar.
 
 ## 9. Limitaciones conocidas
 
-- Los hooks de Copilot en VS Code están en _preview_ y requieren que el
-  workspace sea de confianza.
-- El agente cloud de Copilot solo lee hooks de `.github/hooks/`: allí la
-  garantía son `AGENTS.md`, la skill `verify` y la CI. No se duplican los hooks
-  en `.github/hooks/` porque Copilot CLI ejecutaría los dos.
+- Los hooks de Copilot están en _preview_ y requieren que el workspace sea de
+  confianza.
+- El aviso directo al humano (`systemMessage` del hook Stop) solo está
+  documentado en Claude Code. En Copilot el bloqueo obliga igualmente a la IA a
+  explicarse, y en los PR la CI (`test-integrity`) avisa de los tests
+  debilitados sin depender de la IA.
+- Los hooks del agente cloud de Copilot dependen de que exponga la variable
+  `COPILOT_AGENT_PROMPT` (documentada por GitHub); si dejara de hacerlo, no se
+  ejecutarían (fallan abiertos) y la garantía sería `AGENTS.md`, `verify` y la
+  CI.
 - La protección de los gates cubre las herramientas de edición, no comandos de
   shell que escriban ficheros: la CI y la revisión humana son la última red.
 - Copilot en Visual Studio, JetBrains y Eclipse (y la code review de Copilot
@@ -202,4 +236,8 @@ pasar.
   documento de `docs/` que corresponda; solo si hace falta siempre, una línea en
   `AGENTS.md`.
 - **Hooks**: `.claude/settings.json` + `scripts/ai/hooks/` (protegidos: piden
-  confirmación).
+  confirmación). Un hook nuevo se registra también en
+  `.github/hooks/quality-gates.json` (evento en camelCase y `--copilot-cloud`)
+  para que llegue al agente cloud de Copilot.
+- **Algo nuevo que necesite la máquina** (otra herramienta, otro navegador): en
+  `scripts/ai/setup.mjs`, que sirve a los dos entornos cloud.

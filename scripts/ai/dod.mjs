@@ -10,7 +10,7 @@
  * current one to know whether the agent's changes were verified.
  *
  * CLI:
- *   node scripts/ai/dod.mjs stamp <static|full>   (called by package.json)
+ *   node scripts/ai/dod.mjs stamp <static|full>   (only from `npm run check` / `check:static`)
  *   node scripts/ai/dod.mjs status                (human-readable check)
  */
 
@@ -36,6 +36,8 @@ export const ROOT = resolve(
 const STATE_FILE = join(ROOT, 'node_modules', '.cache', 'ai-dod', 'state.json');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const LEVELS = ['static', 'full'];
+// npm script that must be running each stamp (package.json)
+const STAMPING_SCRIPT = { static: 'check:static', full: 'check' };
 
 //----------------------------------------------------------------
 // GIT
@@ -150,6 +152,14 @@ function stamp(level) {
   if (!LEVELS.includes(level)) {
     console.error(
       `Unknown level "${level}". Use one of: ${LEVELS.join(', ')}.`,
+    );
+    process.exit(1);
+  }
+
+  // Only the end of a green `npm run check` / `check:static` may stamp, never a manual call
+  if (process.env['npm_lifecycle_event'] !== STAMPING_SCRIPT[level]) {
+    console.error(
+      `The ${level} stamp is written only by \`npm run ${STAMPING_SCRIPT[level]}\`.`,
     );
     process.exit(1);
   }

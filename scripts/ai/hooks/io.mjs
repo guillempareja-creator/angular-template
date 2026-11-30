@@ -9,6 +9,19 @@ import { setTimeout as sleep } from 'node:timers/promises';
 // Some hosts keep stdin open: never wait for it longer than this
 const STDIN_TIMEOUT_MS = 3000;
 
+/**
+ * Entries in .github/hooks/ pass `--copilot-cloud`: that folder is the only
+ * one the Copilot cloud agent reads, but Copilot in VS Code and the CLI read it
+ * too, together with .claude/settings.json. Outside the cloud agent those
+ * entries do nothing, so every hook runs once per event.
+ */
+function isSkippedCopilotCloudEntry() {
+  return (
+    process.argv.includes('--copilot-cloud') &&
+    process.env['COPILOT_AGENT_PROMPT'] === undefined
+  );
+}
+
 export async function readHookInput() {
   if (process.stdin.isTTY) {
     return {};
@@ -46,6 +59,11 @@ export function finish(output = {}) {
 
 /** Runs a hook and fails open: a broken hook must never block the agent. */
 export function runHook(handler) {
+  if (isSkippedCopilotCloudEntry()) {
+    finish({});
+    return;
+  }
+
   readHookInput()
     .then(handler)
     .then(finish, (error) => {

@@ -94,10 +94,12 @@ README.md                ← Arranque rápido, comandos y mapa de documentación
 │   ├── CLAUDE.md        ← Importa AGENTS.md
 │   ├── settings.json    ← Hooks de auto-validación y permisos
 │   └── skills/          ← Skills (procedimientos paso a paso) + índice README.md
-.github/workflows/       ← CI y entorno del agente cloud de Copilot
+.github/
+│   ├── workflows/       ← CI y entorno del agente cloud de Copilot
+│   └── hooks/           ← Los mismos hooks de IA, para el agente cloud de Copilot
 docs/                    ← Documentación, siempre en subcarpetas (ver §8)
 e2e/                     ← Tests e2e de Playwright (un spec por flujo de usuario)
-scripts/                 ← Tooling: rename-project.mjs y ai/ (sello DoD y hooks)
+scripts/                 ← Tooling: rename-project.mjs y ai/ (sello DoD, hooks y setup de máquinas cloud)
 src/
 ├── main.ts              ← Arranca el fake backend (si procede) y luego la app
 ├── app/

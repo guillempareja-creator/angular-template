@@ -95,13 +95,16 @@ plantillas del framework).
 
 ## 4. CI: `.github/workflows/`
 
-Son **GitHub Actions**: GitHub ejecuta estos ficheros en sus servidores. No
-dependen de quién (ni de qué IA) haya escrito el código.
+Son **GitHub Actions**: GitHub ejecuta estos ficheros en sus servidores cuando
+le llega un push o un PR, venga de una persona, de Copilot o de Claude. No
+dependen de quién (ni de qué IA) haya escrito el código. (`.github/hooks/` no es
+CI: son los hooks de IA para el agente cloud de Copilot,
+[`../ai/workflow.md`](../ai/workflow.md) §5.)
 
 | Workflow                  | Cuándo se ejecuta                                                            | Qué hace                                                                                                                                                                                                                                                                                                                    |
 | ------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci.yml`                  | Cada push a `main` y cada pull request                                       | Repite **todos los gates** en 4 jobs en paralelo: `static` (+ `npm run audit:prod`), `test` (sube la cobertura), `build` y `e2e` (sube el informe de Playwright si falla). En los PR, además, `test-integrity` **avisa** (no bloquea) si se borran o cambian aserciones de tests existentes ([`testing.md`](testing.md) §5) |
-| `copilot-setup-steps.yml` | Antes de que el agente cloud de Copilot empiece una tarea (y al modificarlo) | Prepara su máquina: Node de `.nvmrc`, `npm ci` y Chromium, para que pueda pasar `npm run check` antes de abrir su PR                                                                                                                                                                                                        |
+| `copilot-setup-steps.yml` | Antes de que el agente cloud de Copilot empiece una tarea (y al modificarlo) | Prepara su máquina: Node de `.nvmrc` y `node scripts/ai/setup.mjs` (`npm ci` y Chromium, el mismo script que usan las sesiones cloud de Claude Code), para que pueda pasar `npm run check` antes de abrir su PR                                                                                                             |
 
 Además, **Dependabot** (`.github/dependabot.yml`) abre cada semana PRs de
 actualización de dependencias npm y de GitHub Actions: minor y patch agrupadas,

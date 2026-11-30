@@ -2,16 +2,19 @@ name: Copilot Setup Steps
 
 # Prepares the machine of the GitHub Copilot cloud agent before it starts a
 # task, so it can run `npm run check` before opening its pull request
-# (docs/architecture/quality.md §4). It also runs when this file changes, and
-# it can be tested manually from the Actions tab.
+# (docs/ai/workflow.md §8). The install steps live in scripts/ai/setup.mjs,
+# shared with Claude Code cloud sessions. It also runs when this file changes,
+# and it can be tested manually from the Actions tab.
 on:
   workflow_dispatch:
   push:
     paths:
       - .github/workflows/copilot-setup-steps.yml
+      - scripts/ai/setup.mjs
   pull_request:
     paths:
       - .github/workflows/copilot-setup-steps.yml
+      - scripts/ai/setup.mjs
 
 jobs:
   # The job MUST be called `copilot-setup-steps` or Copilot will not pick it up.
@@ -26,6 +29,5 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - name: Install the Playwright browser
-        run: npm run e2e:install
+      - name: Install the dependencies and the Playwright browser
+        run: node scripts/ai/setup.mjs

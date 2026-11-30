@@ -59,8 +59,9 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
   borrar tests que fallan o debilitar sus aserciones.
 - Si una regla bloquea un patrón legítimo, **para y explícaselo al usuario**: fase, regla, fichero y
   por qué crees que el patrón es correcto. Espera su decisión.
-- Problemas de entorno (versión de Node distinta de `engines`, Chromium sin instalar →
-  `npm run e2e:install`, puerto 4200 ocupado…): explícalos al usuario con el error exacto.
+- Problemas de entorno (versión de Node distinta de `engines` → con fnm/nvm, `fnm use`/`nvm use`
+  leen `.nvmrc`; Chromium sin instalar → `npm run e2e:install`; puerto 4200 ocupado…): si no se
+  resuelven así, explícalos al usuario con el error exacto.
 
 ## 5. Cierre
 

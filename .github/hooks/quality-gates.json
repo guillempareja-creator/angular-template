@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "node scripts/ai/hooks/session-start.mjs --copilot-cloud",
+        "timeoutSec": 60
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "create|edit|str_replace_editor|apply_patch",
+        "command": "node scripts/ai/hooks/guard-gates.mjs --copilot-cloud",
+        "timeoutSec": 15
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "command": "node scripts/ai/hooks/stop.mjs --copilot-cloud",
+        "timeoutSec": 60
+      }
+    ]
+  }
+}

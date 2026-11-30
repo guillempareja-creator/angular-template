@@ -35,6 +35,15 @@ const PROTECTED_PATHS = [
 const PATH_FIELDS = ['file_path', 'path', 'filePath', 'notebook_path'];
 const PATCH_HEADER =
   /^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm;
+// Edit, Write, NotebookEdit, create, apply_patch, replace_string_in_file…
+// Some runtimes ignore the matcher: reading a protected file must not ask.
+const EDIT_TOOL = /edit|write|create|replace|patch|insert|delete|move|rename/i;
+
+/** Without a tool name (unknown payload) every call is checked. */
+function isEditTool(input) {
+  const name = input.tool_name ?? input.toolName;
+  return typeof name !== 'string' || EDIT_TOOL.test(name);
+}
 
 /** Tool arguments may arrive as an object or as a JSON string. */
 function parseToolArgs(args) {
@@ -77,6 +86,10 @@ function toRepoPath(path, cwd) {
 }
 
 runHook((input) => {
+  if (!isEditTool(input)) {
+    return {};
+  }
+
   const cwd = typeof input.cwd === 'string' ? input.cwd : ROOT;
   const toolInput = parseToolArgs(input.tool_input ?? input.toolArgs);
   const protectedFiles = targetPaths(toolInput)
