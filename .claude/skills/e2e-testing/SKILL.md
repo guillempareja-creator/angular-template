@@ -26,7 +26,7 @@ con el **fake backend MSW** y Chromium ejecuta los specs de `e2e/`. Los datos qu
 ## 2. Escribir el spec (`e2e/{flujo}.spec.ts`)
 
 ```typescript
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('expedients list', () => {
   test('shows the expedients returned by the API', async ({ page }) => {
@@ -49,6 +49,12 @@ test.describe('expedients list', () => {
 Referencia real: [`e2e/example.spec.ts`](../../../e2e/example.spec.ts).
 
 - **Un fichero por flujo** de usuario; un `test` por escenario, nombres en inglés.
+- **`test` y `expect` siempre de `./fixtures`** (ESLint lo exige): al terminar cada test que pasa,
+  axe analiza la página y falla ante cualquier violación WCAG 2.2 A/AA. Para estados intermedios
+  (modal abierto, errores pintados), pide el fixture y llámalo:
+  `async ({ page, checkAccessibility }) => { …; await checkAccessibility(); }`. Una violación se
+  arregla en el componente
+  ([`accessibility.md`](../../../docs/architecture/accessibility.md)), nunca excluyendo reglas.
 - **Selectores estables**: `#id` del patrón de ids, o `getByRole` / `getByLabel` / `getByText` con
   el texto real (en español). Nunca clases CSS ni estructura del DOM.
 - **Aserciones web-first** (`await expect(locator).toBeVisible()`, `toHaveText`, `toHaveCount`,
@@ -57,6 +63,8 @@ Referencia real: [`e2e/example.spec.ts`](../../../e2e/example.spec.ts).
   al mock/handler (skill `api-endpoint`), no se inventa en el test.
 - Cada test es independiente (contexto de navegador limpio): no dependas del orden.
 - Prohibido `test.only` / `test.skip` (ESLint y `forbidOnly` en CI).
+- Un spec existente no se debilita para que pase: si un e2e se pone rojo, se arregla la app (o el
+  mock, si los datos cambiaron a propósito, explicándolo al usuario).
 
 ## 3. Ejecutar y depurar
 
@@ -79,6 +87,7 @@ que encuentre).
 ## Checklist
 
 - [ ] Un `e2e/{flujo}.spec.ts` por flujo nuevo o modificado (feliz + errores relevantes)
+- [ ] `test`/`expect` de `./fixtures`; `checkAccessibility()` en los estados intermedios relevantes
 - [ ] Selectores por `id`, rol o texto visible; aserciones web-first; sin esperas fijas
 - [ ] Datos alineados con los mocks MSW
 - [ ] `npm run e2e` en verde y **`npm run check` en verde** (skill `verify`)

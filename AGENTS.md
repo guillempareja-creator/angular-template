@@ -22,6 +22,9 @@ proyecto, **carga la skill `new-project` antes de tocar nada**.
   `@ts-expect-error`, bajar umbrales, subir presupuestos, excluir ficheros, `.skip`/`.only` o borrar
   tests que fallan. Si una regla bloquea un patrón legítimo, **para y explícaselo al humano** (qué
   regla, dónde, por qué). Editar la configuración de los gates pide confirmación humana.
+- **Nunca debilites un test existente para que pase**: no borres ni cambies sus aserciones; arregla
+  el código. Si cambió el comportamiento esperado, explica al humano qué test cambias y por qué (el
+  hook Stop y la CI lo detectan).
 - Primera vez en una máquina: `npm run e2e:install`. Node según `engines` de `package.json`.
 
 ## Comandos
@@ -95,5 +98,6 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
 | Tocar llamadas HTTP, entornos o el mock        | [`docs/architecture/api.md`](docs/architecture/api.md)                 |
 | Escribir estilos                               | [`docs/architecture/styles.md`](docs/architecture/styles.md)           |
 | Escribir componentes, rutas o formularios      | [`docs/stack/angular.md`](docs/stack/angular.md)                       |
+| Escribir plantillas o pantallas (a11y)         | [`docs/architecture/accessibility.md`](docs/architecture/accessibility.md) |
 | Escribir tests                                 | [`docs/architecture/testing.md`](docs/architecture/testing.md)         |
 | Tocar gates, git hooks o CI                    | [`docs/architecture/quality.md`](docs/architecture/quality.md)         |

@@ -257,13 +257,14 @@ Más patrones (inputs, outputs, rutas, timers): skill `unit-testing`.
 ## 5. E2E del flujo
 
 Todo flujo de usuario nuevo o modificado tiene su `e2e/{flujo}.spec.ts` contra los mocks MSW (skill
-`e2e-testing`).
+`e2e-testing`); axe comprueba la accesibilidad de la pantalla en cada e2e.
 
 ## Checklist
 
 - [ ] Carpeta en el nivel más bajo posible; sin imports entre dominios
 - [ ] Anatomía: orden de secciones, visibilidad, signals `readonly`, `inject()`, `OnPush`
-- [ ] Plantilla con ids, `| translate`, `@if`/`@for`, accesibilidad (`type`, `alt`, `<label>`)
+- [ ] Plantilla con ids, `| translate`, `@if`/`@for`, accesibilidad (`type`, `alt`, `<label>`,
+      [`accessibility.md`](../../../docs/architecture/accessibility.md))
 - [ ] SCSS con `@use 'imports' as *;` + `:host` y tokens
 - [ ] Ruta lazy con `AppPath` + test de rutas
 - [ ] Test unitario (cobertura por fichero) y e2e del flujo

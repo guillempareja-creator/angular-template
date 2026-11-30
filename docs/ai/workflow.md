@@ -68,15 +68,15 @@ solas cuando la petición encaja con su descripción. La primera de todas es
 Que la IA "se acuerde" de validar no basta: el DoD se apoya en mecanismos que no
 dependen de su memoria.
 
-| Capa | Mecanismo                | Qué garantiza                                                                                        |
-| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| 1    | `AGENTS.md`              | La IA conoce el DoD y la regla de no relajar gates                                                   |
-| 2    | Skill `verify`           | Bucle `npm run check` → leer errores → corregir → repetir hasta verde                                |
-| 3    | Hook **Stop**            | La IA no puede cerrar con cambios sin verificar (ver abajo)                                          |
-| 4    | Hook **PreToolUse**      | No puede editar la configuración de los gates sin tu confirmación                                    |
-| 5    | Gates sin vías de escape | Los `eslint-disable`/`stylelint-disable` no tienen efecto; `@ts-ignore` y similares están prohibidos |
-| 6    | Hooks de git             | `pre-commit`, `commit-msg` y `pre-push` (`check:static` + `test:ci`)                                 |
-| 7    | CI (`ci.yml`)            | Todos los gates en GitHub en cada push y PR; no se puede saltar                                      |
+| Capa | Mecanismo                | Qué garantiza                                                                                                                                                              |
+| ---- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `AGENTS.md`              | La IA conoce el DoD y la regla de no relajar gates                                                                                                                         |
+| 2    | Skill `verify`           | Bucle `npm run check` → leer errores → corregir → repetir hasta verde                                                                                                      |
+| 3    | Hook **Stop**            | La IA no puede cerrar con cambios sin verificar ni con tests existentes debilitados sin explicarlo (ver abajo)                                                             |
+| 4    | Hook **PreToolUse**      | No puede editar la configuración de los gates sin tu confirmación                                                                                                          |
+| 5    | Gates sin vías de escape | Los `eslint-disable`/`stylelint-disable` no tienen efecto; `@ts-ignore` y similares están prohibidos; tests sin aserciones o con aserciones condicionales no pasan el lint |
+| 6    | Hooks de git             | `pre-commit`, `commit-msg` y `pre-push` (`check:static` + `test:ci`)                                                                                                       |
+| 7    | CI (`ci.yml`)            | Todos los gates en GitHub en cada push y PR; no se puede saltar. En los PR, aviso de tests existentes debilitados (`test-integrity`)                                       |
 
 ### Cómo funcionan los hooks (`scripts/ai/`)
 
@@ -95,7 +95,15 @@ dependen de su memoria.
   (`npm run check`; si solo cambió `*.md`, basta `check:static`). Si la IA no
   había terminado (por ejemplo, te está haciendo una pregunta), lo dice y vuelve
   a parar: entonces se le deja terminar y **tú ves un aviso** de cambios sin
-  verificar.
+  verificar. Además, comprueba la **integridad de los tests**
+  ([`scripts/ai/test-integrity.mjs`](../../scripts/ai/test-integrity.mjs)): si
+  respecto al inicio de la sesión se han borrado o cambiado aserciones o casos
+  de specs que ya existían, bloquea el cierre para que la IA te explique test
+  por test qué cambió y por qué (o lo restaure si fue para conseguir el verde),
+  y **tú ves un aviso** con los ficheros, que no depende de lo que diga la IA.
+  Es la versión automática de "hacer commit antes y comprobar que los tests no
+  se tocan", sin commits intermedios. Cada informe se avisa una vez por sesión
+  ([`../architecture/testing.md`](../architecture/testing.md) §5).
 - **PreToolUse** (`hooks/guard-gates.mjs`): antes de que la IA edite
   `eslint.config.mjs`, `stylelint.config.js`, `knip.json`,
   `.dependency-cruiser.cjs`, `tsconfig*.json`, `angular.json`,

@@ -19,7 +19,7 @@
 | Tipos         | `typecheck`    | `tsc --noEmit` sobre app, specs y e2e                                                                                                         |
 | Tests         | `test:ci`      | Vitest + cobertura mínima **por fichero** ([`testing.md`](testing.md))                                                                        |
 | Build         | `build`        | Build de producción con presupuestos: inicial 350 kB aviso / 500 kB error; cualquier script 250/350 kB; hoja de componente 3/6 kB             |
-| E2E           | `e2e`          | Playwright contra la app con el mock MSW                                                                                                      |
+| E2E           | `e2e`          | Playwright contra la app con el mock MSW + **axe** (accesibilidad WCAG 2.2 AA) al final de cada test ([`accessibility.md`](accessibility.md)) |
 
 `npm run check:static` agrupa las seis primeras (sin tests, build ni e2e). Al
 terminar en verde, ambos scripts dejan un **sello DoD** que usan los hooks de
@@ -61,7 +61,12 @@ completo.
 - **Arquitectura**: `subscribe()` prohibido fuera de `core/interceptors/`;
   `core/` y `shared/` no importan `@pages/*`.
 - **Tests**: sin `.only/.skip/.todo`; relajan solo lo que la ergonomía de test
-  exige (visibilidad, naming, `!`, longitud).
+  exige (visibilidad, naming, `!`, longitud). Además, **integridad de los
+  tests** ([`testing.md`](testing.md) §5): todo test tiene aserciones y ninguna
+  es condicional (`@vitest/eslint-plugin` en los unitarios,
+  `eslint-plugin-playwright` en los e2e: aserciones web-first, sin esperas fijas
+  ni `force`), y los e2e importan `test` de `e2e/fixtures.ts` (chequeo
+  automático de accesibilidad).
 - **Sin vías de escape**: los comentarios `eslint-disable` en línea **no tienen
   efecto** y se reportan (`linterOptions.noInlineConfig`), y `@ts-ignore`,
   `@ts-expect-error` y `@ts-nocheck` están prohibidos. Una regla solo cambia en
@@ -93,10 +98,15 @@ plantillas del framework).
 Son **GitHub Actions**: GitHub ejecuta estos ficheros en sus servidores. No
 dependen de quién (ni de qué IA) haya escrito el código.
 
-| Workflow                  | Cuándo se ejecuta                                                            | Qué hace                                                                                                                                                                  |
-| ------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`                  | Cada push a `main` y cada pull request                                       | Repite **todos los gates** en 4 jobs en paralelo: `static` (+ `npm run audit:prod`), `test` (sube la cobertura), `build` y `e2e` (sube el informe de Playwright si falla) |
-| `copilot-setup-steps.yml` | Antes de que el agente cloud de Copilot empiece una tarea (y al modificarlo) | Prepara su máquina: Node de `.nvmrc`, `npm ci` y Chromium, para que pueda pasar `npm run check` antes de abrir su PR                                                      |
+| Workflow                  | Cuándo se ejecuta                                                            | Qué hace                                                                                                                                                                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`                  | Cada push a `main` y cada pull request                                       | Repite **todos los gates** en 4 jobs en paralelo: `static` (+ `npm run audit:prod`), `test` (sube la cobertura), `build` y `e2e` (sube el informe de Playwright si falla). En los PR, además, `test-integrity` **avisa** (no bloquea) si se borran o cambian aserciones de tests existentes ([`testing.md`](testing.md) §5) |
+| `copilot-setup-steps.yml` | Antes de que el agente cloud de Copilot empiece una tarea (y al modificarlo) | Prepara su máquina: Node de `.nvmrc`, `npm ci` y Chromium, para que pueda pasar `npm run check` antes de abrir su PR                                                                                                                                                                                                        |
+
+Además, **Dependabot** (`.github/dependabot.yml`) abre cada semana PRs de
+actualización de dependencias npm y de GitHub Actions: minor y patch agrupadas,
+majors una a una (pueden necesitar migración, p. ej. `ng update`). Pasan por la
+misma CI.
 
 Recomendación al crear el repositorio del proyecto: proteger `main` en GitHub
 (_Settings → Branches_) exigiendo que los jobs de `ci.yml` estén en verde para
@@ -106,8 +116,8 @@ poder hacer merge.
 
 Está **prohibido** relajar un gate para que pase: desactivar o rebajar reglas,
 añadir `eslint-disable`/`@ts-ignore`/`@ts-expect-error`, bajar umbrales de
-cobertura, subir presupuestos, excluir ficheros, marcar tests como `.skip` o
-borrar tests que fallan. Se arregla el código.
+cobertura, subir presupuestos, excluir ficheros, marcar tests como `.skip`,
+borrar tests que fallan o **debilitar sus aserciones**. Se arregla el código.
 
 Si una regla bloquea de verdad un patrón legítimo, se **para y se explica al
 humano** (qué regla, dónde, por qué) antes de tocar ninguna configuración. Para
@@ -148,7 +158,10 @@ para retoques de documentación hechos después de un `npm run check` en verde).
       globales
 - [ ] Cero texto visible hardcodeado; claves con la convención
 - [ ] `id` en todo elemento interactuable; accesibilidad mínima
+      ([`accessibility.md`](accessibility.md)) y axe en verde
 - [ ] Early returns, llaves siempre, funciones pequeñas
 - [ ] Tests unitarios (cobertura por fichero) y e2e del flujo
+- [ ] Ninguna aserción de un test existente borrada o cambiada sin explicación
+      (aviso del hook Stop / job `test-integrity`)
 - [ ] TODOs registrados; commit convencional
 - [ ] **`npm run check` en verde**, sin gates relajados

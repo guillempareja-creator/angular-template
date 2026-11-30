@@ -228,15 +228,10 @@ Las claves de traducción siguen el mismo esquema ([`i18n.md`](i18n.md)).
 
 ---
 
-## 6. Accesibilidad (mínimos)
+## 6. Accesibilidad
 
-- `type` en todo `<button>`, `alt` en toda imagen y `<label>` asociado a cada
-  control.
-- Todo lo clicable es usable con teclado y tiene foco visible (estilo de foco:
-  decisión de diseño de cada proyecto, ver [`styles.md`](styles.md)).
-- Landmarks semánticos en el layout (`<header>`, `<main>`, `<footer>`).
-- ESLint valida estáticamente las reglas de accesibilidad de plantillas
-  ([`quality.md`](quality.md)).
+Objetivo WCAG 2.2 AA: mínimos en el código, qué comprueban ESLint y axe (en los
+e2e) y checklist manual en [`accessibility.md`](accessibility.md).
 
 ---
 

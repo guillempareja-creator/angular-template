@@ -91,3 +91,22 @@ jobs:
           name: playwright-report
           path: playwright-report/
           if-no-files-found: ignore
+
+  # Review signal, not a gate: warns (annotations + job summary) when a PR
+  # removes or changes assertions of existing tests (docs/architecture/testing.md §5)
+  test-integrity:
+    name: Test integrity (warning)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Assertions removed or changed in existing tests
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/ai/test-integrity.mjs "$BASE_REF"

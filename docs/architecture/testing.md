@@ -19,6 +19,7 @@
   create".
 - Los tests no se saltan: prohibido `.only`, `.skip` y `.todo` (lo comprueba
   ESLint).
+- **Un test existente no se debilita para que pase** (§5).
 
 ## 2. Tests unitarios (Vitest)
 
@@ -94,7 +95,7 @@ En VS Code, la extensión **Playwright Test** (recomendada en
 ### Cómo se escriben
 
 ```typescript
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('example page', () => {
   test('shows the data returned by the example API', async ({ page }) => {
@@ -107,6 +108,10 @@ test.describe('example page', () => {
 });
 ```
 
+- **`test` y `expect` se importan de `./fixtures`** (`e2e/fixtures.ts`), no de
+  `@playwright/test` (lo exige ESLint): añade el **chequeo automático de
+  accesibilidad** con axe al final de cada test y `checkAccessibility()` para
+  estados intermedios ([`accessibility.md`](accessibility.md)).
 - **Un spec por flujo de usuario** (`e2e/{flujo}.spec.ts`), con su camino feliz
   y las validaciones principales.
 - **Selectores estables**: los `id` del patrón de ids
@@ -130,3 +135,33 @@ test.describe('example page', () => {
 | Util, pipe, validator     | Función pura con casos límite (`null`, vacío, bordes) | —                          |
 | Interceptor, guard, rutas | Comportamiento con las dependencias simuladas         | Redirecciones clave        |
 | Flujo de usuario          | —                                                     | Camino feliz + errores     |
+
+## 5. Integridad de los tests
+
+Un test que se cambia para que pase deja de proteger nada. Con agentes de IA es
+un riesgo real: ante un test rojo, lo fácil es "arreglar" la aserción. Por eso:
+
+- **Regla**: una aserción o un caso de test existente **no se borra ni se cambia
+  para conseguir el verde**; se arregla el código. Solo cambia si cambia el
+  comportamiento esperado, y entonces se explica (al humano o en el PR).
+- **Tests que no pueden fallar** (ESLint): todo test tiene al menos una
+  aserción, ninguna dentro de un `if`/`catch`, sin `if` en el cuerpo del test ni
+  tests condicionales; en los e2e, además, aserciones web-first, sin esperas
+  fijas, sin `force` y sin aserciones inútiles (`expect(true).toBe(true)`).
+- **Detección de tests debilitados** (`scripts/ai/test-integrity.mjs`): compara
+  dos estados y lista las aserciones (`expect…`, `assert…`, `.verify()`) y los
+  bloques (`it`, `test`, `describe`) **borrados o cambiados en specs que ya
+  existían**. Añadir tests o aserciones nuevas, moverlas o reformatearlas no
+  avisa. Se usa en tres sitios:
+  - **Hook Stop de la IA**: compara con el estado al empezar la sesión (sin
+    commits intermedios). Si detecta algo, la IA debe explicártelo test por test
+    antes de terminar y tú ves un aviso que no depende de ella
+    ([`../ai/workflow.md`](../ai/workflow.md) §5).
+  - **CI** (job `test-integrity` en los PR): anotaciones en el diff y resumen en
+    el job. Es un **aviso**, no bloquea: un cambio de comportamiento puede
+    cambiar un test legítimamente; quien revisa decide.
+  - **A mano**: `npm run test:integrity` (contra el último commit) o
+    `npm run test:integrity -- origin/main` (contra la rama base).
+- Es una heurística por líneas: una aserción partida en varias líneas solo se
+  detecta por la línea que contiene `expect(`. No sustituye a mirar el diff de
+  los specs en la revisión.

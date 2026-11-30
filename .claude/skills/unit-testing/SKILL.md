@@ -41,6 +41,10 @@ npm run test:ci                           # todo + cobertura por fichero (DoD)
 - Mocks como objetos planos con `vi.fn()` y `useValue`; `vi.resetAllMocks()` en `beforeEach` si se
   comparten; dependencias con signals → `signal()` real en el mock.
 - Prohibido `.only`, `.skip` y `.todo`.
+- Todo test tiene aserciones y ninguna va dentro de un `if`/`catch` (ESLint).
+- **Un test existente no se debilita para que pase**: si un test se pone rojo, se arregla el código.
+  Solo se cambia una aserción si cambió el comportamiento esperado, explicándoselo al usuario
+  ([`testing.md`](../../../docs/architecture/testing.md) §5; el hook Stop lo detecta).
 
 ## 3. Patrones
 
@@ -188,5 +192,5 @@ necesitan `inject()`: `TestBed.runInInjectionContext(() => new MyPipe())`.
 - [ ] Mocks con `vi.fn()`/`vi.spyOn()` y reseteados; aserciones sobre claves i18n
 - [ ] APIs con `HttpTestingController` + `verify()`
 - [ ] Cobertura por fichero ≥ 90/85/90/90 sin excluir nada
-- [ ] Sin `.only`/`.skip`/`.todo`
+- [ ] Sin `.only`/`.skip`/`.todo` y sin aserciones existentes debilitadas
 - [ ] **`npm run check` en verde** (skill `verify`)

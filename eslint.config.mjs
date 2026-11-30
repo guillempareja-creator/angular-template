@@ -1,7 +1,9 @@
 // @ts-check
 import eslint from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
 import angular from 'angular-eslint';
 import prettier from 'eslint-config-prettier';
+import playwright from 'eslint-plugin-playwright';
 import sonarjs from 'eslint-plugin-sonarjs';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
@@ -22,6 +24,18 @@ const FOCUSED_OR_SKIPPED_TESTS = {
     'CallExpression[callee.object.name=/^(describe|it|test)$/][callee.property.name=/^(only|skip|todo)$/]',
   message: 'Focused, skipped or todo tests must not be committed.',
 };
+
+/** Plugin presets mix `warn` and `error`: here every rule is an error. */
+function asErrors(rules) {
+  return Object.fromEntries(
+    Object.entries(rules).map(([rule, level]) => [
+      rule,
+      level === 'warn' ? 'error' : level,
+    ]),
+  );
+}
+
+const PLAYWRIGHT_RECOMMENDED = playwright.configs['flat/recommended'];
 
 export default defineConfig([
   globalIgnores([
@@ -226,6 +240,48 @@ export default defineConfig([
       'sonarjs/no-duplicate-string': 'off',
       'sonarjs/no-hardcoded-passwords': 'off',
       'sonarjs/no-nested-functions': 'off',
+    },
+  },
+
+  // Test integrity: every test asserts, unconditionally (docs/architecture/testing.md §5)
+  {
+    files: ['src/**/*.spec.ts'],
+    plugins: { vitest },
+    rules: {
+      ...asErrors(vitest.configs.recommended.rules),
+      'vitest/no-conditional-in-test': 'error',
+      'vitest/no-conditional-tests': 'error',
+      'vitest/no-test-return-statement': 'error',
+    },
+  },
+  {
+    ...PLAYWRIGHT_RECOMMENDED,
+    files: ['e2e/**/*.ts'],
+    rules: {
+      ...asErrors(PLAYWRIGHT_RECOMMENDED.rules),
+      'playwright/expect-expect': [
+        'error',
+        { assertFunctionNames: ['checkAccessibility'] },
+      ],
+    },
+  },
+  // Specs use the extended `test` of e2e/fixtures.ts (automatic accessibility check)
+  {
+    files: ['e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test', 'expect'],
+              message:
+                "Import `test` and `expect` from './fixtures' (automatic accessibility check).",
+            },
+          ],
+        },
+      ],
     },
   },
 

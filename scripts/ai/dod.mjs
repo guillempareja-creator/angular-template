@@ -41,7 +41,7 @@ const LEVELS = ['static', 'full'];
 // GIT
 //----------------------------------------------------------------
 
-function git(args, env = process.env) {
+export function git(args, env = process.env) {
   return execFileSync('git', args, {
     cwd: ROOT,
     env,

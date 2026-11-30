@@ -44,9 +44,9 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
    | `lint:arch`    | Mueve el fichero a su capa, quita el import entre dominios o borra el fichero huérfano               |
    | `lint:unused`  | Borra el fichero, export o dependencia que sobra (o úsalo de verdad)                                  |
    | `typecheck`    | Tipa bien: sin `any`, sin `!`, sin `@ts-*`                                                            |
-   | `test:ci`      | Test rojo: arregla el código (o el test si estaba mal, explicando por qué). Cobertura de un fichero por debajo: añade tests de las ramas que faltan (`coverage/index.html`) |
+   | `test:ci`      | Test rojo: arregla el **código**. Una aserción existente solo se cambia si cambió el comportamiento esperado, y se lo explicas al usuario (el hook Stop lo detecta). Cobertura de un fichero por debajo: añade tests de las ramas que faltan (`coverage/index.html`) |
    | `build`        | Presupuesto superado: divide componentes o carga en lazy; nunca subas el presupuesto                  |
-   | `e2e`          | Lee el error y `test-results/**/error-context.md`; reproduce con `npm run e2e:ui` (skill `e2e-testing`) |
+   | `e2e`          | Lee el error y `test-results/**/error-context.md`; reproduce con `npm run e2e:ui` (skill `e2e-testing`). Violación de accesibilidad (axe): arregla el componente (`docs/architecture/accessibility.md`) |
 
 3. Repite primero solo lo que falló (`npx eslint <fichero>`, `npm run test:file -- <ruta>`,
    `npm run e2e -- <spec>`) y, cuando pase, vuelve a lanzar el comando completo.
@@ -55,8 +55,8 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
 ## 4. Si no se puede poner en verde
 
 - **Nunca** relajes un gate: ni desactivar o rebajar reglas, ni `eslint-disable`, `@ts-ignore` o
-  `@ts-expect-error`, ni bajar umbrales, subir presupuestos, excluir ficheros, `.skip`/`.only` o
-  borrar tests que fallan.
+  `@ts-expect-error`, ni bajar umbrales, subir presupuestos, excluir ficheros, `.skip`/`.only`,
+  borrar tests que fallan o debilitar sus aserciones.
 - Si una regla bloquea un patrón legítimo, **para y explícaselo al usuario**: fase, regla, fichero y
   por qué crees que el patrón es correcto. Espera su decisión.
 - Problemas de entorno (versión de Node distinta de `engines`, Chromium sin instalar →

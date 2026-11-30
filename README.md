@@ -62,7 +62,7 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 | Documento                                                        | Para qué                                                         |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
 | [`AGENTS.md`](AGENTS.md)                                         | Instrucciones para los agentes de IA (fuente única)             |
-| [`docs/architecture/`](docs/architecture/overview.md)            | Arquitectura agnóstica: capas, API, estilos, i18n, testing, calidad y DoD |
+| [`docs/architecture/`](docs/architecture/overview.md)            | Arquitectura agnóstica: capas, API, estilos, i18n, accesibilidad, testing, calidad y DoD |
 | [`docs/stack/angular.md`](docs/stack/angular.md)                 | Particularidades de Angular                                     |
 | [`docs/ai/workflow.md`](docs/ai/workflow.md)                     | Cómo trabajamos con IA y cómo se auto-valida                    |
 | [`.claude/skills/README.md`](.claude/skills/README.md)           | Skills disponibles (procedimientos paso a paso)                 |
@@ -84,7 +84,8 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 - **i18n** con `@ngx-translate` (cero texto hardcodeado).
 - **Estilos propios**: capa compartida (`src/styles/`: tokens, reset neutro, rejilla, mixins) +
   estilos encapsulados por componente.
-- **Tests**: Vitest con cobertura mínima por fichero y Playwright para los flujos de usuario.
+- **Tests**: Vitest con cobertura mínima por fichero y Playwright para los flujos de usuario, con
+  chequeo automático de accesibilidad (axe, WCAG 2.2 AA) y detección de tests debilitados.
 - **Quality gates** estrictos y sin vías de escape, hooks de git y CI en GitHub Actions.
 - **IA preparada**: `AGENTS.md`, skills y hooks de auto-validación compartidos por Copilot y Claude
   Code.
@@ -111,8 +112,9 @@ dependencia del proyecto (`npx ng …`).
 | `npm test`                   | Tests unitarios en modo watch                                            |
 | `npm run test:file -- <ruta>`| Tests de un fichero o carpeta, sin cobertura (bucle rápido)              |
 | `npm run test:ci`            | Todos los tests + cobertura por fichero                                  |
+| `npm run test:integrity`     | Aserciones de tests existentes borradas o cambiadas (`-- origin/main` para comparar con la rama base) |
 | `npm run e2e:install`        | Instala Chromium para Playwright (una vez por máquina)                   |
-| `npm run e2e`                | Tests e2e (Playwright) contra `ng serve` + MSW                           |
+| `npm run e2e`                | Tests e2e (Playwright + axe) contra `ng serve` + MSW                     |
 | `npm run e2e:ui`             | Tests e2e en modo UI (depuración paso a paso)                            |
 | `npm run e2e:report`         | Abre el último informe HTML de Playwright                                |
 | `npm run lint`               | ESLint (TS, plantillas, a11y, complejidad, arquitectura)                 |

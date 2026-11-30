@@ -95,7 +95,7 @@ Si es **Angular**, salta al paso 3. Si no:
 | `src/fake-backend/handlers/example-api/` y `browser.ts` | Borrar y registrar los mocks reales |
 | `src/app/pages/main/` | Convertir en la primera pantalla real o borrar (ojo a `AppPath.MAIN` y la ruta `**`) |
 | `src/assets/i18n/es.json` | Borrar `main.*` |
-| `e2e/example.spec.ts` | Sustituir por los flujos reales |
+| `e2e/example.spec.ts` | Sustituir por los flujos reales (se conserva `e2e/fixtures.ts`: chequeo de accesibilidad) |
 | `src/app/app.routes.spec.ts` | Actualizar los mocks y rutas |
 | `docs/project/TODOS.md` | Actualizar las filas de URLs pendientes |
 

@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /**
  * Smoke test of the template: the main page loads data from the example API
  * (served by the MSW fake backend). Every new user flow adds its own spec
- * under e2e/.
+ * under e2e/. The final state of every test is also checked with axe
+ * (e2e/fixtures.ts).
  */
 test.describe('example page', () => {
   test('shows the data returned by the example API', async ({ page }) => {
