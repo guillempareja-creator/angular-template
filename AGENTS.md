@@ -47,7 +47,7 @@ src/app/shared/    reutilizables entre 2+ dominios (components, enums, models, p
 src/fake-backend/  mock MSW, espejo de core/api (handlers/{api}/{familia}/)
 src/environments/  URL de cada API por entorno (environment.apis)
 src/styles/        estilos compartidos: tokens, reset neutro, clases ui, mixins
-e2e/               Playwright: un spec por flujo de usuario
+e2e/               Playwright: specs/{domain}/{flujo}.spec.ts · pages/ (Page Objects) · fixtures/
 docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcarpetas)
 ```
 

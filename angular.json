@@ -97,6 +97,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "src/fake-backend/enable-mocking.ts",
+                  "with": "src/fake-backend/enable-mocking.noop.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -112,6 +120,9 @@
             },
             "tst": {
               "buildTarget": "app-template:build:tst"
+            },
+            "e2e": {
+              "buildTarget": "app-template:build:development,e2e"
             }
           },
           "defaultConfiguration": "development"

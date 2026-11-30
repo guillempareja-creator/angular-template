@@ -49,7 +49,7 @@ Después, sigue la checklist de la skill `new-project`.
 | `App Template`                | `src/index.html`, `src/assets/i18n/es.json` (`app.name`), `e2e/`, docs        | Nombre visible de la aplicación    |
 | Carpeta del repo              | Sistema de ficheros                                                           | El slug (**a mano**, editor cerrado) |
 | API `example-api`             | `src/environments/` (`apis.exampleApi`), `src/app/core/api/example-api/`, `src/fake-backend/handlers/example-api/` | Las APIs reales y sus URLs |
-| Página `main`                 | `src/app/pages/main/`, `e2e/example.spec.ts`                                  | Primera pantalla real              |
+| Página `main`                 | `src/app/pages/main/`, `e2e/specs/main/`, `e2e/pages/main/`                   | Primera pantalla real              |
 | Paleta de color               | `src/styles/base/_variables.scss`                                             | Colores de marca                   |
 | Favicon                       | `src/assets/images/favicon.ico`                                               | Icono del proyecto                 |
 

@@ -92,10 +92,10 @@ Si es **Angular**, salta al paso 3. Si no:
 |---|---|
 | `src/environments/environment.types.ts` y los 3 `environment*.ts` | Sustituir `exampleApi` por las APIs reales |
 | `src/app/core/api/example-api/` | Borrar; crear las APIs reales con la skill `api-endpoint` |
-| `src/fake-backend/handlers/example-api/` y `browser.ts` | Borrar y registrar los mocks reales |
+| `src/fake-backend/handlers/example-api/` y `handlers/index.ts` | Borrar y registrar los mocks reales |
 | `src/app/pages/main/` | Convertir en la primera pantalla real o borrar (ojo a `AppPath.MAIN` y la ruta `**`) |
 | `src/assets/i18n/es.json` | Borrar `main.*` |
-| `e2e/example.spec.ts` | Sustituir por los flujos reales (se conserva `e2e/fixtures.ts`: chequeo de accesibilidad) |
+| `e2e/specs/main/`, `e2e/pages/main/` y `mainPage` en `e2e/fixtures/pages.fixture.ts` | Sustituir por los flujos y Page Objects reales (skill `e2e-testing`). Se conservan `e2e/fixtures/` y `e2e/specs/app/navigation.spec.ts` (ajustando la ruta por defecto) |
 | `src/app/app.routes.spec.ts` | Actualizar los mocks y rutas |
 | `docs/project/TODOS.md` | Actualizar las filas de URLs pendientes |
 

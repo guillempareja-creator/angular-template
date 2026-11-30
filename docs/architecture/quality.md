@@ -65,8 +65,9 @@ completo.
   tests** ([`testing.md`](testing.md) §5): todo test tiene aserciones y ninguna
   es condicional (`@vitest/eslint-plugin` en los unitarios,
   `eslint-plugin-playwright` en los e2e: aserciones web-first, sin esperas fijas
-  ni `force`), y los e2e importan `test` de `e2e/fixtures.ts` (chequeo
-  automático de accesibilidad).
+  ni `force`), y los e2e importan `test` de `e2e/fixtures` (chequeo automático
+  de accesibilidad, mock de la API y Page Objects); los Page Objects no pueden
+  asertar y la única etiqueta de test permitida es `@integrated`.
 - **Sin vías de escape**: los comentarios `eslint-disable` en línea **no tienen
   efecto** y se reportan (`linterOptions.noInlineConfig`), y `@ts-ignore`,
   `@ts-expect-error` y `@ts-nocheck` están prohibidos. Una regla solo cambia en

@@ -256,8 +256,9 @@ Más patrones (inputs, outputs, rutas, timers): skill `unit-testing`.
 
 ## 5. E2E del flujo
 
-Todo flujo de usuario nuevo o modificado tiene su `e2e/{flujo}.spec.ts` contra los mocks MSW (skill
-`e2e-testing`); axe comprueba la accesibilidad de la pantalla en cada e2e.
+Todo flujo de usuario nuevo o modificado tiene su `e2e/specs/{domain}/{flujo}.spec.ts` y cada
+pantalla nueva, su Page Object en `e2e/pages/{domain}/{screen}.page.ts` (skill `e2e-testing`); axe
+comprueba la accesibilidad de la pantalla en cada e2e.
 
 ## Checklist
 

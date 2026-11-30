@@ -181,15 +181,18 @@ Todo endpoint tiene su **mock espejo**, servido por [MSW](https://mswjs.io)
 (Mock Service Worker): intercepta las peticiones en el navegador, así que la app
 arranca y los e2e corren **sin backend real**. Se activa con
 `environment.useMSW` y **solo existe en desarrollo**: los builds de test y
-producción no incluyen ni el worker ni su código.
+producción no incluyen ni el worker ni su código. Los e2e usan **los mismos
+handlers**, interceptados por Playwright en lugar del Service Worker
+([`testing.md`](testing.md) §3).
 
 ```
 src/fake-backend/
-├── browser.ts                ← setupWorker(...) con los handlers de todas las APIs
+├── browser.ts                ← setupWorker(...handlers) para `npm start`
 ├── enable-mocking.ts         ← Arranca el worker si environment.useMSW
-├── enable-mocking.noop.ts    ← Sustituto vacío en tst/producción
+├── enable-mocking.noop.ts    ← Sustituto vacío en tst/producción/e2e
 ├── mockServiceWorker.js      ← Generado por MSW (no se edita)
 └── handlers/
+    ├── index.ts              ← export const handlers = [...{api}Handlers, …] (registro único)
     └── {api}/                ← Espejo de core/api/{api}/
         ├── index.ts          ← export const {api}Handlers = [...familiaHandlers, …]
         └── {familia}/        ← Espejo de core/api/{api}/{familia}/
@@ -219,11 +222,12 @@ export const exampleHandlers = [
 - **Orden**: rutas más específicas primero (`/example/document` antes que
   `/example/:id`).
 - **Registro**: cada familia se añade al `index.ts` de su API y cada API, a
-  `browser.ts`.
+  `handlers/index.ts` (de ahí lo toman el worker y los e2e).
 - La app **nunca** importa el fake backend (lo impide `lint:arch`); el fake
   backend sí puede importar tipos y constantes de la app.
 - Es el backend de los **e2e**: sus datos deben permitir recorrer los flujos
-  felices.
+  felices. Los escenarios puntuales de un test (error, lista vacía, latencia) se
+  sobrescriben en el propio spec con `network.use(...)`, no en el mock global.
 
 ## 8. Crear un endpoint (siempre completo)
 

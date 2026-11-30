@@ -263,11 +263,13 @@ export default defineConfig([
         'error',
         { assertFunctionNames: ['checkAccessibility'] },
       ],
+      // Closed tag vocabulary: @integrated = also runs against a real environment (E2E_BASE_URL)
+      'playwright/valid-test-tags': ['error', { allowedTags: ['@integrated'] }],
     },
   },
-  // Specs use the extended `test` of e2e/fixtures.ts (automatic accessibility check)
+  // Specs use the extended `test` of e2e/fixtures (accessibility, API mock, Page Objects)
   {
-    files: ['e2e/**/*.spec.ts'],
+    files: ['e2e/specs/**/*.spec.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -277,7 +279,26 @@ export default defineConfig([
               name: '@playwright/test',
               importNames: ['test', 'expect'],
               message:
-                "Import `test` and `expect` from './fixtures' (automatic accessibility check).",
+                'Import `test` and `expect` from e2e/fixtures (accessibility check, API mock and Page Objects).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Page Objects expose locators and actions; the assertions live in the specs
+  {
+    files: ['e2e/pages/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test', 'expect'],
+              message:
+                'Page Objects do not assert nor define tests: assert in the spec.',
             },
           ],
         },

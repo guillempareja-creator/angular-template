@@ -10,10 +10,10 @@
 | Plantillas         | ESLint (accesibilidad de angular-eslint)     | `alt`, `<label>` asociado, eventos de teclado junto a los de clic, foco en lo interactivo, ARIA válido, sin `tabindex` positivo…                    | `npm run lint`, `pre-commit`, `pre-push` y CI  |
 | Página renderizada | **axe** (`@axe-core/playwright`) en cada e2e | Reglas WCAG 2.0/2.1/2.2 A y AA sobre el DOM real: contraste, nombres accesibles de botones y enlaces, `lang`, jerarquía y uso de ARIA, formularios… | `npm run e2e` (dentro de `npm run check`) y CI |
 
-### axe en los e2e (`e2e/fixtures.ts`)
+### axe en los e2e (`e2e/fixtures/accessibility.fixture.ts`)
 
-- Todo spec importa `test` y `expect` de `./fixtures`, no de `@playwright/test`
-  (lo exige ESLint).
+- Todo spec importa `test` y `expect` de `e2e/fixtures`, no de
+  `@playwright/test` (lo exige ESLint).
 - **Automático**: cuando un test pasa, axe analiza el **estado final** de la
   página y el test falla si hay alguna violación WCAG A/AA. El error lista la
   regla, su impacto y el selector de cada elemento afectado.
@@ -21,7 +21,7 @@
   `await checkAccessibility()` en ese punto del test.
 
 ```typescript
-import { expect, test } from './fixtures';
+import { expect, test } from '../../fixtures';
 
 test('shows the validation errors', async ({ page, checkAccessibility }) => {
   await page.goto('/expedientes/nuevo');

@@ -26,7 +26,7 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
 | Solo documentación (`*.md`), incluidos retoques tras un `check` en verde | `npm run check:static` |
 
 - `npm run check` tarda varios minutos (lint con tipos, tests con cobertura, build y e2e): ejecútalo
-  con un tiempo de espera amplio y **nunca dos a la vez** (los e2e usan el puerto 4200).
+  con un tiempo de espera amplio y **nunca dos a la vez** (los e2e usan el puerto 4300).
 - Truco: lanza antes `npm run check:static` (más rápido) y, en verde, el `check` completo.
 - En verde, la salida termina con `✔ Definition of Done (full) verified…`: ese sello es el que
   comprueba el hook de cierre.
@@ -60,7 +60,7 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
 - Si una regla bloquea un patrón legítimo, **para y explícaselo al usuario**: fase, regla, fichero y
   por qué crees que el patrón es correcto. Espera su decisión.
 - Problemas de entorno (versión de Node distinta de `engines` → con fnm/nvm, `fnm use`/`nvm use`
-  leen `.nvmrc`; Chromium sin instalar → `npm run e2e:install`; puerto 4200 ocupado…): si no se
+  leen `.nvmrc`; Chromium sin instalar → `npm run e2e:install`; puerto 4300 ocupado…): si no se
   resuelven así, explícalos al usuario con el error exacto.
 
 ## 5. Cierre

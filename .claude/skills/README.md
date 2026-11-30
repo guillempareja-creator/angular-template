@@ -16,7 +16,7 @@ Todas asumen la Definition of Done de [`AGENTS.md`](../../AGENTS.md): la tarea n
 | `api-endpoint` | Conecta un endpoint o una API nueva: tipos `{Method}Request/Response`, método con la URL de la API, test con `HttpTestingController` y mock MSW registrado |
 | `i18n`         | Textos visibles: claves en `es.json`, `\| translate` en plantillas y `translateText()` en TS              |
 | `unit-testing` | Tests unitarios con Vitest y TestBed (zoneless), mocks, HTTP, rutas, guards, timers y cobertura por fichero |
-| `e2e-testing`  | Tests e2e con Playwright contra el mock MSW: selectores, aserciones y depuración (UI, trazas, informe)     |
+| `e2e-testing`  | Tests e2e con Playwright: specs por flujo, Page Objects, fixtures, modo mock (overrides por test) e integrado (`@integrated`), depuración |
 | `verify`       | Definition of Done: `npm run check` → corregir la primera fase que falla → repetir hasta verde, sin relajar gates |
 | `track-todos`  | Registra cada `// TODO` en `docs/project/TODOS.md` y lo elimina al resolverse                             |
 | `create-skill` | Crea una skill nueva con el frontmatter correcto y la añade a este índice                                  |

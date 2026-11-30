@@ -7,10 +7,10 @@
 
 ## 1. Estrategia
 
-| Nivel            | Herramienta        | Qué cubre                                                      | Dónde                        |
-| ---------------- | ------------------ | -------------------------------------------------------------- | ---------------------------- |
-| Unitario         | **Vitest** (jsdom) | Cada fichero con lógica: servicios, componentes, utils…        | `*.spec.ts` junto al fichero |
-| End-to-end (e2e) | **Playwright**     | Cada flujo de usuario, en un navegador real contra el mock MSW | `e2e/{flujo}.spec.ts`        |
+| Nivel            | Herramienta        | Qué cubre                                                      | Dónde                                |
+| ---------------- | ------------------ | -------------------------------------------------------------- | ------------------------------------ |
+| Unitario         | **Vitest** (jsdom) | Cada fichero con lógica: servicios, componentes, utils…        | `*.spec.ts` junto al fichero         |
+| End-to-end (e2e) | **Playwright**     | Cada flujo de usuario, en un navegador real contra el mock MSW | `e2e/specs/{domain}/{flujo}.spec.ts` |
 
 - **Todo fichero con lógica nace con su test** y **todo flujo de usuario nuevo o
   modificado, con su e2e** (camino feliz + validaciones o errores relevantes).
@@ -49,44 +49,121 @@ npm run test:ci                            # todo + cobertura por fichero (lo qu
 
 ## 3. Tests e2e (Playwright)
 
+Paso a paso: skill `e2e-testing`. Referencias:
+[best practices](https://playwright.dev/docs/best-practices),
+[fixtures](https://playwright.dev/docs/test-fixtures),
+[Page Objects](https://playwright.dev/docs/pom) y
+[`@msw/playwright`](https://github.com/mswjs/playwright).
+
+### Dos modos: mock e integrado
+
+La misma suite corre en dos modos. Por defecto, **mock**: rápido, determinista y
+sin depender de que los endpoints existan. Con `E2E_BASE_URL`, **integrado**:
+contra un entorno desplegado de verdad.
+
+|                           | Mock (por defecto)                                                    | Integrado (`E2E_BASE_URL`)                                     |
+| ------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Para qué                  | Desarrollo local, el DoD (`npm run check`) y la CI de cada PR         | Probar la app desplegada (tst, pre…) con su backend real       |
+| App                       | `npm run start:e2e` (puerto 4300, configuración `e2e`, sin el worker) | La desplegada en `E2E_BASE_URL`; no se levanta ningún servidor |
+| API                       | Handlers de `src/fake-backend/handlers` interceptados por Playwright  | Real, sin ningún mock                                          |
+| Qué tests                 | Todos                                                                 | Solo los etiquetados `@integrated`                             |
+| Overrides (`network.use`) | Sí: errores, vacíos, latencia por test                                | No (el fixture `network` falla a propósito)                    |
+
+```bash
+npm run e2e                                                    # modo mock
+E2E_BASE_URL=https://app-tst.example.com npm run e2e           # modo integrado (bash)
+$env:E2E_BASE_URL='https://app-tst.example.com'; npm run e2e   # modo integrado (PowerShell)
+```
+
+**Por qué el mock se intercepta con Playwright y no con el Service Worker**: con
+el worker de MSW dentro del navegador, un test no puede cambiar la respuesta de
+un endpoint (simular un `500`, una lista vacía o un "cargando") sin tocar el
+mock global. `@msw/playwright` ejecuta **los mismos handlers** en el proceso de
+los tests (vía `context.route()`), así que cada test parte del fake backend y
+sobrescribe solo lo que necesita. Por eso en e2e la app se sirve con la
+configuración `e2e` de `angular.json` (sin el worker) y en otro puerto que
+`npm start`.
+
+**Qué se etiqueta `@integrated`**: los tests que valen contra cualquier entorno,
+porque solo dependen de lo estructural (la pantalla carga, la navegación, un
+formulario se valida) o de datos estables y conocidos del entorno. **No** se
+etiquetan los que asertan datos del mock o usan `network.use`. La única etiqueta
+permitida es `@integrated` (ESLint, `playwright/valid-test-tags`).
+
+### Estructura de `e2e/`
+
+```
+e2e/
+├── fixtures/                     ← El `test` y `expect` únicos de los specs
+│   ├── index.ts                  ← mergeTests(accesibilidad, red, Page Objects)
+│   ├── accessibility.fixture.ts  ← axe automático + checkAccessibility()
+│   ├── network.fixture.ts        ← API mock (fake backend) + `network` para overrides
+│   └── pages.fixture.ts          ← Un fixture por Page Object (registro)
+├── pages/                        ← Page Objects, espejo de src/app/pages/
+│   └── {domain}/{screen}.page.ts
+├── specs/                        ← testDir: solo specs
+│   ├── app/                      ← Flujos transversales (navegación, layout, login…)
+│   └── {domain}/{flujo}.spec.ts  ← Un spec por flujo de usuario
+├── support/                      ← Helpers puros compartidos (si hacen falta)
+└── tsconfig.json
+```
+
+- **Specs** (`specs/{domain}/`): un fichero por **flujo** de usuario
+  (`create-expedient.spec.ts`, `search-expedients.spec.ts`), con su camino feliz
+  y los errores relevantes. Describen el flujo con el lenguaje del negocio; los
+  selectores viven en el Page Object.
+- **Page Objects** (`pages/{domain}/{screen}.page.ts`, clase `{Screen}Page`):
+  una por pantalla, espejo de `src/app/pages/`. Exponen **locators** y
+  **acciones** (`goto()`, `fillForm()`, `save()`); **nunca aserciones** (ESLint
+  les prohíbe importar `expect`/`test`). Un componente reutilizado entre
+  pantallas (un modal, una tabla) puede tener su propio objeto en
+  `pages/shared/`.
+- **Fixtures** (`fixtures/`): lo que un test necesita y se repite se convierte
+  en fixture (setup y limpieza en el mismo sitio, bajo demanda). Cada Page
+  Object nuevo se registra en `pages.fixture.ts` y el spec lo pide como
+  argumento (`async ({ expedientsListPage }) => …`).
+- **support/**: funciones puras compartidas (generar datos únicos, formatear
+  fechas). Si algo necesita `page`, es un Page Object o un fixture.
+
 ### Cómo funciona
 
-[Playwright](https://playwright.dev) controla un navegador real (Chromium) y
-ejecuta los specs de `e2e/` como lo haría un usuario. La configuración está en
-`playwright.config.ts`:
+La configuración está en `playwright.config.ts`:
 
-| Opción                   | Valor en el template                    | Para qué                                                      |
-| ------------------------ | --------------------------------------- | ------------------------------------------------------------- |
-| `testDir`                | `./e2e`                                 | Dónde están los specs                                         |
-| `webServer`              | `npx ng serve --port 4200`              | Arranca la app (con el mock MSW) antes de los tests           |
-| `reuseExistingServer`    | `true` en local, `false` en CI          | En local reutiliza un `npm start` ya levantado (más rápido)   |
-| `use.baseURL`            | `http://localhost:4200`                 | `page.goto('/main')` es relativo a la app                     |
-| `projects`               | Chromium (Desktop Chrome)               | Navegadores en los que corre; se pueden añadir Firefox/WebKit |
-| `fullyParallel`          | `true`                                  | Cada test en su propio contexto de navegador, en paralelo     |
-| `retries` / `forbidOnly` | 2 / sí en CI                            | Absorber inestabilidad puntual en CI y prohibir `test.only`   |
-| `trace` / `screenshot`   | solo en fallo                           | Evidencias para depurar en `test-results/`                    |
-| `reporter`               | `list` (local) o `github` (CI) + `html` | Salida por consola + informe HTML en `playwright-report/`     |
+| Opción                   | Valor en el template                     | Para qué                                                            |
+| ------------------------ | ---------------------------------------- | ------------------------------------------------------------------- |
+| `testDir`                | `./e2e/specs`                            | Solo los specs; Page Objects y fixtures quedan fuera                |
+| `webServer`              | `npm run start:e2e` (solo en modo mock)  | Arranca la app sin el worker MSW en `http://localhost:4300`         |
+| `reuseExistingServer`    | `true` en local, `false` en CI           | En local reutiliza un `npm run start:e2e` ya levantado (más rápido) |
+| `use.baseURL`            | `http://localhost:4300` o `E2E_BASE_URL` | `page.goto('/main')` es relativo a la app                           |
+| `use.isApiMocked`        | `true` salvo en modo integrado           | Activa el mock de la API (`e2e/fixtures/network.fixture.ts`)        |
+| `grep`                   | `@integrated` en modo integrado          | Solo corren los tests válidos contra un entorno real                |
+| `projects`               | Chromium (Desktop Chrome)                | Navegadores; se pueden añadir Firefox/WebKit                        |
+| `fullyParallel`          | `true`                                   | Cada test en su propio contexto de navegador, en paralelo           |
+| `retries` / `forbidOnly` | 2 / sí en CI                             | Absorber inestabilidad puntual en CI y prohibir `test.only`         |
+| `trace` / `screenshot`   | solo en fallo                            | Evidencias para depurar en `test-results/`                          |
+| `reporter`               | `list` (local) o `github` (CI) + `html`  | Salida por consola + informe HTML en `playwright-report/`           |
 
-Al ejecutar `npm run e2e`: Playwright levanta `ng serve` (o reutiliza el que
-esté en marcha), espera a que responda, abre Chromium, ejecuta cada `test()` en
-un contexto limpio y, si algo falla, guarda traza (línea de tiempo con DOM, red
-y consola), captura y un `error-context.md` con la instantánea de la página.
-Como la app corre con **MSW**, los datos que se ven son los de
-`src/fake-backend/handlers/**/mocks.ts`: los e2e no dependen de ningún backend.
+Al ejecutar `npm run e2e`: Playwright levanta `npm run start:e2e` (o reutiliza
+el que esté en marcha), abre Chromium, ejecuta cada `test()` en un contexto
+limpio con la API interceptada por los handlers del fake backend y, si algo
+falla, guarda traza (línea de tiempo con DOM, red y consola), captura y un
+`error-context.md` con la instantánea de la página.
 
-> **Ojo con el puerto 4200**: en local Playwright reutiliza **cualquier**
-> servidor que ya escuche en él. Si es el de otro proyecto, los e2e fallarán de
-> forma confusa: páralo antes de lanzarlos.
+> **Puerto 4300**: en local Playwright reutiliza **cualquier** servidor que ya
+> escuche en él. Si es el de otro proyecto, los e2e fallarán de forma confusa:
+> páralo. `npm start` (4200, con el worker) puede seguir abierto a la vez.
 
 ### Comandos
 
 ```bash
-npm run e2e:install        # una vez por máquina: descarga Chromium
-npm run e2e                # todos los e2e, sin interfaz
-npm run e2e -- e2e/example.spec.ts   # un spec
-npm run e2e:ui             # modo UI: lista de tests, viaje en el tiempo por cada paso, watch
-npm run e2e:report         # abre el último informe HTML (con las trazas de los fallos)
-npx playwright codegen http://localhost:4200   # graba interacciones y genera código (con npm start)
+npm run e2e:install                            # una vez por máquina: descarga Chromium
+npm run e2e                                    # todos los e2e (modo mock)
+npm run e2e -- e2e/specs/main                  # una carpeta o un spec
+npm run e2e -- --grep @integrated              # solo los integrados, contra el mock
+npm run e2e:ui                                 # modo UI: viaje en el tiempo por cada paso, watch
+npm run e2e:report                             # último informe HTML (con las trazas de los fallos)
+npm run start:e2e                              # servidor de e2e a mano (lo reutiliza `npm run e2e`)
+npx playwright codegen http://localhost:4200   # graba interacciones (con npm start)
 ```
 
 En VS Code, la extensión **Playwright Test** (recomendada en
@@ -94,37 +171,104 @@ En VS Code, la extensión **Playwright Test** (recomendada en
 
 ### Cómo se escriben
 
+Referencia real: `e2e/specs/main/example-data.spec.ts` y
+`e2e/pages/main/main.page.ts`.
+
 ```typescript
-import { expect, test } from './fixtures';
+import { EXAMPLE_API_URL } from '@core/api/example-api/example-api.constants';
+import { http, HttpResponse } from 'msw';
+import { exampleGetMock } from '../../../src/fake-backend/handlers/example-api/example';
+import { expect, test } from '../../fixtures';
 
-test.describe('example page', () => {
-  test('shows the data returned by the example API', async ({ page }) => {
-    await page.goto('/main');
+test.describe('main page: example data', () => {
+  test(
+    'shows the welcome heading and the example section',
+    { tag: '@integrated' },
+    async ({ mainPage }) => {
+      await mainPage.goto();
 
-    await expect(
-      page.getByText('Example data served by the MSW fake backend'),
-    ).toBeVisible();
+      await expect(mainPage.heading).toBeVisible();
+    },
+  );
+
+  test('shows the data returned by the example API', async ({ mainPage }) => {
+    await mainPage.goto();
+
+    await expect(mainPage.exampleData(exampleGetMock.example)).toBeVisible();
+  });
+
+  test('shows whatever the API returns', async ({ mainPage, network }) => {
+    network.use(
+      http.get(`${EXAMPLE_API_URL}/example`, () =>
+        HttpResponse.json({ example: 'Overridden response' }),
+      ),
+    );
+
+    await mainPage.goto();
+
+    await expect(mainPage.exampleData('Overridden response')).toBeVisible();
   });
 });
 ```
 
-- **`test` y `expect` se importan de `./fixtures`** (`e2e/fixtures.ts`), no de
-  `@playwright/test` (lo exige ESLint): añade el **chequeo automático de
-  accesibilidad** con axe al final de cada test y `checkAccessibility()` para
-  estados intermedios ([`accessibility.md`](accessibility.md)).
-- **Un spec por flujo de usuario** (`e2e/{flujo}.spec.ts`), con su camino feliz
-  y las validaciones principales.
-- **Selectores estables**: los `id` del patrón de ids
-  (`page.locator('#main-btn-save')`) o roles y textos visibles (`getByRole`,
-  `getByText`). Nunca clases CSS ni estructura del DOM.
+- **`test` y `expect` se importan de `e2e/fixtures`**, no de `@playwright/test`
+  (lo exige ESLint): traen el **chequeo automático de accesibilidad** con axe
+  ([`accessibility.md`](accessibility.md)), el mock de la API y los Page
+  Objects.
+- **Selectores estables**, por este orden: `getByRole` / `getByLabel` con el
+  texto visible (en español: es lo que ve el usuario), los `id` del patrón de
+  ids (`page.locator('#main-btn-save')`) y `getByText`. Nunca clases CSS ni
+  estructura del DOM.
 - **Aserciones web-first** con auto-espera
   (`await expect(locator).toBeVisible()`, `toHaveURL`): nunca `waitForTimeout`.
-- Los datos esperados salen de los mocks de `fake-backend/`; si un flujo
-  necesita otros datos, se añaden al mock.
+- **Datos**: los esperados salen de los mocks (`mocks.ts` importado, no
+  copiado); un escenario puntual (error, vacío, latencia) se sobrescribe con
+  `network.use(...)` en ese test. Si todos los flujos necesitan otro dato, se
+  cambia el mock (skill `api-endpoint`).
+- **Rutas** con `AppPath` (`@shared/enums/app-path.enum`), no strings sueltos.
+- **Independientes**: cada test parte de un contexto limpio; nada depende del
+  orden. En modo integrado, si un test crea datos, usa valores únicos y los
+  limpia en un fixture.
+- **Pasos legibles**: un flujo largo se agrupa con `test.step('…', …)` (aparece
+  en el informe y en la traza).
 - El e2e está tipado (`e2e/tsconfig.json`) y pasa por ESLint como el resto del
-  código.
-- En CI, si falla, el informe (`playwright-report/`) se sube como artefacto de
-  GitHub Actions.
+  código. En CI, si falla, `playwright-report/` se sube como artefacto.
+
+### Login (cuando la app lo tenga)
+
+Patrón oficial de Playwright ([auth](https://playwright.dev/docs/auth)): un
+**setup project** inicia sesión una vez, guarda el estado (`storageState`:
+cookies y `localStorage`) en `e2e/.auth/` (ignorado por git) y el resto de tests
+arrancan ya autenticados.
+
+- `e2e/specs/app/auth.setup.ts` hace el login por la UI, como un usuario, y
+  guarda `e2e/.auth/user.json`. En `playwright.config.ts`: un proyecto `setup`
+  (`testMatch: /.*\.setup\.ts/`) y, en `chromium`, `dependencies: ['setup']` y
+  `use.storageState`.
+- **Modo mock**: los endpoints de login y usuario tienen su handler en el fake
+  backend como cualquier otro; las credenciales pueden ser fijas.
+- **Modo integrado**: las credenciales salen de variables de entorno
+  (`E2E_USERNAME`, `E2E_PASSWORD`) o de los secretos de la CI, **nunca** del
+  repo. Usuarios de prueba dedicados, con los permisos mínimos.
+- Los tests del propio login (credenciales erróneas, sesión caducada) no usan el
+  estado guardado: `test.use({ storageState: { cookies: [], origins: [] } })`.
+- Varios roles: un fichero de estado por rol (`admin.json`, `user.json`) y un
+  fixture o proyecto por rol.
+
+### Modo integrado en CI
+
+El job `e2e` de la CI corre en modo mock en cada PR. Las pruebas integradas se
+lanzan contra un entorno desplegado, normalmente tras el despliegue o
+programadas (`workflow_dispatch` / `schedule`), con la URL y las credenciales
+como variables y secretos del repositorio:
+
+```yaml
+- run: npm run e2e
+  env:
+    E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+    E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+    E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+```
 
 ## 4. Qué testear (resumen)
 

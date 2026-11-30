@@ -98,7 +98,7 @@ README.md                ← Arranque rápido, comandos y mapa de documentación
 │   ├── workflows/       ← CI y entorno del agente cloud de Copilot
 │   └── hooks/           ← Los mismos hooks de IA, para el agente cloud de Copilot
 docs/                    ← Documentación, siempre en subcarpetas (ver §8)
-e2e/                     ← Tests e2e de Playwright (un spec por flujo de usuario)
+e2e/                     ← Tests e2e de Playwright: specs/ (un spec por flujo), pages/ (Page Objects), fixtures/ (testing.md §3)
 scripts/                 ← Tooling: rename-project.mjs y ai/ (sello DoD, hooks y setup de máquinas cloud)
 src/
 ├── main.ts              ← Arranca el fake backend (si procede) y luego la app
@@ -168,7 +168,7 @@ pantalla.
 *.service.ts      *.types.ts (NUNCA .model.ts ni .interface.ts)    *.enum.ts
 *.pipe.ts         *.directive.ts    *.guard.ts    *.interceptor.ts
 *.utils.ts        *.validators.ts   *.routes.ts   *.constants.ts
-e2e/{flujo}.spec.ts
+e2e/specs/{domain}/{flujo}.spec.ts    e2e/pages/{domain}/{screen}.page.ts    e2e/fixtures/*.fixture.ts
 ```
 
 - Ficheros y carpetas en **kebab-case**. Clases `PascalCase`, variables y

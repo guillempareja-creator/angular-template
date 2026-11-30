@@ -2,11 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 
 /**
- * Shared `test` for every e2e spec (ESLint forbids importing it from
- * `@playwright/test`). It adds an automatic accessibility check: when a test
- * passes, axe analyses the final state of the page and fails the test on any
- * WCAG 2.2 A/AA violation. `checkAccessibility()` checks intermediate states
- * (a modal open, an error shown…). docs/architecture/accessibility.md.
+ * Automatic accessibility check: when a test passes, axe analyses the final
+ * state of the page and fails the test on any WCAG 2.2 A/AA violation.
+ * `checkAccessibility()` checks intermediate states (a modal open, an error
+ * shown…). docs/architecture/accessibility.md.
  */
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -31,7 +30,7 @@ async function expectNoViolations(page: Page): Promise<void> {
   expect(summary, 'Accessibility violations (WCAG 2.2 A/AA)').toEqual([]);
 }
 
-export const test = base.extend<AccessibilityFixtures>({
+export const accessibilityTest = base.extend<AccessibilityFixtures>({
   checkAccessibility: async ({ page }, use) => {
     await use(() => expectNoViolations(page));
   },
@@ -48,5 +47,3 @@ export const test = base.extend<AccessibilityFixtures>({
     { auto: true },
   ],
 });
-
-export { expect };

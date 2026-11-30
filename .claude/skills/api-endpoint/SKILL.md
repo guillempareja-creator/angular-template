@@ -48,7 +48,8 @@ subcarpetas. Carpetas en kebab-case (`/refreshToken` → `refresh-token/`).
    export const BILLING_API_URL = environment.apis.billingApi;
    ```
 
-3. Crear `src/fake-backend/handlers/{api}/index.ts` y registrarlo en `src/fake-backend/browser.ts`.
+3. Crear `src/fake-backend/handlers/{api}/index.ts` y registrarlo en
+   `src/fake-backend/handlers/index.ts` (lo usan el worker de `npm start` y los e2e).
 
 ## 3. Ejemplo: añadir `PUT /example/:id` a la familia `example`
 
@@ -173,9 +174,10 @@ export const exampleHandlers = [
 - `await delay()` simula latencia. Deletes: `new HttpResponse(null, { status: 204 })`. Errores:
   `HttpResponse.json(body, { status: 400 })` con el contrato de error que use el proyecto.
 - Familia nueva: `index.ts` (`export * from './handlers'; export * from './mocks';`), añadirla al
-  `index.ts` de su API y comprobar que la API está en `browser.ts`.
+  `index.ts` de su API y comprobar que la API está en `handlers/index.ts`.
 - La app nunca importa `src/fake-backend/` (`lint:arch`). Si el endpoint se ve en un flujo, añade o
-  actualiza su e2e (skill `e2e-testing`): corre contra estos mocks.
+  actualiza su e2e (skill `e2e-testing`): corre contra estos mismos handlers, y los errores de un
+  escenario concreto se simulan en el spec con `network.use(...)`, no aquí.
 
 ## Checklist
 
@@ -184,5 +186,5 @@ export const exampleHandlers = [
 - [ ] Tipos `{Method}Request`/`{Method}Response` con `type`; átomos de `shared/models/`
 - [ ] `firstValueFrom` + URL desde la constante de la API
 - [ ] Test con `HttpTestingController` (método, URL, body, respuesta)
-- [ ] `mocks.ts` tipado + `handlers.ts` + `index.ts` + registro en la API y en `browser.ts`
+- [ ] `mocks.ts` tipado + `handlers.ts` + `index.ts` + registro en la API y en `handlers/index.ts`
 - [ ] **`npm run check` en verde** (skill `verify`)

@@ -1,30 +1,42 @@
 import { defineConfig, devices } from '@playwright/test';
+import type { ApiMockOptions } from './e2e/fixtures/network.fixture';
 
-const PORT = 4200;
-const BASE_URL = `http://localhost:${PORT}`;
+const MOCKED_PORT = 4300;
+const MOCKED_BASE_URL = `http://localhost:${MOCKED_PORT}`;
+// Tag of the tests that also run against a real environment (allowed tags: eslint.config.mjs)
+const INTEGRATED_TAG = /@integrated/;
+const integratedBaseUrl = process.env['E2E_BASE_URL'] ?? '';
+const isIntegrated = integratedBaseUrl !== '';
 const isCi = Boolean(process.env['CI']);
 
 /**
- * End-to-end tests against the dev server with the MSW fake backend.
- * Run with `npm run e2e` (first time: `npm run e2e:install`); debug with
- * `npm run e2e:ui`. Guide: docs/architecture/testing.md.
+ * End-to-end tests in two modes (docs/architecture/testing.md §3):
+ * - mocked (default): `npm run e2e` serves the app with `npm run start:e2e`
+ *   and the API is mocked with the fake backend handlers (e2e/fixtures/).
+ * - integrated: `E2E_BASE_URL=https://… npm run e2e` runs only the tests
+ *   tagged `@integrated` against a deployed environment, without mocks.
+ * First time: `npm run e2e:install`; debug with `npm run e2e:ui`.
  */
-export default defineConfig({
-  testDir: './e2e',
+export default defineConfig<ApiMockOptions>({
+  testDir: './e2e/specs',
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
   reporter: [[isCi ? 'github' : 'list'], ['html', { open: 'never' }]],
+  ...(isIntegrated && { grep: INTEGRATED_TAG }),
   use: {
-    baseURL: BASE_URL,
+    baseURL: isIntegrated ? integratedBaseUrl : MOCKED_BASE_URL,
+    isApiMocked: !isIntegrated,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `npx ng serve --port ${PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !isCi,
-    timeout: 180_000,
-  },
+  ...(!isIntegrated && {
+    webServer: {
+      command: 'npm run start:e2e',
+      url: MOCKED_BASE_URL,
+      reuseExistingServer: !isCi,
+      timeout: 180_000,
+    },
+  }),
 });
