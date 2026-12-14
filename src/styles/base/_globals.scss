@@ -3,6 +3,16 @@
 // focus…) belongs to each project: docs/architecture/styles.md §2.
 @use 'variables' as *;
 
+// Semantic colors as custom properties (`$color-text` → `var(--color-text)`).
+// A theme overrides them, e.g. inside `@media (prefers-color-scheme: dark)`.
+:root {
+  color-scheme: light;
+
+  @each $name, $value in $semantic-colors {
+    --color-#{$name}: #{$value};
+  }
+}
+
 // The sticky header must not cover the focused element nor an anchor the page
 // scrolls to (WCAG 2.4.11 Focus Not Obscured)
 html {

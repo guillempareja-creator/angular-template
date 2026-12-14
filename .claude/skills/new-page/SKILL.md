@@ -92,11 +92,15 @@ export default class ListComponent {
   </button>
 </div>
 
-@if (expedients.isLoading()) {
-  <p role="status">{{ 'expedients.list.loading' | translate }}</p>
-} @else if (expedients.error()) {
+<p role="status">
+  @if (expedients.isLoading()) {
+    {{ 'expedients.list.loading' | translate }}
+  }
+</p>
+
+@if (expedients.error()) {
   <p role="alert">{{ 'expedients.list.error' | translate }}</p>
-} @else {
+} @else if (!expedients.isLoading()) {
   <table id="expedients-list-table-results">
     <thead>
       <tr>
@@ -120,7 +124,8 @@ export default class ListComponent {
 }
 ```
 
-- **Los tres estados siempre**: cargando (`role="status"`), error (`role="alert"`, con forma de
+- **Los tres estados siempre**: cargando (región `role="status"` **siempre presente**, solo cambia
+  su texto: si aparece ya con el texto, no siempre se anuncia), error (`role="alert"`, con forma de
   reintentar) y datos (con su estado vacío). `value()` lanza si el recurso está en error: se lee
   solo después de descartar la carga y el error (o dentro de `@if (x.hasValue())`).
 - `id="{domain}-{component}-{type}-{element}"` en todo lo interactuable; `type` en los botones.

@@ -39,7 +39,7 @@ styles/
 ├── base/               ← Cimientos
 │   ├── _variables.scss ← TODOS los tokens de diseño (única fuente de verdad y único sitio con valores a pelo)
 │   ├── _reset.scss     ← Reset moderno: estructura, sin diseño
-│   └── _globals.scss   ← Valores por defecto del documento tomados de los tokens
+│   └── _globals.scss   ← Custom properties de los colores semánticos y valores por defecto del documento
 ├── ui/                 ← Clases globales reutilizables que NO son un componente
 │   ├── _accessibility.scss ← .visually-hidden
 │   ├── _grid.scss      ← .grid-template + .col-1…col-12 (+ .new-row, .break-laptop)
@@ -65,10 +65,14 @@ y el único fichero donde se permiten colores en hexadecimal y valores en `px`:
 
 - **Colores**: paletas `$color-primary-*`, `$color-secondary-*`,
   `$color-error-*`, `$color-warning-*`, `$color-success-*`, `$color-neutral-*`,
-  `$color-basic-black/white`, y **alias semánticos** que apuntan a la paleta:
-  `$color-text`, `$color-text-muted`, `$color-background` y `$color-border` (con
-  contraste ≥ 3:1 para bordes de controles). La paleta del template es un
-  placeholder: cada proyecto pone la suya.
+  `$color-basic-black/white`, y **colores semánticos** (mapa `$semantic-colors`,
+  que apunta a la paleta): `$color-text`, `$color-text-muted`,
+  `$color-background` y `$color-border` (con contraste ≥ 3:1 para bordes de
+  controles). Los semánticos se publican como _custom properties_ (`$color-text`
+  compila a `var(--color-text)`), así que un tema los puede cambiar en tiempo de
+  ejecución (§6); como son valores de ejecución, las funciones de color de Sass
+  (`color.adjust`…) no los leen: para eso, la paleta. La paleta del template es
+  un placeholder: cada proyecto pone la suya.
 - **Tipografía**: `$font-family-base` (fuentes del sistema con respaldo
   genérico), `$font-family-mono`, escala `$font-size-xs` (12px) …
   `$font-size-2xl` (32px) con `$font-size-md` (16px) para el texto, pesos
@@ -99,17 +103,20 @@ Stylelint como el resto. Solo estructura, sin diseño:
   elementos.
 - Títulos con `text-wrap: balance` y textos con `text-wrap: pretty`; palabras y
   URLs largas parten (`overflow-wrap`) en vez de desbordar.
-- Imágenes y vídeo `display: block`, `max-width: 100%` y `height: auto` (no se
-  deforman al estrecharse, también con `NgOptimizedImage`).
+- Imágenes, vídeo, `canvas` y `svg` `display: block` y `max-width: 100%`, e
+  imágenes y vídeo con `height: auto` (no se deforman al estrecharse, también
+  con `NgOptimizedImage`).
 - Controles de formulario con la tipografía de la página (`font: inherit`).
 - Lo que sigue siendo útil de normalize: tamaño de `small`, `sub`/`sup` sin
   alterar el interlineado y texto monoespaciado sin encogerse.
 
 ### `base/_globals.scss` — valores por defecto del documento
 
-`body` con la tipografía (`$font-family-base`, `$font-size-md`,
-`$line-height-base`) y los colores semánticos (`$color-text` sobre
-`$color-background`), y títulos con `$line-height-tight`. Además,
+`:root` con los colores semánticos como _custom properties_ (`--color-text`,
+`--color-background`…, generadas desde `$semantic-colors`) y
+`color-scheme: light`; `body` con la tipografía (`$font-family-base`,
+`$font-size-md`, `$line-height-base`) y los colores semánticos (`$color-text`
+sobre `$color-background`), y títulos con `$line-height-tight`. Además,
 `scroll-padding` en `html` con la altura de la cabecera fija: al tabular o
 saltar a un ancla, el elemento no queda tapado por ella (WCAG 2.4.11). Si la
 cabecera cambia de altura, se ajusta aquí.
@@ -230,11 +237,19 @@ sencilla. Si un proyecto adopta un design system o una librería de estilos, lo
 que deje de usarse se elimina sin miedo; la estructura de dos niveles
 (compartido + componente) se mantiene.
 
-**Temas en tiempo de ejecución** (modo oscuro, un tema por cliente): los tokens
-son variables Sass, que se resuelven al compilar. Cuando un proyecto necesite
-cambiar el tema sin recompilar, los tokens de color se publican además como
-_custom properties_ (`:root { --color-text: #{$color-text}; }` en
-`base/_globals.scss`, con su variante en `@media (prefers-color-scheme: dark)`)
-y los componentes pasan a consumir `var(--color-text)`. No se incluye por
-defecto para no tener dos formas de consumir el mismo token mientras no haga
-falta.
+**Temas en tiempo de ejecución** (modo oscuro, un tema por cliente): los colores
+semánticos ya son _custom properties_, y los componentes los consumen siempre
+con su variable Sass (`$color-text`, que compila a `var(--color-text)`): una
+sola forma de consumir cada token. Para añadir un tema:
+
+1. Un mapa con los valores del tema en `base/_variables.scss` (p. ej.
+   `$semantic-colors-dark`, con las mismas claves que `$semantic-colors`).
+2. En `base/_globals.scss`, sus _custom properties_ dentro de
+   `@media (prefers-color-scheme: dark)` (o de un selector como
+   `[data-theme='dark']`), con `color-scheme: dark`.
+3. Si un componente usa un color de la paleta que debe cambiar con el tema (p.
+   ej. el fondo de la cabecera), se crea su color semántico (`'surface'`,
+   `'brand'`…) y el componente pasa a usarlo.
+
+El resto de tokens (espaciados, tipografía, breakpoints…) son variables Sass,
+que se resuelven al compilar: no cambian con el tema.

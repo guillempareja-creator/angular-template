@@ -5,7 +5,6 @@
     "esbenp.prettier-vscode",
     "stylelint.vscode-stylelint",
     "editorconfig.editorconfig",
-    "vitest.explorer",
     "ms-playwright.playwright",
     "github.copilot-chat",
     "anthropic.claude-code"

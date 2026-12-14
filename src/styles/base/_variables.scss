@@ -70,14 +70,25 @@ $color-neutral-100: #e5e5e5;
 $color-neutral-50: #f2f2f2;
 $color-basic-white: #fff;
 
-// Semantic aliases: use them when the meaning matters (text, background,
-// borders). They point to the palette, which stays the only place with values.
-$color-text: $color-neutral-900;
-$color-text-muted: $color-neutral-700;
-$color-background: $color-basic-white;
+// Semantic colors: use them when the meaning matters (text, background,
+// borders). They are published as CSS custom properties (base/_globals.scss),
+// so a theme (dark mode, a brand per client) can change them at runtime
+// without recompiling. Their values point to the palette, which stays the
+// only place with raw values.
+$semantic-colors: (
+  'text': $color-neutral-900,
+  'text-muted': $color-neutral-700,
+  'background': $color-basic-white,
+  // ≥ 3:1 against the background: valid for the borders of form controls (WCAG 1.4.11)
+  'border': $color-neutral-500,
+);
 
-// ≥ 3:1 against the background: valid for the borders of form controls (WCAG 1.4.11)
-$color-border: $color-neutral-500;
+// Runtime values (`var(--color-*)`): Sass color functions (`color.adjust`…)
+// cannot read them; use the palette for that.
+$color-text: var(--color-text);
+$color-text-muted: var(--color-text-muted);
+$color-background: var(--color-background);
+$color-border: var(--color-border);
 
 // ================================
 //           TYPOGRAPHY

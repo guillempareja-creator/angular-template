@@ -116,11 +116,13 @@ Dependencias de runtime: Angular, `rxjs`, `tslib` y `@ngx-translate/core`. Nada 
 
 ## 🛠️ Desarrollo
 
-Requisitos: **Node.js 24** (≥ 24.15; ver `.nvmrc` y `engines`) y npm. Con un gestor de versiones
-(`fnm` o `nvm`), `fnm use` / `nvm use` toman la versión de `.nvmrc`; con `fnm`, añade
-`fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression` a tu perfil de PowerShell
-(o el equivalente de tu shell) para que cambie sola al entrar en la carpeta. El Angular CLI va como
-dependencia del proyecto (`npx ng …`).
+Requisitos: **Node.js 24** (`engines` admite ≥ 24.15; `.nvmrc` fija la versión exacta del equipo,
+la misma que usa la CI) y npm. Con un gestor de versiones, `fnm use` / `nvm use` toman la versión de
+`.nvmrc` (nvm-windows no lee `.nvmrc`: `nvm install <versión>` y `nvm use <versión>`); con `fnm`,
+añade `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression` a tu perfil de
+PowerShell (o el equivalente de tu shell) para que cambie sola al entrar en la carpeta: si no, manda
+el Node del sistema aunque fnm tenga instalada otra versión. El Angular CLI va como dependencia del
+proyecto (`npx ng …`).
 
 | Comando                      | Qué hace                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------ |
@@ -148,7 +150,7 @@ dependencia del proyecto (`npx ng …`).
 | `npm run typecheck`          | `tsc` sobre app, specs y e2e                                             |
 | `npm run format`             | Prettier + arreglos automáticos de Stylelint                             |
 | `npm run check:static`       | Formato + lints + arquitectura + código muerto + tipos                   |
-| `npm run check`              | **Todo lo de la CI**: `check:static` + tests + `build` + `e2e` ← DoD     |
+| `npm run check`              | **Los gates de la CI** (todos salvo `audit:prod`): `check:static` + tests + `build` + `e2e` ← DoD |
 | `npm run audit:prod`         | `npm audit` de las dependencias de producción                            |
 | `npm run rename -- "Nombre"` | Sustituye los placeholders del template                                  |
 

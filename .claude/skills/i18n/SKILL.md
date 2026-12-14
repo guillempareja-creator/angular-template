@@ -90,7 +90,7 @@ traducciones.
 ## 4. En TypeScript: `translateText()`
 
 `TranslateService.instant()` devuelve `any` (prohibido por el lint estricto). Usa siempre el helper
-tipado de `@shared/utils/i18n.utils`, que devuelve `string` (la clave si falta la traducción):
+tipado de `@core/i18n/i18n.utils`, que devuelve `string` (la clave si falta la traducción):
 
 ```typescript
 // Injections

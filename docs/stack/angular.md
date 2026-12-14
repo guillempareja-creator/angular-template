@@ -7,20 +7,20 @@
 
 ## 1. Qué es específico de Angular
 
-| Pieza                     | Implementación                                                                       | Dónde                                      |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ |
-| Componentes               | Standalone, **signals**, **zoneless** (sin `zone.js`), `OnPush`                      | `src/app/**/*.component.ts`                |
-| Inyección de dependencias | `inject()` + servicios `providedIn: 'root'`                                          | Servicios y componentes                    |
-| Lectura de datos          | `resource()` sobre la `Promise` del servicio de API (carga, error, valor)            | Componentes de pantalla                    |
-| HTTP                      | `HttpClient` + `firstValueFrom` (Promise)                                            | `core/api/`                                |
-| Interceptor               | `HttpInterceptorFn` funcional registrado con `withInterceptors`                      | `core/interceptors/`, `app.config.ts`      |
-| Routing                   | `provideRouter`, `loadComponent` lazy, enum `AppPath`, título traducido              | `app.routes.ts`, `core/i18n/`              |
-| i18n                      | `@ngx-translate/core` + `BundledTranslateLoader`, `provideI18n()`, `translateText()` | `core/i18n/`, `shared/utils/i18n.utils.ts` |
-| Estilos de componente     | `styleUrl` + encapsulación `Emulated` + `:host`                                      | `*.component.scss`                         |
-| Entornos y mock           | `fileReplacements` y configuraciones de `angular.json` + proxy                       | `angular.json`, `src/environments/`        |
-| Tests unitarios           | Vitest vía `@angular/build:unit-test` (jsdom) + TestBed                              | `angular.json` (`test`)                    |
-| Lint del framework        | angular-eslint (TS y plantillas)                                                     | `eslint.config.mjs`                        |
-| Build y presupuestos      | `@angular/build:application`                                                         | `angular.json` (`build`)                   |
+| Pieza                     | Implementación                                                                       | Dónde                                 |
+| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------- |
+| Componentes               | Standalone, **signals**, **zoneless** (sin `zone.js`), `OnPush`                      | `src/app/**/*.component.ts`           |
+| Inyección de dependencias | `inject()` + servicios `providedIn: 'root'`                                          | Servicios y componentes               |
+| Lectura de datos          | `resource()` sobre la `Promise` del servicio de API (carga, error, valor)            | Componentes de pantalla               |
+| HTTP                      | `HttpClient` + `firstValueFrom` (Promise)                                            | `core/api/`                           |
+| Interceptor               | `HttpInterceptorFn` funcional registrado con `withInterceptors`                      | `core/interceptors/`, `app.config.ts` |
+| Routing                   | `provideRouter`, `loadComponent` lazy, enum `AppPath`, título traducido              | `app.routes.ts`, `core/i18n/`         |
+| i18n                      | `@ngx-translate/core` + `BundledTranslateLoader`, `provideI18n()`, `translateText()` | `core/i18n/`                          |
+| Estilos de componente     | `styleUrl` + encapsulación `Emulated` + `:host`                                      | `*.component.scss`                    |
+| Entornos y mock           | `fileReplacements` y configuraciones de `angular.json` + proxy                       | `angular.json`, `src/environments/`   |
+| Tests unitarios           | Vitest vía `@angular/build:unit-test` (jsdom) + TestBed                              | `angular.json` (`test`)               |
+| Lint del framework        | angular-eslint (TS y plantillas)                                                     | `eslint.config.mjs`                   |
+| Build y presupuestos      | `@angular/build:application`                                                         | `angular.json` (`build`)              |
 
 ## 2. Versiones y herramientas
 
@@ -28,7 +28,7 @@
 | ------------ | --------------------------------------------------------------------------------------------------------- |
 | Framework    | Angular 22 (standalone, signals, zoneless)                                                                |
 | Lenguaje     | TypeScript 6, estricto                                                                                    |
-| Runtime      | Node 24 (`.nvmrc`; `engines` exige `^22.22.3 \|\| ^24.15.0 \|\| >=26`) · npm                              |
+| Runtime      | Node 24 (`.nvmrc` fija la versión exacta; `engines` exige `^22.22.3 \|\| ^24.15.0 \|\| >=26`) · npm       |
 | CLI          | Angular CLI como dependencia del proyecto (`npx ng …`)                                                    |
 | Tests        | Vitest 5 (builder de Angular) · Playwright 1.65                                                           |
 | Mock backend | MSW 3                                                                                                     |
@@ -138,9 +138,10 @@ export class EntityFormComponent {
   ```
 
   ```html
-  @if (example.isLoading()) {
-  <p role="status">{{ 'main.exampleLoading' | translate }}</p>
-  } @else if (example.error()) {
+  <p role="status">
+    @if (example.isLoading()) { {{ 'main.exampleLoading' | translate }} }
+  </p>
+  @if (example.error()) {
   <p role="alert">{{ 'main.exampleError' | translate }}</p>
   <button id="main-btn-retry" type="button" (click)="handleRetry()">…</button>
   } @else if (example.hasValue()) {
@@ -149,9 +150,12 @@ export class EntityFormComponent {
   ```
 
   Toda pantalla que lee datos pinta **los tres estados** (cargando, error con
-  forma de reintentar y datos). `value()` **lanza** si el recurso está en error:
-  en la plantilla se lee solo dentro de `@if (x.hasValue())`, que además
-  estrecha el tipo.
+  forma de reintentar y datos). La región `role="status"` está **siempre** en el
+  DOM y solo cambia su texto: una región _live_ que aparece ya con el texto no
+  siempre la anuncian los lectores de pantalla. El error sí se pinta con `@if`:
+  `role="alert"` se anuncia al insertarse. `value()` **lanza** si el recurso
+  está en error: en la plantilla se lee solo dentro de `@if (x.hasValue())`, que
+  además estrecha el tipo.
 
 - **Escribir datos** (guardar, borrar): handler `async` con `try/catch`, un
   signal de estado (`isSaving`) y, al terminar, `reload()` del recurso afectado.
@@ -254,8 +258,8 @@ El template no trae formularios: `@angular/forms` se instala con el primero
   atributos, binding `[placeholder]="'clave' | translate"` (ESLint prohíbe la
   interpolación en atributos).
 - Código: `translateText(this.translate, 'clave', params?)` de
-  `@shared/utils/i18n.utils`, nunca `TranslateService.instant()` (devuelve
-  `any`, prohibido por el lint estricto).
+  `@core/i18n/i18n.utils`, nunca `TranslateService.instant()` (devuelve `any`,
+  prohibido por el lint estricto).
 - Tests: `provideTranslateService()` sin cargador → el pipe devuelve la clave.
 
 ## 9. Estilos

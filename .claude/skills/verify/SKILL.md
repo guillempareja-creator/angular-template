@@ -64,7 +64,8 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
 - Si una regla bloquea un patrón legítimo, **para y explícaselo al usuario**: fase, regla, fichero y
   por qué crees que el patrón es correcto. Espera su decisión.
 - Problemas de entorno (versión de Node distinta de `engines` —el hook de inicio de sesión ya lo
-  avisa— → con fnm/nvm, `fnm use`/`nvm use` leen `.nvmrc`; Chromium sin instalar →
+  avisa— → con fnm/nvm, `fnm use`/`nvm use` leen `.nvmrc`; con nvm-windows, que no lo lee,
+  `nvm use <versión de .nvmrc>`; Chromium sin instalar →
   `npm run e2e:install`; puerto 4300 ocupado…): si no se resuelven así, explícalos al usuario con el
   error exacto.
 

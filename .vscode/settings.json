@@ -1,9 +1,4 @@
 {
-  "angular-schematics.schematicsDefaultOptions": {
-    "angular-*": {
-      "externalTemplate": true
-    }
-  },
   "eslint.useFlatConfig": true,
   "eslint.validate": ["javascript", "typescript", "html"],
   "eslint.run": "onType",

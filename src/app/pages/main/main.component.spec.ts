@@ -31,6 +31,19 @@ describe('MainComponent', () => {
     expect(host.textContent).not.toContain('main.exampleLoading');
   });
 
+  it('keeps the status live region rendered, empty, once the data arrives', async () => {
+    exampleService.getExample.mockResolvedValue({ example: 'API data' });
+    const fixture = TestBed.createComponent(MainComponent);
+
+    await fixture.whenStable();
+
+    const status = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="status"]',
+    );
+    expect(status).not.toBeNull();
+    expect(status?.textContent.trim()).toBe('');
+  });
+
   it('shows the loading text until the API answers', () => {
     exampleService.getExample.mockReturnValue(new Promise(() => undefined));
     const fixture = TestBed.createComponent(MainComponent);

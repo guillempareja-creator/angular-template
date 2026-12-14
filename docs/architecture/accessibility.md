@@ -65,8 +65,11 @@ visibilidad), aportaría poco sobre ESLint.
 - `lang` en `<html>` acorde al idioma de la app.
 - Textos (incluidos `alt` y `aria-label`) vía i18n, como cualquier texto
   visible. Texto solo para lectores de pantalla: clase `.visually-hidden`.
-- **Estados de carga y error anunciados**: "cargando" con `role="status"`, un
-  error con `role="alert"` (referencia: la página `main`).
+- **Estados de carga y error anunciados**: "cargando" en una región
+  `role="status"` que está **siempre** en el DOM (solo cambia su texto: una
+  región que aparece ya con el texto no siempre se anuncia) y un error con
+  `role="alert"`, que sí se anuncia al insertarse (referencia: la página
+  `main`).
 - **Movimiento reducido**: las animaciones respetan `prefers-reduced-motion`
   (mixins `motion-safe`, `fade-in` y `spin` de [`styles.md`](styles.md)).
 - Colores siempre desde tokens: el contraste se decide una vez en los tokens

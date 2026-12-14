@@ -4,9 +4,8 @@ import { type RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { translateText } from '@shared/utils/i18n.utils';
-
 import { APP_NAME_KEY, TITLE_SEPARATOR } from './i18n.constants';
+import { translateText } from './i18n.utils';
 
 /**
  * Document title of every navigation: the route `title` (an i18n key)

@@ -26,8 +26,9 @@ proyecto, **carga la skill `new-project` antes de tocar nada**.
 - **Nunca debilites un test existente para que pase**: no borres ni cambies sus aserciones; arregla
   el código. Si cambió el comportamiento esperado, explica al humano qué test cambias y por qué (el
   hook Stop y la CI lo detectan).
-- Primera vez en una máquina: `npm run e2e:install`. Node según `engines` de `package.json` (con
-  fnm/nvm: `fnm use` / `nvm use` leen `.nvmrc`).
+- Primera vez en una máquina: `npm run e2e:install`. Node según `engines` de `package.json`: la
+  versión exacta del equipo está en `.nvmrc` (`fnm use` / `nvm use` la leen; nvm-windows no:
+  `nvm use <versión>`).
 
 ## Comandos
 
