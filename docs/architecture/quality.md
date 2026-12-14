@@ -70,15 +70,15 @@ completo.
   renderizado.
 - **Arquitectura**: `subscribe()` prohibido fuera de `core/interceptors/`;
   `core/` y `shared/` no importan `@pages/*`.
-- **Tests**: sin `.only/.skip/.todo`; relajan solo lo que la ergonomía de test
-  exige (visibilidad, naming, `!`, longitud, números: un conteo es la propia
-  aserción). Además, **integridad de los tests** ([`testing.md`](testing.md)
-  §5): todo test tiene aserciones y ninguna es condicional
-  (`@vitest/eslint-plugin` en los unitarios, `eslint-plugin-playwright` en los
-  e2e: aserciones web-first, sin esperas fijas ni `force`), y los e2e importan
-  `test` de `e2e/fixtures` (chequeo automático de accesibilidad, mock de la API
-  y Page Objects); los Page Objects no pueden asertar y la única etiqueta de
-  test permitida es `@integrated`.
+- **Tests**: sin `.only/.skip/.skipIf/.runIf/.todo`; relajan solo lo que la
+  ergonomía de test exige (visibilidad, naming, `!`, longitud, números: un
+  conteo es la propia aserción). Además, **integridad de los tests**
+  ([`testing.md`](testing.md) §5): todo test tiene aserciones y ninguna es
+  condicional (`@vitest/eslint-plugin` en los unitarios,
+  `eslint-plugin-playwright` en los e2e: aserciones web-first, sin esperas fijas
+  ni `force`), y los e2e importan `test` de `e2e/fixtures` (chequeo automático
+  de accesibilidad, mock de la API y Page Objects); los Page Objects no pueden
+  asertar y la única etiqueta de test permitida es `@integrated`.
 - **Sin vías de escape**: los comentarios `eslint-disable` en línea **no tienen
   efecto** y se reportan (`linterOptions.noInlineConfig`), y `@ts-ignore`,
   `@ts-expect-error` y `@ts-nocheck` están prohibidos. Una regla solo cambia en

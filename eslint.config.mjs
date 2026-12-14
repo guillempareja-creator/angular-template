@@ -20,10 +20,11 @@ const NODE_GLOBALS = {
   URL: 'readonly',
 };
 
+// `skipIf`/`runIf` skip silently depending on a condition: also forbidden
 const FOCUSED_OR_SKIPPED_TESTS = {
   selector:
-    'CallExpression[callee.object.name=/^(describe|it|test)$/][callee.property.name=/^(only|skip|todo)$/]',
-  message: 'Focused, skipped or todo tests must not be committed.',
+    'CallExpression[callee.object.name=/^(describe|it|test)$/][callee.property.name=/^(only|skip|todo|skipIf|runIf)$/]',
+  message: 'Focused, skipped, conditional or todo tests must not be committed.',
 };
 
 // Import order (docs/architecture/overview.md §4): side effects, Node

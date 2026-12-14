@@ -44,7 +44,7 @@ npm run test:ci                           # todo + cobertura por fichero (DoD)
 - DOM por `id` (`#expedients-list-btn-refresh`); textos por **clave** i18n.
 - Mocks como objetos planos con `vi.fn()` y `useValue`; `vi.resetAllMocks()` en `beforeEach` si se
   comparten; dependencias con signals → `signal()` real en el mock.
-- Prohibido `.only`, `.skip` y `.todo`.
+- Prohibido `.only`, `.skip`, `.skipIf`, `.runIf` y `.todo`.
 - Todo test tiene aserciones y ninguna va dentro de un `if`/`catch` (ESLint).
 - **Un test existente no se debilita para que pase**: si un test se pone rojo, se arregla el código.
   Solo se cambia una aserción si cambió el comportamiento esperado, explicándoselo al usuario

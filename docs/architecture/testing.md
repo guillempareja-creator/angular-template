@@ -18,8 +18,8 @@
 - Se prueba **comportamiento observable** (lo que se pinta, lo que se llama, el
   estado público), no la implementación. Nada de tests vacíos tipo "should
   create".
-- Los tests no se saltan: prohibido `.only`, `.skip` y `.todo` (lo comprueba
-  ESLint).
+- Los tests no se saltan: prohibido `.only`, `.skip`, `.skipIf`, `.runIf` y
+  `.todo` (lo comprueba ESLint).
 - **Un test existente no se debilita para que pase** (§5).
 
 ## 2. Tests unitarios (Vitest)
@@ -331,6 +331,8 @@ un riesgo real: ante un test rojo, lo fácil es "arreglar" la aserción. Por eso
     cambiar un test legítimamente; quien revisa decide.
   - **A mano**: `npm run test:integrity` (contra el último commit) o
     `npm run test:integrity -- origin/main` (contra la rama base).
-- Es una heurística por líneas: una aserción partida en varias líneas solo se
-  detecta por la línea que contiene `expect(`. No sustituye a mirar el diff de
-  los specs en la revisión.
+- Compara **sentencias completas**: una aserción que Prettier parte en varias
+  líneas se reconstruye entera, así que un cambio en cualquiera de sus líneas
+  (el valor esperado suele ir en la segunda) se detecta; de un bloque de test se
+  compara la cabecera (nombre y opciones). Sigue siendo una heurística de texto:
+  no sustituye a mirar el diff de los specs en la revisión.

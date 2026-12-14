@@ -70,7 +70,8 @@ function toRepoPath(path, cwd) {
   return relative(ROOT, absolute).replaceAll('\\', '/');
 }
 
-runHook((input) => {
+/** Hook output for one tool call: `{}` lets it through, otherwise it asks the user. */
+export function guardDecision(input) {
   if (!isEditTool(input)) {
     return {};
   }
@@ -99,4 +100,6 @@ runHook((input) => {
       permissionDecisionReason: reason,
     },
   };
-});
+}
+
+runHook(import.meta.url, guardDecision);

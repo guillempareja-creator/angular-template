@@ -6,6 +6,8 @@
 
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { isMainModule } from '../../checks/repo.mjs';
+
 // Some hosts keep stdin open: never wait for it longer than this
 const STDIN_TIMEOUT_MS = 3000;
 
@@ -57,8 +59,15 @@ export function finish(output = {}) {
   });
 }
 
-/** Runs a hook and fails open: a broken hook must never block the agent. */
-export function runHook(handler) {
+/**
+ * Runs a hook and fails open: a broken hook must never block the agent. Only
+ * when its module is the script being run, so the tests can import the
+ * handler (`moduleUrl`: `import.meta.url` of the hook).
+ */
+export function runHook(moduleUrl, handler) {
+  if (!isMainModule(moduleUrl)) {
+    return;
+  }
   if (isSkippedCopilotCloudEntry()) {
     finish({});
     return;

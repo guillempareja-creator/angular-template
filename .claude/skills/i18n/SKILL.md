@@ -19,9 +19,10 @@ Siempre que aparezca texto visible para el usuario, incluidos `placeholder`, `ar
 `title` y mensajes. **Cero texto hardcodeado** en plantillas o TypeScript. Reglas y razones:
 [`docs/architecture/i18n.md`](../../../docs/architecture/i18n.md).
 
-Stack (Angular): `@ngx-translate/core` + `http-loader`, configurado en `provideI18n()`
-(`core/i18n/i18n.providers.ts`), que carga `./assets/i18n/es.json` y bloquea el primer render hasta
-tener las traducciones.
+Stack (Angular): `@ngx-translate/core` con un cargador propio (`BundledTranslateLoader`), configurado
+en `provideI18n()` (`core/i18n/`): mete `src/assets/i18n/es.json` en el bundle como un chunk con
+hash (sin textos cacheados tras un despliegue) y bloquea el primer render hasta tener las
+traducciones.
 
 ## 2. Claves (`src/assets/i18n/es.json`)
 

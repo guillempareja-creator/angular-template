@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   flattenTranslations,
   hardcodedAttributes,
+  hardcodedBindings,
   hardcodedTexts,
   i18nProblems,
   usedKeys,
@@ -90,6 +91,35 @@ describe('hardcodedAttributes', () => {
       { text: 'placeholder="Buscar"', line: 2 },
       { text: 'aria-label="Cerrar"', line: 3 },
     ]);
+  });
+});
+
+describe('hardcodedBindings', () => {
+  it('reports text literals in bindings and interpolations without translate', () => {
+    const template = [
+      `<input [placeholder]="'Escribe tu nombre'" />`,
+      `<p>{{ 'Texto fijo' }}</p>`,
+      `<button type="button" [attr.aria-label]="'Cerrar'">x</button>`,
+      `<p>{{ 'main.welcome' | translate: { name: 'Ana' } }}</p>`,
+    ].join('\n');
+
+    assert.deepEqual(hardcodedBindings(template), [
+      { text: 'Texto fijo', line: 2 },
+      { text: 'Ana', line: 4 },
+      { text: 'Escribe tu nombre', line: 1 },
+      { text: 'Cerrar', line: 3 },
+    ]);
+  });
+
+  it('accepts translated keys, technical values and pipe formats', () => {
+    const template = [
+      `<h1>{{ 'main.title' | translate: { app: 'app.name' | translate } }}</h1>`,
+      `<input [placeholder]="'main.search' | translate" />`,
+      `<span [attr.aria-invalid]="isInvalid() ? 'true' : 'false'"></span>`,
+      `<p>{{ today | date: 'EEEE d MMMM' }}</p>`,
+    ].join('\n');
+
+    assert.deepEqual(hardcodedBindings(template), []);
   });
 });
 

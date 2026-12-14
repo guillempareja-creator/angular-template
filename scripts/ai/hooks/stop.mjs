@@ -44,7 +44,7 @@ function listFiles(paths) {
 // REVIEW SIGNALS: changes the user must know about, explained by the agent
 //----------------------------------------------------------------
 
-const REVIEW_SIGNALS = [
+export const REVIEW_SIGNALS = [
   {
     stateKey: 'testsReport',
     find: weakenedTests,
@@ -124,27 +124,14 @@ function dodWarning(changed, command) {
   return `⚠️ Cambios sin verificar: no hay un \`${command}\` en verde para el estado actual (${changed.length} fichero(s) cambiados en esta sesión).`;
 }
 
-runHook((input) => {
-  const id = sessionIdOf(input);
-  const state = readState();
-  const tree = fingerprint();
-  const baseline = state.sessions?.[id]?.tree ?? headTree();
-
-  if (tree === baseline) {
-    return {};
-  }
-
-  const changed = changedPaths(baseline, tree);
-  const level = requiredLevel(changed);
-  const command = isVerified(state, tree, level) ? null : COMMANDS[level];
-  const reports = newReviewReports(state, id, baseline, tree);
-  const isStopAgain = input.stop_hook_active === true;
-
+/**
+ * Hook output from what the session left: `changed` paths, the check
+ * `command` still missing (`null` when verified), the new review `reports`
+ * and whether the agent is stopping again after a block.
+ */
+export function stopOutput({ changed, command, reports, isStopAgain }) {
   if (!command && reports.length === 0) {
     return {};
-  }
-  if (reports.length > 0) {
-    rememberReviewReports(state, id, reports);
   }
 
   const warnings = [
@@ -168,4 +155,30 @@ runHook((input) => {
       ...(command ? dodReason(changed, command) : []),
     ].join('\n'),
   };
+}
+
+runHook(import.meta.url, (input) => {
+  const id = sessionIdOf(input);
+  const state = readState();
+  const tree = fingerprint();
+  const baseline = state.sessions?.[id]?.tree ?? headTree();
+
+  if (tree === baseline) {
+    return {};
+  }
+
+  const changed = changedPaths(baseline, tree);
+  const level = requiredLevel(changed);
+  const command = isVerified(state, tree, level) ? null : COMMANDS[level];
+  const reports = newReviewReports(state, id, baseline, tree);
+  if (reports.length > 0) {
+    rememberReviewReports(state, id, reports);
+  }
+
+  return stopOutput({
+    changed,
+    command,
+    reports,
+    isStopAgain: input.stop_hook_active === true,
+  });
 });

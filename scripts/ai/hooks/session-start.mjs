@@ -22,13 +22,8 @@ function isClaudeCloud() {
   return process.env['CLAUDE_CODE_REMOTE'] === 'true';
 }
 
-/** Context for the agent when the Node version breaks the checks, or `undefined`. */
-function nodeVersionWarning() {
-  const { engines } = JSON.parse(
-    readFileSync(join(ROOT, 'package.json'), 'utf8'),
-  );
-  const range = engines?.node;
-  const version = process.versions.node;
+/** Context for the agent when `version` does not satisfy `engines.node` (`range`), or `undefined`. */
+export function nodeVersionWarning(version, range) {
   if (typeof range !== 'string' || satisfiesRange(version, range)) {
     return undefined;
   }
@@ -37,6 +32,13 @@ function nodeVersionWarning() {
     `Node ${version} no cumple \`engines.node\` de package.json (${range}): \`npm run check\` fallará. ` +
     'Antes de verificar, usa una versión válida (`fnm use` / `nvm use` leen `.nvmrc`) o, si no puedes, díselo al usuario (skill `verify`, §4).'
   );
+}
+
+function enginesNodeRange() {
+  const { engines } = JSON.parse(
+    readFileSync(join(ROOT, 'package.json'), 'utf8'),
+  );
+  return engines?.node;
 }
 
 /** Context for the agent when the cloud machine could not be prepared, or `undefined`. */
@@ -53,7 +55,24 @@ function prepareCloudMachine() {
   }
 }
 
-runHook((input) => {
+/**
+ * Hook output with the context for the agent, in both formats: GitHub Copilot
+ * reads the top-level `additionalContext`, Claude Code `hookSpecificOutput`.
+ */
+export function sessionStartOutput(messages) {
+  const context = messages.filter(Boolean);
+  if (context.length === 0) {
+    return {};
+  }
+
+  const additionalContext = context.join('\n');
+  return {
+    additionalContext,
+    hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext },
+  };
+}
+
+runHook(import.meta.url, (input) => {
   const setupError = isClaudeCloud() ? prepareCloudMachine() : undefined;
   const id = sessionIdOf(input);
   const state = readState();
@@ -69,13 +88,8 @@ runHook((input) => {
     });
   }
 
-  const context = [setupError, nodeVersionWarning()].filter(Boolean);
-  return context.length > 0
-    ? {
-        hookSpecificOutput: {
-          hookEventName: 'SessionStart',
-          additionalContext: context.join('\n'),
-        },
-      }
-    : {};
+  return sessionStartOutput([
+    setupError,
+    nodeVersionWarning(process.versions.node, enginesNodeRange()),
+  ]);
 });

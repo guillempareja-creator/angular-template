@@ -29,7 +29,14 @@
             "stylePreprocessorOptions": {
               "includePaths": ["src/styles"]
             },
-            "assets": ["src/assets"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets",
+                "ignore": ["i18n/**"]
+              }
+            ],
             "styles": ["src/styles/app.scss"],
             "scripts": []
           },
@@ -86,7 +93,12 @@
               "extractLicenses": false,
               "sourceMap": true,
               "assets": [
-                "src/assets",
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "assets",
+                  "ignore": ["i18n/**"]
+                },
                 {
                   "glob": "mockServiceWorker.js",
                   "input": "src/fake-backend/",
@@ -100,7 +112,14 @@
               "sourceMap": true
             },
             "without-mocks": {
-              "assets": ["src/assets"],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "assets",
+                  "ignore": ["i18n/**"]
+                }
+              ],
               "fileReplacements": [
                 {
                   "replace": "src/fake-backend/enable-mocking.ts",

@@ -182,8 +182,9 @@ Reglas para cuando se implemente:
 
 - La lógica vive en el interceptor (o en interceptores de **una sola
   responsabilidad** si crece), nunca repetida en cada servicio o componente.
-- Hay que **ignorar lo que no sea una llamada a una API** propia: los JSON de
-  traducciones (`./assets/i18n/*.json`) también pasan por el cliente HTTP.
+- Hay que **ignorar lo que no sea una llamada a una API** propia (ficheros
+  estáticos, servicios de terceros): no se asume que todo lo que pasa por el
+  cliente HTTP es un backend propio.
 - Si una llamada necesita una opción propia (p. ej. no mostrar el loader), se
   pasa con el mecanismo de contexto por petición del framework (en Angular,
   `HttpContext`), nunca con cabeceras inventadas que lleguen al backend.

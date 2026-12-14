@@ -32,67 +32,128 @@ const TEST_PATHSPECS = [
 const ASSERTION = /\b(?:expect|assert)\w*\s*(?:<[^>]*>)?\s*[.(]|\.verify\(\)/;
 // it(…), test(…), describe(…), it.each(…)(…), test.describe(…)…
 const TEST_BLOCK = /^\s*(?:it|test|describe)\b[\w.]*\s*[(`]/;
-const NO_FILE = '/dev/null';
+const OPENING_BRACKETS = /[([{]/g;
+const CLOSING_BRACKETS = /[)\]}]/g;
+// Guard against unbalanced brackets: no statement of a test is longer
+const STATEMENT_MAX_LINES = 20;
 const MAX_LINES_PER_FILE = 5;
 
 //----------------------------------------------------------------
-// DIFF
+// STATEMENTS
 //----------------------------------------------------------------
 
 function isRelevant(line) {
   return ASSERTION.test(line) || TEST_BLOCK.test(line);
 }
 
-function normalize(line) {
-  return line.replace(/\s+/g, '');
+function bracketDepth(line) {
+  return (
+    (line.match(OPENING_BRACKETS)?.length ?? 0) -
+    (line.match(CLOSING_BRACKETS)?.length ?? 0)
+  );
 }
 
-function stripPrefix(header) {
-  const path = header.trim();
-  return path === NO_FILE ? null : path.replace(/^[ab]\//, '');
+/** Whether the statement that reached `lines[end]` with `depth` open brackets is complete. */
+function isComplete(lines, end, depth, isBlock) {
+  // A test block is reported by its header (name and options), up to its body
+  if (isBlock && lines[end].trimEnd().endsWith('{')) {
+    return true;
+  }
+  const next = lines[end + 1]?.trim() ?? '';
+  return depth <= 0 && !next.startsWith('.');
 }
 
-/** Removed and added lines of every test file that already existed. */
-function parseDiff(diff) {
-  const files = [];
-  let current = null;
-  let isHeader = false;
+/** Index of the last line of the statement that starts at `lines[start]`. */
+function statementEnd(lines, start) {
+  const isBlock = TEST_BLOCK.test(lines[start]);
+  const last = Math.min(lines.length - 1, start + STATEMENT_MAX_LINES);
+  let end = start;
+  let depth = bracketDepth(lines[start]);
 
-  for (const line of diff.split('\n')) {
-    if (line.startsWith('diff --git ')) {
-      current = { path: null, removed: [], added: [] };
-      files.push(current);
-      isHeader = true;
-    } else if (isHeader && line.startsWith('--- ')) {
-      current.path = stripPrefix(line.slice(4));
-    } else if (isHeader && line.startsWith('+++ ')) {
-      current.path = stripPrefix(line.slice(4)) ?? current.path;
-    } else if (line.startsWith('@@')) {
-      isHeader = false;
-    } else if (!isHeader && current && line.startsWith('-')) {
-      current.removed.push(line.slice(1));
-    } else if (!isHeader && current && line.startsWith('+')) {
-      current.added.push(line.slice(1));
+  while (end < last && !isComplete(lines, end, depth, isBlock)) {
+    end += 1;
+    depth += bracketDepth(lines[end]);
+  }
+  return end;
+}
+
+/**
+ * Assertions and test-block headers of a test file, whole even when Prettier
+ * splits them over several lines (`expect(x).toContain(\n  'value',\n);`).
+ */
+export function relevantStatements(source) {
+  const lines = source.split('\n');
+  const statements = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    if (isRelevant(lines[index])) {
+      const end = statementEnd(lines, index);
+      statements.push(lines.slice(index, end + 1).join('\n'));
+      index = end;
     }
   }
-
-  return files.filter((file) => file.path);
+  return statements;
 }
 
-/** Relevant removed lines that do not reappear unchanged (moves and reformatting are ignored). */
-export function weakenedLines({ removed, added }) {
+/** Comparison key: insensitive to whitespace and to the trailing commas Prettier adds or removes. */
+function normalize(statement) {
+  return statement.replace(/\s+/g, '').replace(/,(?=[)\]}])/g, '');
+}
+
+function oneLine(statement) {
+  return statement.replace(/\s+/g, ' ').trim();
+}
+
+/** Relevant statements of `before` missing from `after` (moves and reformatting are ignored). */
+export function weakenedStatements(before, after) {
   const pending = new Map();
-  for (const line of added.filter(isRelevant)) {
-    const key = normalize(line);
+  for (const statement of relevantStatements(after)) {
+    const key = normalize(statement);
     pending.set(key, (pending.get(key) ?? 0) + 1);
   }
 
-  return removed.filter(isRelevant).filter((line) => {
-    const key = normalize(line);
+  return relevantStatements(before).filter((statement) => {
+    const key = normalize(statement);
     const count = pending.get(key) ?? 0;
     pending.set(key, count - 1);
-    return count === 0;
+    return count <= 0;
   });
+}
+
+//----------------------------------------------------------------
+// REPOSITORY
+//----------------------------------------------------------------
+
+/** Test files that existed in `fromTree` and changed: `{ path, oldPath, isDeleted }`. */
+function changedTestFiles(fromTree, toTree) {
+  const fields = git([
+    'diff',
+    '--name-status',
+    '-z',
+    '--find-renames',
+    '--diff-filter=DMR',
+    fromTree,
+    toTree,
+    '--',
+    ...TEST_PATHSPECS,
+  ])
+    .split('\0')
+    .filter(Boolean);
+  const files = [];
+
+  for (let index = 0; index < fields.length;) {
+    const status = fields[index];
+    const isRename = status.startsWith('R');
+    const oldPath = fields[index + 1];
+    const path = isRename ? fields[index + 2] : oldPath;
+    files.push({ path, oldPath, isDeleted: status === 'D' });
+    index += isRename ? 3 : 2;
+  }
+  return files;
+}
+
+function contentAt(tree, path) {
+  return git(['show', `${tree}:${path}`]);
 }
 
 /**
@@ -100,24 +161,13 @@ export function weakenedLines({ removed, added }) {
  * commits) in test files that existed in `fromTree`.
  */
 export function weakenedTests(fromTree, toTree) {
-  const diff = git([
-    '-c',
-    'core.quotePath=false',
-    'diff',
-    '--unified=0',
-    '--no-color',
-    '--find-renames',
-    '--diff-filter=DMR',
-    fromTree,
-    toTree,
-    '--',
-    ...TEST_PATHSPECS,
-  ]);
-
-  return parseDiff(diff)
-    .map((file) => ({
-      path: file.path,
-      lines: weakenedLines(file).map((line) => line.trim()),
+  return changedTestFiles(fromTree, toTree)
+    .map(({ path, oldPath, isDeleted }) => ({
+      path,
+      lines: weakenedStatements(
+        contentAt(fromTree, oldPath),
+        isDeleted ? '' : contentAt(toTree, path),
+      ).map(oneLine),
     }))
     .filter((file) => file.lines.length > 0);
 }

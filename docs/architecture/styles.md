@@ -109,7 +109,10 @@ Stylelint como el resto. Solo estructura, sin diseño:
 
 `body` con la tipografía (`$font-family-base`, `$font-size-md`,
 `$line-height-base`) y los colores semánticos (`$color-text` sobre
-`$color-background`), y títulos con `$line-height-tight`.
+`$color-background`), y títulos con `$line-height-tight`. Además,
+`scroll-padding` en `html` con la altura de la cabecera fija: al tabular o
+saltar a un ancla, el elemento no queda tapado por ella (WCAG 2.4.11). Si la
+cabecera cambia de altura, se ajusta aquí.
 
 **Deliberadamente no hay** estilos de diseño de elementos: tamaños y colores de
 títulos, aspecto de inputs, selects, textareas y botones, estilo de foco

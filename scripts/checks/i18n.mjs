@@ -9,7 +9,8 @@
  * - keys are camelCase segments, values are non-empty strings and every
  *   language file has the same keys;
  * - templates have no hardcoded visible text nor text attributes
- *   (`placeholder`, `title`, `alt`, `aria-label`…).
+ *   (`placeholder`, `title`, `alt`, `aria-label`…), not even as a literal
+ *   inside a binding or an interpolation without `| translate`.
  *
  * CLI:
  *   node scripts/checks/i18n.mjs
@@ -45,6 +46,14 @@ const TAG =
   /<\/?[a-zA-Z][\w:-]*(?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/g;
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const INTERPOLATION = /\{\{[\s\S]*?\}\}/g;
+// Property bindings: [placeholder]="…", [attr.aria-label]="…"
+const PROPERTY_BINDING = /\[[^\]\s=]+\]\s*=\s*(["'])([\s\S]*?)\1/g;
+const EXPRESSION_LITERAL = /(['"])((?:(?!\1)[^\\]|\\.)*)\1/g;
+const TRANSLATED_AFTER = /^\s*\|\s*translate\b/;
+// Arguments of other pipes are formats, not text: `| date: 'd MMMM y'`
+const PIPE_ARGUMENT_BEFORE = /\|\s*\w+\s*:\s*$/;
+// Keys and technical values are one lowercase ASCII word; text has spaces, capitals or accents
+const TEXT_LIKE = /\s|^\p{Lu}|[^\p{ASCII}]/u;
 const ENTITY = /&(?:[a-z]+|#\d+|#x[\da-f]+);/gi;
 const BLOCK_START =
   /^@(?:let\b[^;]*;|(?:else\s+if|if|else|for|empty|switch|case|default|defer|placeholder|loading|error)\b)/;
@@ -182,6 +191,46 @@ export function hardcodedAttributes(template) {
   );
 }
 
+/** Expressions of a template (interpolations and property bindings) with their offset. */
+function templateExpressions(template) {
+  return [
+    ...[...template.matchAll(INTERPOLATION)].map((match) => ({
+      expression: match[0],
+      offset: match.index,
+    })),
+    ...[...template.matchAll(PROPERTY_BINDING)].map((match) => ({
+      expression: match[2],
+      offset: match.index + match[0].indexOf(match[2]),
+    })),
+  ];
+}
+
+function isUntranslatedText(expression, literal) {
+  const before = expression.slice(0, literal.index);
+  const after = expression.slice(literal.index + literal[0].length);
+
+  return (
+    LETTER.test(literal[2]) &&
+    TEXT_LIKE.test(literal[2]) &&
+    !TRANSLATED_AFTER.test(after) &&
+    !PIPE_ARGUMENT_BEFORE.test(before)
+  );
+}
+
+/** Text literals inside bindings or interpolations that skip the translate pipe. */
+export function hardcodedBindings(template) {
+  const source = template.replace(HTML_COMMENT, blankOut);
+
+  return templateExpressions(source).flatMap(({ expression, offset }) =>
+    [...expression.matchAll(EXPRESSION_LITERAL)]
+      .filter((literal) => isUntranslatedText(expression, literal))
+      .map((literal) => ({
+        text: literal[2],
+        line: lineAt(source, offset + literal.index),
+      })),
+  );
+}
+
 function templatesOf(file, source) {
   if (file.endsWith('.html')) {
     return [{ template: source, firstLine: 1 }];
@@ -194,7 +243,11 @@ function templatesOf(file, source) {
 
 function templateProblems(file, source) {
   return templatesOf(file, source).flatMap(({ template, firstLine }) =>
-    [...hardcodedTexts(template), ...hardcodedAttributes(template)].map(
+    [
+      ...hardcodedTexts(template),
+      ...hardcodedAttributes(template),
+      ...hardcodedBindings(template),
+    ].map(
       ({ text, line }) =>
         `${file}:${firstLine + line - 1}: hardcoded text "${text}" (use an i18n key)`,
     ),

@@ -172,7 +172,7 @@ pantalla.
 ```
 *.component.ts / .html / .scss / .spec.ts
 *.service.ts      *.types.ts (NUNCA .model.ts ni .interface.ts)    *.enum.ts
-*.pipe.ts         *.directive.ts    *.guard.ts    *.interceptor.ts    *.strategy.ts
+*.pipe.ts         *.directive.ts    *.guard.ts    *.interceptor.ts    *.strategy.ts    *.loader.ts
 *.utils.ts        *.validators.ts   *.routes.ts   *.constants.ts
 e2e/specs/{domain}/{flujo}.spec.ts    e2e/pages/{domain}/{screen}.page.ts    e2e/fixtures/*.fixture.ts
 scripts/**/{script}.mjs + {script}.test.mjs

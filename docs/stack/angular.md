@@ -7,20 +7,20 @@
 
 ## 1. Qué es específico de Angular
 
-| Pieza                     | Implementación                                                            | Dónde                                      |
-| ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ |
-| Componentes               | Standalone, **signals**, **zoneless** (sin `zone.js`), `OnPush`           | `src/app/**/*.component.ts`                |
-| Inyección de dependencias | `inject()` + servicios `providedIn: 'root'`                               | Servicios y componentes                    |
-| Lectura de datos          | `resource()` sobre la `Promise` del servicio de API (carga, error, valor) | Componentes de pantalla                    |
-| HTTP                      | `HttpClient` + `firstValueFrom` (Promise)                                 | `core/api/`                                |
-| Interceptor               | `HttpInterceptorFn` funcional registrado con `withInterceptors`           | `core/interceptors/`, `app.config.ts`      |
-| Routing                   | `provideRouter`, `loadComponent` lazy, enum `AppPath`, título traducido   | `app.routes.ts`, `core/i18n/`              |
-| i18n                      | `@ngx-translate/core` + `http-loader`, `provideI18n()`, `translateText()` | `core/i18n/`, `shared/utils/i18n.utils.ts` |
-| Estilos de componente     | `styleUrl` + encapsulación `Emulated` + `:host`                           | `*.component.scss`                         |
-| Entornos y mock           | `fileReplacements` y configuraciones de `angular.json` + proxy            | `angular.json`, `src/environments/`        |
-| Tests unitarios           | Vitest vía `@angular/build:unit-test` (jsdom) + TestBed                   | `angular.json` (`test`)                    |
-| Lint del framework        | angular-eslint (TS y plantillas)                                          | `eslint.config.mjs`                        |
-| Build y presupuestos      | `@angular/build:application`                                              | `angular.json` (`build`)                   |
+| Pieza                     | Implementación                                                                       | Dónde                                      |
+| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Componentes               | Standalone, **signals**, **zoneless** (sin `zone.js`), `OnPush`                      | `src/app/**/*.component.ts`                |
+| Inyección de dependencias | `inject()` + servicios `providedIn: 'root'`                                          | Servicios y componentes                    |
+| Lectura de datos          | `resource()` sobre la `Promise` del servicio de API (carga, error, valor)            | Componentes de pantalla                    |
+| HTTP                      | `HttpClient` + `firstValueFrom` (Promise)                                            | `core/api/`                                |
+| Interceptor               | `HttpInterceptorFn` funcional registrado con `withInterceptors`                      | `core/interceptors/`, `app.config.ts`      |
+| Routing                   | `provideRouter`, `loadComponent` lazy, enum `AppPath`, título traducido              | `app.routes.ts`, `core/i18n/`              |
+| i18n                      | `@ngx-translate/core` + `BundledTranslateLoader`, `provideI18n()`, `translateText()` | `core/i18n/`, `shared/utils/i18n.utils.ts` |
+| Estilos de componente     | `styleUrl` + encapsulación `Emulated` + `:host`                                      | `*.component.scss`                         |
+| Entornos y mock           | `fileReplacements` y configuraciones de `angular.json` + proxy                       | `angular.json`, `src/environments/`        |
+| Tests unitarios           | Vitest vía `@angular/build:unit-test` (jsdom) + TestBed                              | `angular.json` (`test`)                    |
+| Lint del framework        | angular-eslint (TS y plantillas)                                                     | `eslint.config.mjs`                        |
+| Build y presupuestos      | `@angular/build:application`                                                         | `angular.json` (`build`)                   |
 
 ## 2. Versiones y herramientas
 
@@ -32,14 +32,14 @@
 | CLI          | Angular CLI como dependencia del proyecto (`npx ng …`)                                                    |
 | Tests        | Vitest 5 (builder de Angular) · Playwright 1.65                                                           |
 | Mock backend | MSW 3                                                                                                     |
-| i18n         | `@ngx-translate/core` + `@ngx-translate/http-loader` 18                                                   |
+| i18n         | `@ngx-translate/core` 18 con un cargador propio que mete las traducciones en el bundle                    |
 | Calidad      | ESLint 10 (typescript-eslint, angular-eslint, sonarjs) · Stylelint · dependency-cruiser · knip · Prettier |
 
 **Dependencias de runtime permitidas** (`dependencies`): los paquetes de
-Angular, `rxjs`, `tslib`, `@ngx-translate/core` y `@ngx-translate/http-loader`.
-Cualquier otra exige justificación y caber en el presupuesto. Los paquetes de
-Angular que no se usan no se instalan (knip lo detecta): por ejemplo
-`@angular/forms` se añade cuando aparezca el primer formulario (§7).
+Angular, `rxjs`, `tslib` y `@ngx-translate/core`. Cualquier otra exige
+justificación y caber en el presupuesto. Los paquetes de Angular que no se usan
+no se instalan (knip lo detecta): por ejemplo `@angular/forms` se añade cuando
+aparezca el primer formulario (§7).
 
 ## 3. Anatomía de un componente
 
@@ -240,11 +240,16 @@ El template no trae formularios: `@angular/forms` se instala con el primero
 
 - `provideI18n()`
   ([`core/i18n/i18n.providers.ts`](../../src/app/core/i18n/i18n.providers.ts)):
-  registra ngx-translate con el cargador HTTP (`./assets/i18n/{lang}.json`), el
-  locale `es-ES` (pipes de fecha, número y moneda) y **bloquea el primer render
-  hasta tener las traducciones**. Las constantes (idioma, locale, clave del
-  nombre de la app) están en `i18n.constants.ts`, sin dependencias de Angular
-  (los e2e también las usan).
+  registra ngx-translate, el locale `es-ES` (pipes de fecha, número y moneda) y
+  **bloquea el primer render hasta tener las traducciones**. Las constantes
+  (idioma, locale, clave del nombre de la app) están en `i18n.constants.ts`, sin
+  dependencias de Angular (los e2e también las usan).
+- Las traducciones (`src/assets/i18n/{lang}.json`) las carga
+  [`BundledTranslateLoader`](../../src/app/core/i18n/bundled-translate.loader.ts)
+  con un `import()` dinámico: cada idioma es un chunk del build con hash en el
+  nombre, así que tras un despliegue el navegador nunca muestra textos
+  cacheados, y no hay una petición HTTP aparte que pueda fallar. Por eso
+  `angular.json` no copia `assets/i18n/` como asset.
 - Plantillas: `TranslatePipe` en `imports[]` y `{{ 'clave' | translate }}`; en
   atributos, binding `[placeholder]="'clave' | translate"` (ESLint prohíbe la
   interpolación en atributos).

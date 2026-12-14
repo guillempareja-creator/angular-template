@@ -110,7 +110,7 @@ librerías de UI. Cada proyecto los decide; dónde encajan está documentado en
 [`docs/architecture/api.md`](docs/architecture/api.md) y
 [`docs/stack/angular.md`](docs/stack/angular.md).
 
-Dependencias de runtime: Angular, `rxjs`, `tslib` y `@ngx-translate/*`. Nada más.
+Dependencias de runtime: Angular, `rxjs`, `tslib` y `@ngx-translate/core`. Nada más.
 
 ---
 
