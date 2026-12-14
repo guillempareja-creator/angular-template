@@ -90,24 +90,30 @@ configuración): existe una vez y no pinta UI. `shared/` son piezas reutilizable
 ```
 AGENTS.md                ← Instrucciones para agentes de IA (fuente única, ver docs/ai/workflow.md)
 README.md                ← Arranque rápido, comandos y mapa de documentación
+proxy.conf.mjs           ← Proxy de `npm run start:api` hacia las APIs de test (lee src/environments/)
 .claude/                 ← Configuración de IA compartida por Copilot y Claude Code
 │   ├── CLAUDE.md        ← Importa AGENTS.md
 │   ├── settings.json    ← Hooks de auto-validación y permisos
 │   └── skills/          ← Skills (procedimientos paso a paso) + índice README.md
 .github/
 │   ├── workflows/       ← CI y entorno del agente cloud de Copilot
-│   └── hooks/           ← Los mismos hooks de IA, para el agente cloud de Copilot
+│   ├── hooks/           ← Los mismos hooks de IA, para el agente cloud de Copilot
+│   ├── CODEOWNERS       ← Responsables de la configuración de los gates
+│   └── pull_request_template.md
 docs/                    ← Documentación, siempre en subcarpetas (ver §8)
-e2e/                     ← Tests e2e de Playwright: specs/ (un spec por flujo), pages/ (Page Objects), fixtures/ (testing.md §3)
-scripts/                 ← Tooling: rename-project.mjs y ai/ (sello DoD, hooks y setup de máquinas cloud)
+e2e/                     ← Tests e2e de Playwright: specs/ (un spec por flujo), pages/ (Page Objects), fixtures/, support/ (testing.md §3)
+scripts/                 ← Tooling (cada script con su *.test.mjs)
+│   ├── checks/          ← Gates propios: i18n, enlaces de la documentación y TODOs
+│   ├── ai/              ← Sello DoD, hooks de IA, configuración de los gates y setup de máquinas cloud
+│   └── rename-project.mjs
 src/
 ├── main.ts              ← Arranca el fake backend (si procede) y luego la app
 ├── app/
-│   ├── app.*            ← Shell (layout), configuración (providers) y rutas raíz
+│   ├── app.*            ← Shell (layout con enlace de salto), configuración (providers) y rutas raíz
 │   ├── core/
 │   │   ├── api/         ← Una carpeta por API y, dentro, una por familia de endpoints (api.md)
 │   │   ├── guards/      ← Guards de rutas (vacío en el template)
-│   │   ├── i18n/        ← Configuración de traducciones
+│   │   ├── i18n/        ← Traducciones, locale y título traducido de cada pantalla
 │   │   ├── interceptors/← Interceptor HTTP único (punto de enganche, api.md §6)
 │   │   └── services/    ← Servicios de infraestructura (vacío en el template)
 │   ├── pages/           ← Dominios de negocio (vertical slices); `main/` es el ejemplo
@@ -122,9 +128,9 @@ src/
 │       ├── utils/       ← Funciones puras (*.utils.ts)
 │       └── validations/ ← Validators reutilizables
 ├── assets/              ← i18n/ (un JSON por idioma) e images/
-├── environments/        ← Configuración por entorno: URL de cada API y uso del mock
+├── environments/        ← URL de cada API por entorno
 ├── styles/              ← Estilos compartidos (styles.md)
-└── fake-backend/        ← Mock MSW, espejo de core/api (solo desarrollo y e2e)
+└── fake-backend/        ← Mock MSW, espejo de core/api (solo `npm start` y e2e)
 ```
 
 Las carpetas vacías llevan un `.gitkeep`: son **huecos de la arquitectura**,
@@ -166,9 +172,10 @@ pantalla.
 ```
 *.component.ts / .html / .scss / .spec.ts
 *.service.ts      *.types.ts (NUNCA .model.ts ni .interface.ts)    *.enum.ts
-*.pipe.ts         *.directive.ts    *.guard.ts    *.interceptor.ts
+*.pipe.ts         *.directive.ts    *.guard.ts    *.interceptor.ts    *.strategy.ts
 *.utils.ts        *.validators.ts   *.routes.ts   *.constants.ts
 e2e/specs/{domain}/{flujo}.spec.ts    e2e/pages/{domain}/{screen}.page.ts    e2e/fixtures/*.fixture.ts
+scripts/**/{script}.mjs + {script}.test.mjs
 ```
 
 - Ficheros y carpetas en **kebab-case**. Clases `PascalCase`, variables y
@@ -178,7 +185,8 @@ e2e/specs/{domain}/{flujo}.spec.ts    e2e/pages/{domain}/{screen}.page.ts    e2e
   dominio se mantienen en el idioma del negocio (campos del backend, rutas
   visibles como `/listado`).
 - Handlers de UI `handle{Acción}`; navegación `navTo{Destino}` / `navBack`.
-- Nada de _magic strings_ ni _magic numbers_: enum o constante.
+- Nada de _magic strings_ ni _magic numbers_: enum o constante (los números los
+  detecta ESLint).
 
 ### Estilo de código
 
@@ -195,8 +203,9 @@ e2e/specs/{domain}/{flujo}.spec.ts    e2e/pages/{domain}/{screen}.page.ts    e2e
 ### Alias e imports
 
 Alias de TypeScript: `@core/*`, `@shared/*`, `@pages/*` (en `tsconfig.json`).
-Orden de imports: framework → terceros → alias → relativos. `import type` para
-lo que solo es tipo.
+Orden de imports: framework → terceros → alias → relativos, cada grupo separado
+por una línea en blanco (lo ordena ESLint con `--fix`). `import type` para lo
+que solo es tipo.
 
 ---
 
@@ -249,6 +258,8 @@ e2e) y checklist manual en [`accessibility.md`](accessibility.md).
 | Un tipo de dominio compartido (átomo)       | `shared/models/`                                                                            |
 | Un valor de diseño (color, espacio…)        | `src/styles/base/_variables.scss` ([`styles.md`](styles.md))                                |
 | Un texto visible                            | `src/assets/i18n/es.json` ([`i18n.md`](i18n.md))                                            |
+| El título de una pantalla                   | `title` de su ruta, con una clave i18n ([`../stack/angular.md`](../stack/angular.md) §6)    |
+| Probar la app local contra la API real      | `npm run start:api` ([`api.md`](api.md) §2)                                                 |
 | Lógica transversal de HTTP (auth, errores…) | `core/interceptors/` ([`api.md`](api.md) §6)                                                |
 | Un pendiente                                | `// TODO` + fila en `docs/project/TODOS.md` (skill `track-todos`)                           |
 | Una tarea planificada                       | `docs/project/tasks/T-NNN-{slug}.md` + fila en `docs/project/BACKLOG.md` (skill `new-task`) |

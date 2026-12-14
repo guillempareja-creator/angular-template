@@ -1,29 +1,14 @@
-// Neutral base styles of HTML elements: box model, document typography and
-// colors, responsive images and heading margins. Visual design (headings,
-// form controls, buttons, focus…) belongs to each project — see
-// docs/architecture/styles.md.
+// Document defaults taken from the design tokens: typography and colors of
+// the page. The visual design of elements (headings, form controls, buttons,
+// focus…) belongs to each project: docs/architecture/styles.md §2.
 @use 'variables' as *;
 
-html {
-  box-sizing: border-box;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: inherit;
-}
-
 body {
-  font-family: $font-family;
-  font-size: $base-font-size;
-  line-height: $base-line-height;
-  color: $color-basic-black;
-}
-
-img {
-  max-width: 100%;
-  display: block;
+  font-family: $font-family-base;
+  font-size: $font-size-md;
+  line-height: $line-height-base;
+  color: $color-text;
+  background-color: $color-background;
 }
 
 h1,
@@ -32,5 +17,5 @@ h3,
 h4,
 h5,
 h6 {
-  margin: 0;
+  line-height: $line-height-tight;
 }

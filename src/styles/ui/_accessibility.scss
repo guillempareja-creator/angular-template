@@ -1,0 +1,7 @@
+@use '../utils/index' as *;
+
+// Text only for screen readers (a hidden table caption, a label whose meaning
+// is already visual…)
+.visually-hidden {
+  @include visually-hidden;
+}

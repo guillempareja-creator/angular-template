@@ -27,18 +27,21 @@ tener las traducciones.
 
 ```json
 {
-  "common": { "accept": "Aceptar", "cancel": "Cancelar", "close": "Cerrar" },
-  "app": { "name": "App Template" },
+  "common": { "accept": "Aceptar", "cancel": "Cancelar", "close": "Cerrar", "retry": "Reintentar" },
+  "app": { "name": "App Template", "skipToContent": "Saltar al contenido principal" },
   "main": {
+    "title": "Inicio",
     "welcomeMessage": "¡Hola! Bienvenido a {{appName}}",
     "exampleTitle": "Llamada de ejemplo a la API",
-    "exampleLoading": "Cargando…"
+    "exampleLoading": "Cargando…",
+    "exampleError": "No se han podido cargar los datos de ejemplo."
   },
   "expedients": {
     "list": {
       "title": "Expedientes",
       "columns": { "number": "Número", "holder": "Titular" },
-      "noResults": "No hay expedientes"
+      "noResults": "No hay expedientes",
+      "error": "No se han podido cargar los expedientes."
     }
   }
 }
@@ -47,8 +50,9 @@ tener las traducciones.
 - Formato `{domain}.{component}.{grupo}.{clave}`, solo los niveles necesarios; claves en inglés y
   camelCase, valores en español; interpolación `{{param}}`.
 - `common.*` para acciones compartidas: **reutilizar antes de crear**.
-- Componentes de `shared/` usan su nombre como raíz (`header.*`).
-- Al borrar un componente o dominio, borrar sus claves.
+- Componentes de `shared/` usan su nombre como raíz (`header.*`); el layout, `app.*`.
+- `title` de cada pantalla: es también el **título del documento** (va en su ruta, §3).
+- Al borrar un componente o dominio, borrar sus claves (`npm run lint:i18n` avisa de las que sobran).
 
 ## 3. En plantillas
 
@@ -68,7 +72,19 @@ tener las traducciones.
 
 - El componente importa `TranslatePipe` de `@ngx-translate/core` (solo si la plantilla lo usa).
 - En atributos, siempre _binding_ (`[placeholder]="… | translate"`): ESLint prohíbe la
-  interpolación en atributos.
+  interpolación en atributos, y `lint:i18n` rechaza texto fijo en la plantilla y en `placeholder`,
+  `title`, `alt` o `aria-label` (`alt=""` sí: imagen decorativa).
+- **Título de la pantalla**: en la ruta, `{ path: …, title: 'expedients.list.title', … }`
+  (`TranslatedTitleStrategy` lo traduce y añade el nombre de la app).
+- **Claves siempre literales y completas**: si dependen de un valor, mapa tipado de claves, nunca
+  concatenación (`'status.' + x` haría que el gate no viera la clave):
+
+  ```typescript
+  const STATUS_KEYS: Record<ExpedientStatus, string> = {
+    [ExpedientStatus.OPEN]: 'expedients.list.status.open',
+    [ExpedientStatus.CLOSED]: 'expedients.list.status.closed',
+  };
+  ```
 
 ## 4. En TypeScript: `translateText()`
 
@@ -77,7 +93,7 @@ tipado de `@shared/utils/i18n.utils`, que devuelve `string` (la clave si falta l
 
 ```typescript
 // Injections
-private translate = inject(TranslateService);
+private readonly translate = inject(TranslateService);
 
 // Data
 public readonly columns = [
@@ -90,12 +106,14 @@ public readonly columns = [
 
 - **Unitarios**: `provideTranslateService()` sin cargador → el pipe y `translateText()` devuelven
   la **clave**: se aserta `'main.exampleLoading'`, no el texto.
-- **E2E**: ven el texto real en español (`page.getByText('Llamada de ejemplo a la API')`).
+- **E2E**: ven el texto real en español, leído del propio `es.json` tipado:
+  `TEXTS.main.exampleTitle` (`e2e/support/i18n.ts`), nunca copiado.
 
 ## Checklist
 
 - [ ] Ningún texto visible hardcodeado (incluye `placeholder`, `aria-label`, `alt`, mensajes)
-- [ ] Claves con la convención, en camelCase, en `es.json`; `common.*` reutilizado
-- [ ] `| translate` en plantillas (binding en atributos) y `translateText()` en TS
+- [ ] Claves literales con la convención, en camelCase, en `es.json`; `common.*` reutilizado
+- [ ] `| translate` en plantillas (binding en atributos), `translateText()` en TS y `title` en las
+      rutas
 - [ ] Claves huérfanas eliminadas
-- [ ] **`npm run check` en verde** (skill `verify`)
+- [ ] `npm run lint:i18n` y **`npm run check` en verde** (skill `verify`)

@@ -11,6 +11,7 @@
 | ---------------- | ------------------ | -------------------------------------------------------------- | ------------------------------------ |
 | Unitario         | **Vitest** (jsdom) | Cada fichero con lógica: servicios, componentes, utils…        | `*.spec.ts` junto al fichero         |
 | End-to-end (e2e) | **Playwright**     | Cada flujo de usuario, en un navegador real contra el mock MSW | `e2e/specs/{domain}/{flujo}.spec.ts` |
+| Tooling          | **`node:test`**    | Los scripts de `scripts/`: comprobadores, hooks de IA, rename  | `scripts/**/*.test.mjs`              |
 
 - **Todo fichero con lógica nace con su test** y **todo flujo de usuario nuevo o
   modificado, con su e2e** (camino feliz + validaciones o errores relevantes).
@@ -27,6 +28,7 @@
 npm test                                   # modo watch
 npm run test:file -- src/app/pages/main    # un fichero o carpeta, sin cobertura (bucle rápido)
 npm run test:ci                            # todo + cobertura por fichero (lo que exige el DoD)
+npm run test:scripts                       # tests del tooling (scripts/**/*.test.mjs)
 ```
 
 - **Cobertura por fichero** (no global): statements **90** · branches **85** ·
@@ -61,13 +63,14 @@ La misma suite corre en dos modos. Por defecto, **mock**: rápido, determinista 
 sin depender de que los endpoints existan. Con `E2E_BASE_URL`, **integrado**:
 contra un entorno desplegado de verdad.
 
-|                           | Mock (por defecto)                                                    | Integrado (`E2E_BASE_URL`)                                     |
-| ------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Para qué                  | Desarrollo local, el DoD (`npm run check`) y la CI de cada PR         | Probar la app desplegada (tst, pre…) con su backend real       |
-| App                       | `npm run start:e2e` (puerto 4300, configuración `e2e`, sin el worker) | La desplegada en `E2E_BASE_URL`; no se levanta ningún servidor |
-| API                       | Handlers de `src/fake-backend/handlers` interceptados por Playwright  | Real, sin ningún mock                                          |
-| Qué tests                 | Todos                                                                 | Solo los etiquetados `@integrated`                             |
-| Overrides (`network.use`) | Sí: errores, vacíos, latencia por test                                | No (el fixture `network` falla a propósito)                    |
+|                           | Mock (por defecto)                                                              | Integrado (`E2E_BASE_URL`)                                     |
+| ------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Para qué                  | Desarrollo local, el DoD (`npm run check`) y la CI de cada PR                   | Probar la app desplegada (tst, pre…) con su backend real       |
+| App                       | `npm run start:e2e` (puerto 4300, configuración `without-mocks`, sin el worker) | La desplegada en `E2E_BASE_URL`; no se levanta ningún servidor |
+| API                       | Handlers de `src/fake-backend/handlers` interceptados por Playwright            | Real, sin ningún mock                                          |
+| Endpoint sin handler      | La petición falla con un `500` "Missing mock…" ([`api.md`](api.md) §7)          | —                                                              |
+| Qué tests                 | Todos                                                                           | Solo los etiquetados `@integrated`                             |
+| Overrides (`network.use`) | Sí: errores, vacíos, latencia por test                                          | No (el fixture `network` falla a propósito)                    |
 
 ```bash
 npm run e2e                                                    # modo mock
@@ -81,8 +84,8 @@ un endpoint (simular un `500`, una lista vacía o un "cargando") sin tocar el
 mock global. `@msw/playwright` ejecuta **los mismos handlers** en el proceso de
 los tests (vía `context.route()`), así que cada test parte del fake backend y
 sobrescribe solo lo que necesita. Por eso en e2e la app se sirve con la
-configuración `e2e` de `angular.json` (sin el worker) y en otro puerto que
-`npm start`.
+configuración `without-mocks` de `angular.json` (sin el worker) y en otro puerto
+que `npm start`.
 
 **Qué se etiqueta `@integrated`**: los tests que valen contra cualquier entorno,
 porque solo dependen de lo estructural (la pantalla carga, la navegación, un
@@ -100,11 +103,13 @@ e2e/
 │   ├── network.fixture.ts        ← API mock (fake backend) + `network` para overrides
 │   └── pages.fixture.ts          ← Un fixture por Page Object (registro)
 ├── pages/                        ← Page Objects, espejo de src/app/pages/
+│   ├── shared/layout.page.ts     ← Lo común a todas las pantallas (enlace de salto, main…)
 │   └── {domain}/{screen}.page.ts
 ├── specs/                        ← testDir: solo specs
-│   ├── app/                      ← Flujos transversales (navegación, layout, login…)
+│   ├── app/                      ← Flujos transversales (navegación, teclado, login…)
 │   └── {domain}/{flujo}.spec.ts  ← Un spec por flujo de usuario
-├── support/                      ← Helpers puros compartidos (si hacen falta)
+├── support/                      ← Helpers puros compartidos
+│   └── i18n.ts                   ← TEXTS (es.json tipado) + interpolate()
 └── tsconfig.json
 ```
 
@@ -123,7 +128,10 @@ e2e/
   Object nuevo se registra en `pages.fixture.ts` y el spec lo pide como
   argumento (`async ({ expedientsListPage }) => …`).
 - **support/**: funciones puras compartidas (generar datos únicos, formatear
-  fechas). Si algo necesita `page`, es un Page Object o un fixture.
+  fechas). Si algo necesita `page`, es un Page Object o un fixture. Los
+  **textos** que ve el usuario salen de `support/i18n.ts` (`TEXTS`, el `es.json`
+  tipado, e `interpolate()` para los `{{param}}`): nunca se copia un texto en
+  español en un Page Object o un spec.
 
 ### Cómo funciona
 
@@ -175,10 +183,14 @@ Referencia real: `e2e/specs/main/example-data.spec.ts` y
 `e2e/pages/main/main.page.ts`.
 
 ```typescript
-import { EXAMPLE_API_URL } from '@core/api/example-api/example-api.constants';
 import { http, HttpResponse } from 'msw';
+
+import { EXAMPLE_API_URL } from '@core/api/example-api/example-api.constants';
+
 import { exampleGetMock } from '../../../src/fake-backend/handlers/example-api/example';
 import { expect, test } from '../../fixtures';
+
+const EXAMPLE_URL = `${EXAMPLE_API_URL}/example`;
 
 test.describe('main page: example data', () => {
   test(
@@ -197,16 +209,25 @@ test.describe('main page: example data', () => {
     await expect(mainPage.exampleData(exampleGetMock.example)).toBeVisible();
   });
 
-  test('shows whatever the API returns', async ({ mainPage, network }) => {
+  test('shows an error and loads the data again on retry', async ({
+    mainPage,
+    network,
+    checkAccessibility,
+  }) => {
     network.use(
-      http.get(`${EXAMPLE_API_URL}/example`, () =>
-        HttpResponse.json({ example: 'Overridden response' }),
+      http.get(
+        EXAMPLE_URL,
+        () => HttpResponse.json({ message: 'Internal error' }, { status: 500 }),
+        { once: true },
       ),
     );
 
     await mainPage.goto();
+    await expect(mainPage.errorMessage).toBeVisible();
+    await checkAccessibility();
+    await mainPage.retry();
 
-    await expect(mainPage.exampleData('Overridden response')).toBeVisible();
+    await expect(mainPage.exampleData(exampleGetMock.example)).toBeVisible();
   });
 });
 ```
@@ -216,15 +237,18 @@ test.describe('main page: example data', () => {
   ([`accessibility.md`](accessibility.md)), el mock de la API y los Page
   Objects.
 - **Selectores estables**, por este orden: `getByRole` / `getByLabel` con el
-  texto visible (en español: es lo que ve el usuario), los `id` del patrón de
-  ids (`page.locator('#main-btn-save')`) y `getByText`. Nunca clases CSS ni
-  estructura del DOM.
+  texto visible (de `TEXTS`, `e2e/support/i18n.ts`: es lo que ve el usuario),
+  los `id` del patrón de ids (`page.locator('#main-btn-retry')`) y `getByText`.
+  Nunca clases CSS ni estructura del DOM.
 - **Aserciones web-first** con auto-espera
-  (`await expect(locator).toBeVisible()`, `toHaveURL`): nunca `waitForTimeout`.
+  (`await expect(locator).toBeVisible()`, `toHaveURL`, `toHaveTitle`,
+  `toBeFocused`): nunca `waitForTimeout`.
 - **Datos**: los esperados salen de los mocks (`mocks.ts` importado, no
   copiado); un escenario puntual (error, vacío, latencia) se sobrescribe con
-  `network.use(...)` en ese test. Si todos los flujos necesitan otro dato, se
-  cambia el mock (skill `api-endpoint`).
+  `network.use(...)` en ese test (`{ once: true }` para que solo falle la
+  primera llamada, como en un reintento). Si todos los flujos necesitan otro
+  dato, se cambia el mock (skill `api-endpoint`). Un endpoint sin handler hace
+  fallar la petición con "Missing mock…": se añade su mock, no se rodea.
 - **Rutas** con `AppPath` (`@shared/enums/app-path.enum`), no strings sueltos.
 - **Independientes**: cada test parte de un contexto limpio; nada depende del
   orden. En modo integrado, si un test crea datos, usa valores únicos y los
@@ -272,13 +296,14 @@ como variables y secretos del repositorio:
 
 ## 4. Qué testear (resumen)
 
-| Pieza                     | Unitario                                              | E2E                        |
-| ------------------------- | ----------------------------------------------------- | -------------------------- |
-| Servicio de API           | Método HTTP, URL, body y respuesta                    | —                          |
-| Componente / pantalla     | Lo que pinta según el estado; interacción por `id`    | Si forma parte de un flujo |
-| Util, pipe, validator     | Función pura con casos límite (`null`, vacío, bordes) | —                          |
-| Interceptor, guard, rutas | Comportamiento con las dependencias simuladas         | Redirecciones clave        |
-| Flujo de usuario          | —                                                     | Camino feliz + errores     |
+| Pieza                     | Unitario                                                                   | E2E                        |
+| ------------------------- | -------------------------------------------------------------------------- | -------------------------- |
+| Servicio de API           | Método HTTP, URL, body y respuesta                                         | —                          |
+| Componente / pantalla     | Lo que pinta en cada estado (cargando, error, datos); interacción por `id` | Si forma parte de un flujo |
+| Util, pipe, validator     | Función pura con casos límite (`null`, vacío, bordes)                      | —                          |
+| Interceptor, guard, rutas | Comportamiento con las dependencias simuladas                              | Redirecciones clave        |
+| Flujo de usuario          | —                                                                          | Camino feliz + errores     |
+| Script de `scripts/`      | Funciones puras con `node:test` (`*.test.mjs` al lado)                     | —                          |
 
 ## 5. Integridad de los tests
 
@@ -294,14 +319,14 @@ un riesgo real: ante un test rojo, lo fácil es "arreglar" la aserción. Por eso
   fijas, sin `force` y sin aserciones inútiles (`expect(true).toBe(true)`).
 - **Detección de tests debilitados** (`scripts/ai/test-integrity.mjs`): compara
   dos estados y lista las aserciones (`expect…`, `assert…`, `.verify()`) y los
-  bloques (`it`, `test`, `describe`) **borrados o cambiados en specs que ya
-  existían**. Añadir tests o aserciones nuevas, moverlas o reformatearlas no
-  avisa. Se usa en tres sitios:
+  bloques (`it`, `test`, `describe`) **borrados o cambiados en tests que ya
+  existían** (specs unitarios, e2e y tests del tooling). Añadir tests o
+  aserciones nuevas, moverlas o reformatearlas no avisa. Se usa en tres sitios:
   - **Hook Stop de la IA**: compara con el estado al empezar la sesión (sin
     commits intermedios). Si detecta algo, la IA debe explicártelo test por test
     antes de terminar y tú ves un aviso que no depende de ella
     ([`../ai/workflow.md`](../ai/workflow.md) §5).
-  - **CI** (job `test-integrity` en los PR): anotaciones en el diff y resumen en
+  - **CI** (job `review-signals` en los PR): anotaciones en el diff y resumen en
     el job. Es un **aviso**, no bloquea: un cambio de comportamiento puede
     cambiar un test legítimamente; quien revisa decide.
   - **A mano**: `npm run test:integrity` (contra el último commit) o

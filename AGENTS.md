@@ -21,33 +21,37 @@ proyecto, **carga la skill `new-project` antes de tocar nada**.
 - **Nunca relajes un gate**: prohibido desactivar o rebajar reglas, `eslint-disable`, `@ts-ignore`,
   `@ts-expect-error`, bajar umbrales, subir presupuestos, excluir ficheros, `.skip`/`.only` o borrar
   tests que fallan. Si una regla bloquea un patrón legítimo, **para y explícaselo al humano** (qué
-  regla, dónde, por qué). Editar la configuración de los gates pide confirmación humana.
+  regla, dónde, por qué). Editar la configuración de los gates pide confirmación humana y cualquier
+  cambio en ella (también por terminal) lo detectan el hook Stop y la CI.
 - **Nunca debilites un test existente para que pase**: no borres ni cambies sus aserciones; arregla
   el código. Si cambió el comportamiento esperado, explica al humano qué test cambias y por qué (el
   hook Stop y la CI lo detectan).
-- Primera vez en una máquina: `npm run e2e:install`. Node según `engines` de `package.json`.
+- Primera vez en una máquina: `npm run e2e:install`. Node según `engines` de `package.json` (con
+  fnm/nvm: `fnm use` / `nvm use` leen `.nvmrc`).
 
 ## Comandos
 
 ```bash
 npm start                      # app con el fake backend MSW → http://localhost:4200
+npm run start:api              # app contra las APIs de test (proxy), sin el mock
 npm run test:file -- <ruta>    # bucle rápido: tests de un fichero o carpeta, sin cobertura
-npx eslint <ruta>              # bucle rápido: lint de lo que estás tocando
+npx eslint <ruta> --fix        # bucle rápido: lint (y orden de imports) de lo que estás tocando
 npm run format                 # Prettier + arreglos de Stylelint
-npm run check:static           # formato, lints, arquitectura, código muerto y tipos
-npm run check                  # DoD: check:static + test:ci + build + e2e
+npm run check:static           # formato, lints (código, estilos, i18n, enlaces, TODOs), arquitectura y tipos
+npm run check                  # DoD: check:static + test:scripts + test:ci + build + e2e
 ```
 
 ## Mapa
 
 ```
-src/app/core/      api/{api}/{familia}/ (servicios HTTP) · interceptors/ (interceptor único) · i18n/ · guards/ · services/
+src/app/core/      api/{api}/{familia}/ (servicios HTTP) · interceptors/ (interceptor único) · i18n/ (+ título) · guards/ · services/
 src/app/pages/     dominios de negocio (vertical slices); main/ es el ejemplo
 src/app/shared/    reutilizables entre 2+ dominios (components, enums, models, pipes, utils…)
 src/fake-backend/  mock MSW, espejo de core/api (handlers/{api}/{familia}/)
 src/environments/  URL de cada API por entorno (environment.apis)
-src/styles/        estilos compartidos: tokens, reset neutro, clases ui, mixins
-e2e/               Playwright: specs/{domain}/{flujo}.spec.ts · pages/ (Page Objects) · fixtures/
+src/styles/        estilos compartidos: tokens, reset moderno, clases ui, mixins
+e2e/               Playwright: specs/{domain}/{flujo}.spec.ts · pages/ (Page Objects) · fixtures/ · support/ (textos)
+scripts/           checks/ (gates propios) · ai/ (hooks y sello DoD) · rename-project.mjs
 docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcarpetas)
 ```
 
@@ -60,12 +64,14 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
   devuelve `Promise`; tipos `{Method}Request`/`{Method}Response`; test + mock MSW registrado.
 - **TypeScript**: `type` (nunca `interface` para datos), `import type`, sin `any` (`unknown` + type
   guard), sin `!`, sin _magic strings/numbers_ (enum o constante).
-- **Angular**: standalone y zoneless; estado de la vista en signals `readonly`; `inject()`;
-  `input()`/`output()`/`model()`/`viewChild()`; `OnPush`; `@if`/`@for`; sin `subscribe()`
+- **Angular**: standalone y zoneless; estado de la vista en signals `readonly`; `inject()` (también
+  `readonly`); `input()`/`output()`/`model()`/`viewChild()`; `OnPush`; `@if`/`@for`; lecturas con
+  `resource()` y los tres estados pintados (cargando, error con reintento, datos); sin `subscribe()`
   (`firstValueFrom` + `async/await`); orden de secciones del componente
-  ([`docs/stack/angular.md`](docs/stack/angular.md) §3).
+  ([`docs/stack/angular.md`](docs/stack/angular.md) §3); cada ruta con su `title` (clave i18n).
 - **Textos**: cero texto visible hardcodeado; `| translate` en plantillas y `translateText()` en TS;
-  claves `{domain}.{component}.{grupo}.{clave}` en `src/assets/i18n/es.json`.
+  claves literales `{domain}.{component}.{grupo}.{clave}` en `src/assets/i18n/es.json` (lo comprueba
+  `npm run lint:i18n`).
 - **Estilos**: hoja de componente con `@use 'imports' as *;` + `:host`; siempre tokens y mixins de
   `src/styles/`; sin valores hardcodeados ni estilos inline; las clases de `src/styles/ui/` se usan,
   no se redefinen.
@@ -73,8 +79,10 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
   botones, `alt` en las imágenes y `<label>` asociado a cada control.
 - Early returns, llaves siempre y funciones pequeñas (complejidad ≤ 10, ≤ 60 líneas).
 - Código, comentarios y nombres de fichero en **inglés**; textos de usuario en español vía i18n.
-- Todo `// TODO` se registra en `docs/project/TODOS.md` (skill `track-todos`).
-- Commits: conventional commits (`feat:`, `fix:`, `refactor:`…).
+- Todo `// TODO` se registra en `docs/project/TODOS.md` (skill `track-todos`; lo comprueba
+  `npm run lint:todos`).
+- Commits: conventional commits (`feat:`, `fix:`, `refactor:`…), sin trailers de coautoría de IA
+  (`Co-authored-by: Copilot`, Claude…).
 
 ## Skills (`.claude/skills/`)
 

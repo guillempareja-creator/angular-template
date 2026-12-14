@@ -1,6 +1,8 @@
-import { EXAMPLE_API_URL } from '@core/api/example-api/example-api.constants';
-import type { GetExampleResponse } from '@core/api/example-api/example/example.types';
 import { http, HttpResponse } from 'msw';
+
+import type { GetExampleResponse } from '@core/api/example-api/example/example.types';
+import { EXAMPLE_API_URL } from '@core/api/example-api/example-api.constants';
+
 import { exampleGetMock } from '../../../src/fake-backend/handlers/example-api/example';
 import { expect, test } from '../../fixtures';
 
@@ -54,5 +56,27 @@ test.describe('main page: example data', () => {
 
     await expect(mainPage.exampleData(exampleGetMock.example)).toBeVisible();
     await expect(mainPage.loadingMessage).toBeHidden();
+  });
+
+  test('shows an error and loads the data again on retry', async ({
+    mainPage,
+    network,
+    checkAccessibility,
+  }) => {
+    network.use(
+      http.get(
+        EXAMPLE_URL,
+        () => HttpResponse.json({ message: 'Internal error' }, { status: 500 }),
+        { once: true },
+      ),
+    );
+
+    await mainPage.goto();
+    await expect(mainPage.errorMessage).toBeVisible();
+    await checkAccessibility();
+    await mainPage.retry();
+
+    await expect(mainPage.exampleData(exampleGetMock.example)).toBeVisible();
+    await expect(mainPage.errorMessage).toBeHidden();
   });
 });

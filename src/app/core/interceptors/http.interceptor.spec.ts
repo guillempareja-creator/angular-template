@@ -8,7 +8,9 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+
 import { firstValueFrom } from 'rxjs';
+
 import { httpInterceptor } from './http.interceptor';
 
 describe('httpInterceptor', () => {

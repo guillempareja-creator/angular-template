@@ -4,7 +4,24 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  width: 100%;
+}
+
+// Off-screen until it receives the keyboard focus (first Tab of the page)
+.skip-link {
+  position: fixed;
+  top: $spacing-xs;
+  left: $spacing-xs;
+  z-index: $z-index-skip-link;
+  padding: $spacing-3xs $spacing-xs;
+  color: $color-text;
+  background-color: $color-background;
+  border: $border-width-md solid $color-primary-500;
+  border-radius: $border-radius-sm;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
 }
 
 header {
@@ -15,11 +32,15 @@ header {
 }
 
 main {
-  flex-grow: 1;
+  @include page-container;
+
   display: flex;
+  flex-grow: 1;
   flex-direction: column;
-  width: 100%;
-  max-width: calc($page-max-width + $spacing-xl * 2);
-  padding: $spacing-xl;
-  margin-inline: auto;
+  padding-block: $spacing-xl;
+
+  // It only receives the focus from the skip link: no ring around the whole page
+  &:focus {
+    outline: none;
+  }
 }

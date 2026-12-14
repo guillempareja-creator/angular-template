@@ -5,7 +5,7 @@
 | Estado       | 📝 Borrador                                              |
 | Tipo         | Funcionalidad · Bug · Técnica                            |
 | Tamaño       | S · M · L                                                |
-| Depende de   | — · [T-000](T-000-slug.md)                               |
+| Depende de   | — · `[T-NNN](T-NNN-slug.md)`                             |
 | Ref. externa | — · enlace a la issue de Jira, Trello o GitHub si la hay |
 
 ## 1. Objetivo

@@ -1,0 +1,27 @@
+# Owners of the quality gates (docs/architecture/quality.md §4). With "Require
+# review from Code Owners" in the protection of `main`, a pull request that
+# changes what "green" means needs the approval of the technical leads.
+# Same files as PROTECTED_PATHS in scripts/ai/gate-config.mjs (a test keeps
+# both lists in sync). The owner is a template placeholder: the skill
+# new-project replaces it with the leads of the project.
+
+/eslint.config.mjs        @guillempareja-creator
+/stylelint.config.js      @guillempareja-creator
+/.stylelintignore         @guillempareja-creator
+/knip.json                @guillempareja-creator
+/.dependency-cruiser.cjs  @guillempareja-creator
+/tsconfig*.json           @guillempareja-creator
+/e2e/tsconfig.json        @guillempareja-creator
+/angular.json             @guillempareja-creator
+/playwright.config.ts     @guillempareja-creator
+/package.json             @guillempareja-creator
+/.prettierrc              @guillempareja-creator
+/.prettierignore          @guillempareja-creator
+/.npmrc                   @guillempareja-creator
+/.husky/                  @guillempareja-creator
+/.github/workflows/       @guillempareja-creator
+/.github/hooks/           @guillempareja-creator
+/.github/CODEOWNERS       @guillempareja-creator
+/.claude/settings.json    @guillempareja-creator
+/scripts/ai/              @guillempareja-creator
+/scripts/checks/          @guillempareja-creator

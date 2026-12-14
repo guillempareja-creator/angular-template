@@ -1,36 +1,21 @@
 #!/usr/bin/env node
 /**
  * PreToolUse hook for file-editing tools: asks the user to confirm any edit to
- * the configuration of the quality gates, so an agent cannot relax a rule to
- * get a green check. Without a human (autopilot, cloud agent) "ask" is denied
- * and the agent has to stop and explain. docs/ai/workflow.md §5.
+ * the configuration of the quality gates (../gate-config.mjs), so an agent
+ * cannot relax a rule to get a green check. Without a human (autopilot, cloud
+ * agent) "ask" is denied and the agent has to stop and explain. Changes made
+ * through shell commands escape this hook: the Stop hook and the CI report
+ * them afterwards. docs/ai/workflow.md §5.
  *
  * The output carries the decision in both formats: Claude Code reads
  * `hookSpecificOutput`, GitHub Copilot the top-level fields.
  */
 
 import { isAbsolute, relative, resolve } from 'node:path';
-import { ROOT } from '../dod.mjs';
-import { runHook } from './io.mjs';
 
-const PROTECTED_PATHS = [
-  /^eslint\.config\.mjs$/,
-  /^stylelint\.config\.js$/,
-  /^knip\.json$/,
-  /^\.dependency-cruiser\.cjs$/,
-  /^(e2e\/)?tsconfig(\.[\w-]+)?\.json$/,
-  /^angular\.json$/,
-  /^playwright\.config\.ts$/,
-  /^package\.json$/,
-  /^\.prettier(rc|ignore)$/,
-  /^\.stylelintignore$/,
-  /^\.npmrc$/,
-  /^\.husky\//,
-  /^\.github\/workflows\//,
-  /^\.github\/hooks\//,
-  /^\.claude\/settings(\.local)?\.json$/,
-  /^scripts\/ai\//,
-];
+import { ROOT } from '../dod.mjs';
+import { isProtectedPath } from '../gate-config.mjs';
+import { runHook } from './io.mjs';
 
 const PATH_FIELDS = ['file_path', 'path', 'filePath', 'notebook_path'];
 const PATCH_HEADER =
@@ -94,7 +79,7 @@ runHook((input) => {
   const toolInput = parseToolArgs(input.tool_input ?? input.toolArgs);
   const protectedFiles = targetPaths(toolInput)
     .map((path) => toRepoPath(path, cwd))
-    .filter((path) => PROTECTED_PATHS.some((pattern) => pattern.test(path)));
+    .filter(isProtectedPath);
 
   if (protectedFiles.length === 0) {
     return {};

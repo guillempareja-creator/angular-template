@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * Renombra el template: sustituye los placeholders del proyecto por el nombre real.
+ * Renames the template: replaces the placeholders of the project with its
+ * real name (README.md § Placeholders).
  *
- * Uso:
+ *   app-template   → technical slug  (package.json, package-lock.json, angular.json, docs)
+ *   App Template   → visible name    (index.html, i18n `app.name`, docs)
+ *
+ * It also removes the README sections that only make sense in the template
+ * (between `<!-- template:start -->` and `<!-- template:end -->`). The folder
+ * of the repository is not renamed (it is in use while this runs): the
+ * command prints the manual steps left.
+ *
+ * CLI:
  *   npm run rename -- "Gestión de Expedientes"
  *   npm run rename -- "Gestión de Expedientes" --slug expedientes
  *   npm run rename -- "Gestión de Expedientes" --dry
- *
- * Placeholders sustituidos (ver README.md § Placeholders):
- *   app-template   → slug técnico  (package.json, angular.json, docs)
- *   App Template   → nombre visible (index.html, i18n `app.name`, docs)
- *
- * La carpeta del repositorio NO se renombra desde aquí (está en uso mientras
- * corre el script): al terminar se imprime el comando para hacerlo a mano.
  */
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -21,8 +23,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const SLUG_PLACEHOLDER = 'app-template';
-const NAME_PLACEHOLDER = 'App Template';
+export const SLUG_PLACEHOLDER = 'app-template';
+export const NAME_PLACEHOLDER = 'App Template';
 
 const IGNORED_DIRS = new Set([
   'node_modules',
@@ -36,7 +38,14 @@ const IGNORED_DIRS = new Set([
   'test-results',
   'blob-report',
 ]);
-const IGNORED_FILES = new Set(['package-lock.json', 'rename-project.mjs']);
+// The new-project skill documents the placeholders themselves (and is deleted
+// when the project starts); the lockfile is updated as JSON
+const IGNORED_PATHS = new Set([
+  '.claude/skills/new-project',
+  'scripts/rename-project.mjs',
+  'scripts/rename-project.test.mjs',
+  'package-lock.json',
+]);
 const TEXT_EXTENSIONS = new Set([
   '.json',
   '.ts',
@@ -50,100 +59,159 @@ const TEXT_EXTENSIONS = new Set([
   '.yml',
   '.yaml',
 ]);
+const TEMPLATE_SECTION =
+  /\n?<!-- template:start -->[\s\S]*?<!-- template:end -->\n?/g;
+const README = 'README.md';
+const LOCKFILE = 'package-lock.json';
 
 //----------------------------------------------------------------
-// ARGS
+// TRANSFORMATIONS
 //----------------------------------------------------------------
 
-const args = process.argv.slice(2);
-const isDryRun = args.includes('--dry');
-const slugFlagIndex = args.indexOf('--slug');
-const explicitSlug = slugFlagIndex !== -1 ? args[slugFlagIndex + 1] : null;
-const slugValueIndex = slugFlagIndex === -1 ? -1 : slugFlagIndex + 1;
-const displayName = args.find(
-  (arg, index) => !arg.startsWith('--') && index !== slugValueIndex,
-);
-
-if (!displayName) {
-  console.error(
-    'Falta el nombre del proyecto.\n' +
-      'Uso: npm run rename -- "Nombre Visible" [--slug nombre-tecnico] [--dry]',
-  );
-  process.exit(1);
-}
-
-const slug = explicitSlug ?? slugify(displayName);
-
-if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
-  console.error(
-    `El slug "${slug}" no es válido: usa minúsculas, números y guiones (npm/angular.json).`,
-  );
-  process.exit(1);
-}
-
-//----------------------------------------------------------------
-// RUN
-//----------------------------------------------------------------
-
-const touchedFiles = [];
-walk(ROOT);
-
-console.log(
-  `\n${isDryRun ? '[dry-run] ' : ''}Renombrado "${NAME_PLACEHOLDER}" → "${displayName}" | "${SLUG_PLACEHOLDER}" → "${slug}"`,
-);
-console.log(
-  touchedFiles.length
-    ? `Ficheros actualizados (${touchedFiles.length}):\n  ${touchedFiles.join('\n  ')}`
-    : 'No se ha encontrado ningún placeholder. ¿Ya se había renombrado el proyecto?',
-);
-
-console.log(
-  '\nPendiente a mano:\n' +
-    `  1. Renombrar la carpeta del repo a "${slug}" (con el editor cerrado).\n` +
-    '  2. Revisar las URLs de API en src/environments/*.ts.\n' +
-    '  3. Sustituir el favicon en src/assets/images/ y la paleta en src/styles/base/_variables.scss.\n' +
-    '  4. Ejecutar `npm run format`.',
-);
-
-//----------------------------------------------------------------
-// HELPERS
-//----------------------------------------------------------------
-
-function walk(dir) {
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry);
-
-    if (statSync(fullPath).isDirectory()) {
-      if (!IGNORED_DIRS.has(entry)) walk(fullPath);
-      continue;
-    }
-
-    if (IGNORED_FILES.has(entry) || !TEXT_EXTENSIONS.has(extname(entry)))
-      continue;
-
-    replaceInFile(fullPath);
-  }
-}
-
-function replaceInFile(filePath) {
-  const original = readFileSync(filePath, 'utf8');
-  const updated = original
-    .split(NAME_PLACEHOLDER)
-    .join(displayName)
-    .split(SLUG_PLACEHOLDER)
-    .join(slug);
-
-  if (updated === original) return;
-
-  if (!isDryRun) writeFileSync(filePath, updated, 'utf8');
-  touchedFiles.push(relative(ROOT, filePath));
-}
-
-function slugify(value) {
+export function slugify(value) {
   return value
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+export function isValidSlug(slug) {
+  return /^[a-z0-9][a-z0-9-]*$/.test(slug);
+}
+
+export function replacePlaceholders(text, { name, slug }) {
+  return text
+    .split(NAME_PLACEHOLDER)
+    .join(name)
+    .split(SLUG_PLACEHOLDER)
+    .join(slug);
+}
+
+/** Removes the README sections that only make sense in the template. */
+export function stripTemplateSections(markdown) {
+  return markdown.replace(TEMPLATE_SECTION, '\n').replace(/\n{3,}/g, '\n\n');
+}
+
+/** The lockfile with the project name (root and `packages[""]`), as npm writes it. */
+export function renameLockfile(lockfile, slug) {
+  const lock = JSON.parse(lockfile);
+  lock.name = slug;
+  if (lock.packages?.['']) {
+    lock.packages[''].name = slug;
+  }
+  return `${JSON.stringify(lock, null, 2)}\n`;
+}
+
+//----------------------------------------------------------------
+// FILES
+//----------------------------------------------------------------
+
+function textFiles(dir) {
+  return readdirSync(dir).flatMap((entry) => {
+    const fullPath = join(dir, entry);
+    const path = relative(ROOT, fullPath).replaceAll('\\', '/');
+
+    if (IGNORED_PATHS.has(path)) {
+      return [];
+    }
+    if (statSync(fullPath).isDirectory()) {
+      return IGNORED_DIRS.has(entry) ? [] : textFiles(fullPath);
+    }
+    return TEXT_EXTENSIONS.has(extname(entry)) ? [path] : [];
+  });
+}
+
+function transform(path, content, names) {
+  const renamed = replacePlaceholders(content, names);
+  return path === README ? stripTemplateSections(renamed) : renamed;
+}
+
+function rename(names, isDryRun) {
+  const updates = textFiles(ROOT)
+    .map((path) => {
+      const original = readFileSync(join(ROOT, path), 'utf8');
+      return { path, original, updated: transform(path, original, names) };
+    })
+    .filter(({ original, updated }) => original !== updated);
+
+  const lockfile = readFileSync(join(ROOT, LOCKFILE), 'utf8');
+  const updatedLockfile = renameLockfile(lockfile, names.slug);
+  if (updatedLockfile !== lockfile) {
+    updates.push({ path: LOCKFILE, updated: updatedLockfile });
+  }
+
+  if (!isDryRun) {
+    for (const { path, updated } of updates) {
+      writeFileSync(join(ROOT, path), updated, 'utf8');
+    }
+  }
+  return updates.map(({ path }) => path);
+}
+
+//----------------------------------------------------------------
+// CLI (messages in Spanish: they are for the user)
+//----------------------------------------------------------------
+
+function parseArgs(args) {
+  const slugFlagIndex = args.indexOf('--slug');
+  const slugValueIndex = slugFlagIndex === -1 ? -1 : slugFlagIndex + 1;
+  const name = args.find(
+    (arg, index) => !arg.startsWith('--') && index !== slugValueIndex,
+  );
+
+  return {
+    name,
+    explicitSlug: slugFlagIndex === -1 ? null : args[slugValueIndex],
+    isDryRun: args.includes('--dry'),
+  };
+}
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+function main() {
+  const { name, explicitSlug, isDryRun } = parseArgs(process.argv.slice(2));
+  if (!name) {
+    fail(
+      'Falta el nombre del proyecto.\n' +
+        'Uso: npm run rename -- "Nombre Visible" [--slug nombre-tecnico] [--dry]',
+    );
+  }
+
+  const slug = explicitSlug ?? slugify(name);
+  if (!isValidSlug(slug)) {
+    fail(
+      `El slug "${slug}" no es válido: usa minúsculas, números y guiones (npm/angular.json).`,
+    );
+  }
+
+  const touched = rename({ name, slug }, isDryRun);
+  console.log(
+    `\n${isDryRun ? '[dry-run] ' : ''}Renombrado "${NAME_PLACEHOLDER}" → "${name}" | "${SLUG_PLACEHOLDER}" → "${slug}"`,
+  );
+  console.log(
+    touched.length > 0
+      ? `Ficheros actualizados (${touched.length}):\n  ${touched.join('\n  ')}`
+      : 'No se ha encontrado ningún placeholder. ¿Ya se había renombrado el proyecto?',
+  );
+  console.log(
+    '\nPendiente a mano:\n' +
+      `  1. Renombrar la carpeta del repo a "${slug}" (con el editor cerrado).\n` +
+      '  2. URLs de cada API en src/environments/environment.{tst,prod}.ts.\n' +
+      '  3. Favicon en src/assets/images/ y paleta en src/styles/base/_variables.scss.\n' +
+      '  4. Responsables técnicos en .github/CODEOWNERS.\n' +
+      '  5. `npm run format` y `npm run check`.',
+  );
+}
+
+const isCli =
+  Boolean(process.argv[1]) &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCli) {
+  main();
 }

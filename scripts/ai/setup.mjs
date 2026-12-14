@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import { ROOT } from './dod.mjs';
 
 const LOCK_FILE = join(ROOT, 'package-lock.json');

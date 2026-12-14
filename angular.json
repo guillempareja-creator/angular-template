@@ -7,7 +7,8 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "scss"
+          "style": "scss",
+          "changeDetection": "OnPush"
         }
       },
       "root": "",
@@ -98,7 +99,8 @@
               "extractLicenses": false,
               "sourceMap": true
             },
-            "e2e": {
+            "without-mocks": {
+              "assets": ["src/assets"],
               "fileReplacements": [
                 {
                   "replace": "src/fake-backend/enable-mocking.ts",
@@ -121,17 +123,15 @@
             "tst": {
               "buildTarget": "app-template:build:tst"
             },
+            "api": {
+              "buildTarget": "app-template:build:development,without-mocks",
+              "proxyConfig": "proxy.conf.mjs"
+            },
             "e2e": {
-              "buildTarget": "app-template:build:development,e2e"
+              "buildTarget": "app-template:build:development,without-mocks"
             }
           },
           "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n",
-          "options": {
-            "buildTarget": "app-template:build"
-          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

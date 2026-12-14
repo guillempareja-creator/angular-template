@@ -1,3 +1,6 @@
+// Design tokens: the only file with raw values (colors, px…). Everything else
+// consumes these variables; Stylelint enforces it (docs/architecture/styles.md).
+// The palette is a template placeholder: each project sets its own.
 @use '../utils/functions' as *;
 
 // ================================
@@ -67,19 +70,47 @@ $color-neutral-100: #e5e5e5;
 $color-neutral-50: #f2f2f2;
 $color-basic-white: #fff;
 
+// Semantic aliases: use them when the meaning matters (text, background,
+// borders). They point to the palette, which stays the only place with values.
+$color-text: $color-neutral-900;
+$color-text-muted: $color-neutral-700;
+$color-background: $color-basic-white;
+
+// ≥ 3:1 against the background: valid for the borders of form controls (WCAG 1.4.11)
+$color-border: $color-neutral-500;
+
 // ================================
-//           FONTS
+//           TYPOGRAPHY
 // ================================
 
-$font-family: arial;
-$base-font-size: rem(16);
-$small-font-size: rem(11);
-$base-line-height: rem(24);
+$font-family-base:
+  system-ui,
+  -apple-system,
+  'segoe ui',
+  roboto,
+  'helvetica neue',
+  arial,
+  sans-serif;
+$font-family-mono: ui-monospace, 'cascadia code', menlo, consolas, monospace;
+$font-size-xs: rem(12);
+$font-size-sm: rem(14);
+$font-size-md: rem(16); // body text
+$font-size-lg: rem(20);
+$font-size-xl: rem(24);
+$font-size-2xl: rem(32);
+$font-weight-regular: 400;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Unitless: each element computes it from its own font size
+$line-height-tight: 1.25;
+$line-height-base: 1.5;
 
 // ================================
 //           BREAKPOINTS
 // ================================
 
+// Desktop-first: `@include breakpoint('tablet')` applies up to that width
 $breakpoints: (
   'phone': 480px,
   'tablet': 768px,
@@ -91,7 +122,9 @@ $breakpoints: (
 // ================================
 //           SIZES
 // ================================
+
 $page-max-width: rem(1500);
+$bar-min-height: rem(64); // header and footer
 
 // ================================
 //           SPACINGS
@@ -119,6 +152,8 @@ $spacing-9xl: rem(104); // 104px
 //           BORDERS
 // ================================
 
+$border-width-sm: 1px;
+$border-width-md: 2px;
 $border-radius-xs: 2px;
 $border-radius-sm: 4px;
 $border-radius-md: 8px;
@@ -127,7 +162,7 @@ $border-radius-xl: 16px;
 $border-radius-xxl: 24px;
 
 // ================================
-//           MISCELLANY
+//           MOTION
 // ================================
 
 $transition-speed: 0.3s;
@@ -137,6 +172,7 @@ $transition-speed: 0.3s;
 // ================================
 
 $z-index-header: 100;
+$z-index-skip-link: 200;
 
 // ================================
 //           SHADOWS

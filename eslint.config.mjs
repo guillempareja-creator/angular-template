@@ -2,10 +2,11 @@
 import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import angular from 'angular-eslint';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import playwright from 'eslint-plugin-playwright';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import sonarjs from 'eslint-plugin-sonarjs';
-import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 /**
@@ -24,6 +25,17 @@ const FOCUSED_OR_SKIPPED_TESTS = {
     'CallExpression[callee.object.name=/^(describe|it|test)$/][callee.property.name=/^(only|skip|todo)$/]',
   message: 'Focused, skipped or todo tests must not be committed.',
 };
+
+// Import order (docs/architecture/overview.md §4): side effects, Node
+// built-ins, framework, third party, path aliases, relative. `--fix` sorts them.
+const IMPORT_GROUPS = [
+  [String.raw`^\u0000`],
+  ['^node:'],
+  ['^@angular/'],
+  [String.raw`^@?\w`],
+  ['^@(core|shared|pages)/'],
+  [String.raw`^\.`],
+];
 
 /** Plugin presets mix `warn` and `error`: here every rule is an error. */
 function asErrors(rules) {
@@ -57,6 +69,16 @@ export default defineConfig([
     },
   },
 
+  // Import order of every source file (TypeScript and tooling)
+  {
+    files: ['**/*.{ts,js,mjs,cjs}'],
+    plugins: { 'simple-import-sort': simpleImportSort },
+    rules: {
+      'simple-import-sort/imports': ['error', { groups: IMPORT_GROUPS }],
+      'simple-import-sort/exports': 'error',
+    },
+  },
+
   // TypeScript (application, specs, fake backend, e2e)
   {
     files: ['**/*.ts'],
@@ -84,6 +106,19 @@ export default defineConfig([
       'no-param-reassign': 'error',
       'object-shorthand': 'error',
       'prefer-template': 'error',
+      // Numbers with a meaning get a name (constant or enum): docs/architecture/overview.md §4
+      '@typescript-eslint/no-magic-numbers': [
+        'error',
+        {
+          ignore: [-1, 0, 1],
+          enforceConst: true,
+          ignoreDefaultValues: true,
+          ignoreEnums: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreReadonlyClassProperties: true,
+          ignoreTypeIndexes: true,
+        },
+      ],
 
       // Metrics: keep functions small, flat and simple
       complexity: ['error', 10],
@@ -144,6 +179,8 @@ export default defineConfig([
       // Angular's static `Validators.*` are designed to be passed by reference (false positives)
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/explicit-module-boundary-types': 'error',
+      // Injected dependencies and other fields never reassigned are `readonly`
+      '@typescript-eslint/prefer-readonly': 'error',
       '@typescript-eslint/naming-convention': [
         'error',
         {
@@ -168,11 +205,15 @@ export default defineConfig([
       ],
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/prefer-signal-model': 'error',
       '@angular-eslint/prefer-output-emitter-ref': 'error',
       '@angular-eslint/prefer-output-readonly': 'error',
       '@angular-eslint/no-uncalled-signals': 'error',
+      '@angular-eslint/computed-must-return': 'error',
+      '@angular-eslint/reactive-context-must-read-signal': 'error',
       '@angular-eslint/no-async-lifecycle-method': 'error',
       '@angular-eslint/no-lifecycle-call': 'error',
+      '@angular-eslint/require-lifecycle-on-prototype': 'error',
       '@angular-eslint/no-attribute-decorator': 'error',
       '@angular-eslint/no-duplicates-in-metadata-arrays': 'error',
       '@angular-eslint/consistent-component-styles': 'error',
@@ -180,6 +221,12 @@ export default defineConfig([
       '@angular-eslint/use-component-view-encapsulation': 'error',
       '@angular-eslint/use-injectable-provided-in': 'error',
       '@angular-eslint/use-lifecycle-interface': 'error',
+      // `inject()` first (the "Injections" section of docs/stack/angular.md §3)
+      '@angular-eslint/inject-at-top': 'error',
+      '@angular-eslint/no-global-document': 'error',
+      // Stable APIs only: experimental and developer-preview APIs may change or disappear
+      '@angular-eslint/no-experimental': 'error',
+      '@angular-eslint/no-developer-preview': 'error',
 
       // Architecture: async/await instead of subscribe() (interceptors excepted)
       'no-restricted-syntax': [
@@ -234,6 +281,8 @@ export default defineConfig([
       '@typescript-eslint/no-empty-function': 'off',
       // Partial stubs of framework classes (e.g. route snapshots) are a legitimate test technique
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+      // Counts and sizes are the assertion itself (`toHaveBeenCalledTimes(2)`)
+      '@typescript-eslint/no-magic-numbers': 'off',
       'max-lines': 'off',
       'max-lines-per-function': 'off',
       'max-nested-callbacks': 'off',
@@ -316,10 +365,22 @@ export default defineConfig([
     rules: {
       '@angular-eslint/template/button-has-type': 'error',
       '@angular-eslint/template/prefer-control-flow': 'error',
+      '@angular-eslint/template/prefer-at-else': 'error',
+      '@angular-eslint/template/prefer-at-empty': 'error',
+      '@angular-eslint/template/prefer-contextual-for-variables': 'error',
+      '@angular-eslint/template/require-switch-default': 'error',
+      '@angular-eslint/template/no-empty-control-flow': 'error',
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
       '@angular-eslint/template/prefer-ngsrc': 'error',
+      '@angular-eslint/template/prefer-built-in-pipes': 'error',
+      '@angular-eslint/template/prefer-class-binding': 'error',
+      '@angular-eslint/template/prefer-style-binding': 'error',
+      '@angular-eslint/template/prefer-static-string-properties': 'error',
+      '@angular-eslint/template/prefer-template-literal': 'error',
       '@angular-eslint/template/no-inline-styles': 'error',
       '@angular-eslint/template/no-any': 'error',
+      '@angular-eslint/template/no-non-null-assertion': 'error',
+      '@angular-eslint/template/no-nested-tags': 'error',
       '@angular-eslint/template/no-duplicate-attributes': 'error',
       '@angular-eslint/template/no-interpolation-in-attributes': 'error',
       '@angular-eslint/template/no-positive-tabindex': 'error',

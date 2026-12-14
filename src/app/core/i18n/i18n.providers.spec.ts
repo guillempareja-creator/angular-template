@@ -5,13 +5,15 @@ import {
 } from '@angular/common/http/testing';
 import { ApplicationInitStatus, LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+
 import { TranslateService } from '@ngx-translate/core';
+
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_LOCALE,
-  provideI18n,
   TRANSLATIONS_PATH,
-} from './i18n.providers';
+} from './i18n.constants';
+import { provideI18n } from './i18n.providers';
 
 describe('provideI18n', () => {
   beforeEach(() => {

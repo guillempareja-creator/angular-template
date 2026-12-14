@@ -1,133 +1,48 @@
 @use '../base/variables' as *;
 @use '../utils/index' as *;
 
-@mixin full-width-columns {
-  &:not(.auto) {
-    > * {
-      width: 100%;
-      grid-column: span 12;
-    }
+$grid-columns: 12;
+
+/// Collapses the grid to one full-width column.
+@mixin single-column {
+  grid-template-columns: minmax(0, 1fr);
+
+  > * {
+    grid-column: 1 / -1;
   }
 }
 
-@mixin one-column-grid {
-  @include full-width-columns;
-
-  grid-template-columns: 1fr;
-}
-
+// 12-column grid. Children take the whole row unless they declare their width
+// with `.col-{n}`; `.new-row` makes a child start a new row. It collapses to a
+// single column from tablet down (from laptop down with `.break-laptop`).
+// `:where()` keeps every child rule at the same specificity, so the source
+// order decides and the responsive rules win.
 .grid-template {
-  @include full-width-columns;
-
   display: grid;
+  grid-template-columns: repeat($grid-columns, minmax(0, 1fr));
   gap: $spacing-md;
-  grid-template-columns: repeat(12, 1fr);
 
-  > .col-1 {
-    grid-column: span 1;
-
-    &.new-row {
-      grid-column: 1 / span 1;
-    }
+  > * {
+    grid-column: 1 / -1;
   }
 
-  > .col-2 {
-    grid-column: span 2;
-
-    &.new-row {
-      grid-column: 1 / span 2;
+  @for $columns from 1 through $grid-columns {
+    > :where(.col-#{$columns}) {
+      grid-column: span $columns;
     }
-  }
 
-  > .col-3 {
-    grid-column: span 3;
-
-    &.new-row {
-      grid-column: 1 / span 3;
-    }
-  }
-
-  > .col-4 {
-    grid-column: span 4;
-
-    &.new-row {
-      grid-column: 1 / span 4;
-    }
-  }
-
-  > .col-5 {
-    grid-column: span 5;
-
-    &.new-row {
-      grid-column: 1 / span 5;
-    }
-  }
-
-  > .col-6 {
-    grid-column: span 6;
-
-    &.new-row {
-      grid-column: 1 / span 6;
-    }
-  }
-
-  > .col-7 {
-    grid-column: span 7;
-
-    &.new-row {
-      grid-column: 1 / span 7;
-    }
-  }
-
-  > .col-8 {
-    grid-column: span 8;
-
-    &.new-row {
-      grid-column: 1 / span 8;
-    }
-  }
-
-  > .col-9 {
-    grid-column: span 9;
-
-    &.new-row {
-      grid-column: 1 / span 9;
-    }
-  }
-
-  > .col-10 {
-    grid-column: span 10;
-
-    &.new-row {
-      grid-column: 1 / span 10;
-    }
-  }
-
-  > .col-11 {
-    grid-column: span 11;
-
-    &.new-row {
-      grid-column: 1 / span 11;
-    }
-  }
-
-  > .col-12 {
-    grid-column: span 12;
-
-    &.new-row {
-      grid-column: 1 / span 12;
+    > :where(.col-#{$columns}.new-row) {
+      grid-column: 1 / span $columns;
     }
   }
 
   &.break-laptop {
     @include breakpoint('laptop') {
-      @include one-column-grid;
+      @include single-column;
     }
   }
 
-  &.grid-template {
-    @include breakpoint('tablet') {
-      @include one-column-grid;
-    }
+  @include breakpoint('tablet') {
+    @include single-column;
   }
 }

@@ -9,6 +9,8 @@
 
 ---
 
+<!-- template:start -->
+
 ## 🚀 Arrancar un proyecto nuevo
 
 ```bash
@@ -37,25 +39,30 @@ npm run rename -- "Gestión de Expedientes" --slug exp # slug explícito
 npm run rename -- "Gestión de Expedientes" --dry      # ver qué cambiaría
 ```
 
-Después, sigue la checklist de la skill `new-project`.
+`rename` sustituye los dos primeros placeholders (también en `package-lock.json`) y quita de este
+README las secciones que solo sirven al template. Después, sigue la checklist de la skill
+`new-project`.
 
 ---
 
 ## 🏷️ Placeholders del template
 
-| Placeholder                   | Dónde vive                                                                    | Sustituir por                      |
-| ----------------------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
-| `app-template`                | `package.json`, `angular.json`, docs                                          | Slug técnico en kebab-case         |
-| `App Template`                | `src/index.html`, `src/assets/i18n/es.json` (`app.name`), `e2e/`, docs        | Nombre visible de la aplicación    |
-| Carpeta del repo              | Sistema de ficheros                                                           | El slug (**a mano**, editor cerrado) |
-| API `example-api`             | `src/environments/` (`apis.exampleApi`), `src/app/core/api/example-api/`, `src/fake-backend/handlers/example-api/` | Las APIs reales y sus URLs |
-| Página `main`                 | `src/app/pages/main/`, `e2e/specs/main/`, `e2e/pages/main/`                   | Primera pantalla real              |
-| Paleta de color               | `src/styles/base/_variables.scss`                                             | Colores de marca                   |
-| Favicon                       | `src/assets/images/favicon.ico`                                               | Icono del proyecto                 |
+| Placeholder                     | Dónde vive                                                                    | Sustituir por                        |
+| ------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
+| `app-template`                  | `package.json`, `package-lock.json`, `angular.json`, docs                     | Slug técnico en kebab-case           |
+| `App Template`                  | `src/index.html`, `src/assets/i18n/es.json` (`app.name`), docs                | Nombre visible de la aplicación      |
+| Carpeta del repo                | Sistema de ficheros                                                           | El slug (**a mano**, editor cerrado) |
+| API `example-api`               | `src/environments/` (`apis.exampleApi`), `src/app/core/api/example-api/`, `src/fake-backend/handlers/example-api/` | Las APIs reales y sus URLs |
+| Página `main`                   | `src/app/pages/main/`, `e2e/specs/main/`, `e2e/pages/main/`                   | Primera pantalla real                |
+| Paleta de color                 | `src/styles/base/_variables.scss`                                             | Colores de marca                     |
+| Favicon                         | `src/assets/images/favicon.ico`                                               | Icono del proyecto                   |
+| Responsables de los gates       | `.github/CODEOWNERS`                                                          | Usuarios o equipo técnico            |
 
 Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 
 ---
+
+<!-- template:end -->
 
 ## 📚 Documentación
 
@@ -73,7 +80,8 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 
 ## 🧱 Qué trae montado
 
-- **Angular 22** standalone + **signals**, **zoneless**, `OnPush` y control flow moderno.
+- **Angular 22** standalone + **signals**, **zoneless**, `OnPush`, control flow moderno y
+  `resource()` para leer datos (estados de carga, error y reintento de serie).
 - **Arquitectura por capas**: `core/` (infraestructura) · `pages/` (dominios, _vertical slices_) ·
   `shared/` (reutilizables entre 2+ dominios), con las carpetas vacías marcadas para que se vea dónde
   va cada cosa.
@@ -81,13 +89,19 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
   un endpoint de ejemplo (`GET /example`) pintado en la página `main`.
 - **Interceptor HTTP único**, vacío, como punto de enganche para la lógica transversal de cada
   proyecto.
-- **Fake backend con MSW**, espejo de la capa de API: la app y los e2e arrancan sin backend real.
-- **i18n** con `@ngx-translate` (cero texto hardcodeado).
-- **Estilos propios**: capa compartida (`src/styles/`: tokens, reset neutro, rejilla, mixins) +
-  estilos encapsulados por componente.
-- **Tests**: Vitest con cobertura mínima por fichero y Playwright para los flujos de usuario, con
-  chequeo automático de accesibilidad (axe, WCAG 2.2 AA) y detección de tests debilitados.
-- **Quality gates** estrictos y sin vías de escape, hooks de git y CI en GitHub Actions.
+- **Fake backend con MSW**, espejo de la capa de API: la app y los e2e arrancan sin backend real, y
+  un endpoint sin mock falla con un error que lo nombra. `npm run start:api` usa la API real de test
+  a través de un proxy, sin CORS.
+- **i18n** con `@ngx-translate` (cero texto hardcodeado, comprobado automáticamente) y título
+  traducido en cada pantalla.
+- **Estilos propios**: capa compartida (`src/styles/`: tokens, reset moderno, rejilla, mixins) +
+  estilos encapsulados por componente, con Stylelint impidiendo valores fuera de los tokens.
+- **Accesibilidad**: enlace "saltar al contenido", títulos por pantalla, estados anunciados,
+  `prefers-reduced-motion` y axe (WCAG 2.2 AA) en cada e2e.
+- **Tests**: Vitest con cobertura mínima por fichero, Playwright para los flujos de usuario y
+  `node:test` para el tooling, con detección de tests debilitados.
+- **Quality gates** estrictos y sin vías de escape (también i18n, enlaces de la documentación y
+  TODOs), hooks de git, CI en GitHub Actions, `CODEOWNERS` y plantilla de PR.
 - **IA preparada**: `AGENTS.md`, skills y hooks de auto-validación compartidos por Copilot y Claude
   Code.
 
@@ -102,36 +116,44 @@ Dependencias de runtime: Angular, `rxjs`, `tslib` y `@ngx-translate/*`. Nada má
 
 ## 🛠️ Desarrollo
 
-Requisitos: **Node.js 24** (≥ 24.15; ver `.nvmrc` y `engines`) y npm. El Angular CLI va como
+Requisitos: **Node.js 24** (≥ 24.15; ver `.nvmrc` y `engines`) y npm. Con un gestor de versiones
+(`fnm` o `nvm`), `fnm use` / `nvm use` toman la versión de `.nvmrc`; con `fnm`, añade
+`fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression` a tu perfil de PowerShell
+(o el equivalente de tu shell) para que cambie sola al entrar en la carpeta. El Angular CLI va como
 dependencia del proyecto (`npx ng …`).
 
 | Comando                      | Qué hace                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------ |
 | `npm start`                  | Dev server con el fake backend MSW → http://localhost:4200               |
-| `npm run start:tst`          | Dev server contra la API de test (sin MSW)                               |
+| `npm run start:api`          | Dev server sin el mock, contra las APIs de test a través del proxy (`proxy.conf.mjs`) |
 | `npm run build`              | Build de producción (con presupuestos de bundle)                         |
+| `npm run build:tst`          | Build para el entorno de test                                            |
 | `npm test`                   | Tests unitarios en modo watch                                            |
 | `npm run test:file -- <ruta>`| Tests de un fichero o carpeta, sin cobertura (bucle rápido)              |
 | `npm run test:ci`            | Todos los tests + cobertura por fichero                                  |
+| `npm run test:scripts`       | Tests del tooling de `scripts/` (`node:test`)                            |
 | `npm run test:integrity`     | Aserciones de tests existentes borradas o cambiadas (`-- origin/main` para comparar con la rama base) |
+| `npm run gates:changes`      | Ficheros de configuración de los gates cambiados (`-- origin/main` para comparar con la rama base) |
 | `npm run e2e:install`        | Instala Chromium para Playwright (una vez por máquina)                   |
 | `npm run e2e`                | Tests e2e (Playwright + axe) contra `ng serve` + MSW                     |
 | `npm run e2e:ui`             | Tests e2e en modo UI (depuración paso a paso)                            |
 | `npm run e2e:report`         | Abre el último informe HTML de Playwright                                |
-| `npm run lint`               | ESLint (TS, plantillas, a11y, complejidad, arquitectura)                 |
-| `npm run lint:styles`        | Stylelint                                                                |
+| `npm run lint`               | ESLint (TS, plantillas, a11y, complejidad, orden de imports, arquitectura) |
+| `npm run lint:styles`        | Stylelint (incluye tokens obligatorios)                                  |
+| `npm run lint:i18n`          | Claves de traducción y texto hardcodeado en plantillas                   |
+| `npm run lint:links`         | Enlaces de la documentación                                              |
+| `npm run lint:todos`         | `TODO` del código ↔ `docs/project/TODOS.md`                              |
 | `npm run lint:arch`          | dependency-cruiser: capas, ciclos, huérfanos                             |
 | `npm run lint:unused`        | knip: ficheros, exports y dependencias sin usar                          |
 | `npm run typecheck`          | `tsc` sobre app, specs y e2e                                             |
 | `npm run format`             | Prettier + arreglos automáticos de Stylelint                             |
 | `npm run check:static`       | Formato + lints + arquitectura + código muerto + tipos                   |
-| `npm run check`              | **Todo lo de la CI**: `check:static` + `test:ci` + `build` + `e2e` ← DoD |
+| `npm run check`              | **Todo lo de la CI**: `check:static` + tests + `build` + `e2e` ← DoD     |
 | `npm run audit:prod`         | `npm audit` de las dependencias de producción                            |
 | `npm run rename -- "Nombre"` | Sustituye los placeholders del template                                  |
 
-El fake backend se activa con `useMSW: true` en `src/environments/environment.ts` (ponlo a `false`
-para atacar una API real en desarrollo). MSW solo existe en desarrollo: los builds `tst` y
-producción no lo incluyen.
+El fake backend solo existe en `npm start`: `start:api`, los e2e y los builds de test y producción
+no lo incluyen. Cómo se elige quién responde a cada API: [`docs/architecture/api.md`](docs/architecture/api.md#2-url-base-de-cada-api-entornos).
 
 ---
 

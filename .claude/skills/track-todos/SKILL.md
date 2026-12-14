@@ -54,10 +54,11 @@ describen el estilo concreto que falta.
 3. Si la sección queda vacía, borrarla.
 
 Si se edita un TODO sin resolverlo, o se mueve de línea, se actualiza su fila: nunca filas apuntando
-a líneas que ya no existen.
+a líneas que ya no existen. `npm run lint:todos` (dentro de `npm run check:static`) falla si un
+`TODO` del código no tiene fila o una fila apunta a una línea sin `TODO`.
 
 ## Checklist
 
-- [ ] Cada `// TODO` del código tiene su fila (y viceversa)
+- [ ] Cada `// TODO` del código tiene su fila (y viceversa): `npm run lint:todos` en verde
 - [ ] Enlace relativo desde `docs/project/` con número de línea correcto
 - [ ] TODOs resueltos eliminados del código y de la tabla

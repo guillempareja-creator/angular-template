@@ -2,18 +2,41 @@
 /**
  * SessionStart hook: remembers the state of the files when the agent session
  * starts, so the Stop hook only asks to verify the changes made during the
- * session (not the user's previous work). docs/ai/workflow.md §5.
+ * session (not the user's previous work). It also warns the agent when the
+ * Node version does not satisfy `engines` (`npm run check` would fail).
+ * docs/ai/workflow.md §5.
  *
  * In a Claude Code cloud session it first prepares the machine (setup.mjs),
  * before the baseline is written: `npm ci` wipes node_modules/.cache.
  */
 
-import { fingerprint, readState, writeState } from '../dod.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { fingerprint, readState, ROOT, writeState } from '../dod.mjs';
+import { satisfiesRange } from '../node-version.mjs';
 import { prepareMachine } from '../setup.mjs';
 import { runHook, sessionIdOf } from './io.mjs';
 
 function isClaudeCloud() {
   return process.env['CLAUDE_CODE_REMOTE'] === 'true';
+}
+
+/** Context for the agent when the Node version breaks the checks, or `undefined`. */
+function nodeVersionWarning() {
+  const { engines } = JSON.parse(
+    readFileSync(join(ROOT, 'package.json'), 'utf8'),
+  );
+  const range = engines?.node;
+  const version = process.versions.node;
+  if (typeof range !== 'string' || satisfiesRange(version, range)) {
+    return undefined;
+  }
+
+  return (
+    `Node ${version} no cumple \`engines.node\` de package.json (${range}): \`npm run check\` fallará. ` +
+    'Antes de verificar, usa una versión válida (`fnm use` / `nvm use` leen `.nvmrc`) o, si no puedes, díselo al usuario (skill `verify`, §4).'
+  );
 }
 
 /** Context for the agent when the cloud machine could not be prepared, or `undefined`. */
@@ -46,11 +69,12 @@ runHook((input) => {
     });
   }
 
-  return setupError
+  const context = [setupError, nodeVersionWarning()].filter(Boolean);
+  return context.length > 0
     ? {
         hookSpecificOutput: {
           hookEventName: 'SessionStart',
-          additionalContext: setupError,
+          additionalContext: context.join('\n'),
         },
       }
     : {};

@@ -39,11 +39,15 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
    | Fase que falla | Cómo se arregla                                                                                       |
    | -------------- | ----------------------------------------------------------------------------------------------------- |
    | `format:check` | `npm run format`                                                                                      |
-   | `lint`         | Corrige el código (itera con `npx eslint <fichero>`); los `eslint-disable` no tienen efecto           |
-   | `lint:styles`  | Tokens y mixins en vez de valores; reduce anidamiento; `npm run format` arregla lo automático         |
+   | `lint`         | Corrige el código (itera con `npx eslint <fichero>`; `--fix` ordena los imports); los `eslint-disable` no tienen efecto |
+   | `lint:styles`  | Tokens y mixins en vez de valores (Stylelint rechaza hex, `px` y espaciados a pelo fuera de `_variables.scss`); reduce anidamiento; `npm run format` arregla lo automático |
+   | `lint:i18n`    | Clave que no existe → créala en `es.json` (skill `i18n`); clave sin usar → bórrala; texto fijo en una plantilla → pásalo a una clave |
+   | `lint:links`   | Enlace roto en un `.md` → apúntalo al fichero, línea o encabezado que existe ahora                   |
+   | `lint:todos`   | `TODO` sin fila o fila desfasada → actualiza `docs/project/TODOS.md` (skill `track-todos`)          |
    | `lint:arch`    | Mueve el fichero a su capa, quita el import entre dominios o borra el fichero huérfano               |
    | `lint:unused`  | Borra el fichero, export o dependencia que sobra (o úsalo de verdad)                                  |
    | `typecheck`    | Tipa bien: sin `any`, sin `!`, sin `@ts-*`                                                            |
+   | `test:scripts` | Test del tooling rojo: arregla el script de `scripts/` (o su test si cambió lo esperado, explicándolo) |
    | `test:ci`      | Test rojo: arregla el **código**. Una aserción existente solo se cambia si cambió el comportamiento esperado, y se lo explicas al usuario (el hook Stop lo detecta). Cobertura de un fichero por debajo: añade tests de las ramas que faltan (`coverage/index.html`) |
    | `build`        | Presupuesto superado: divide componentes o carga en lazy; nunca subas el presupuesto                  |
    | `e2e`          | Lee el error y `test-results/**/error-context.md`; reproduce con `npm run e2e:ui` (skill `e2e-testing`). Violación de accesibilidad (axe): arregla el componente (`docs/architecture/accessibility.md`) |
@@ -59,9 +63,10 @@ terminada hasta que el comando termina en verde** (exit code 0). DoD completa:
   borrar tests que fallan o debilitar sus aserciones.
 - Si una regla bloquea un patrón legítimo, **para y explícaselo al usuario**: fase, regla, fichero y
   por qué crees que el patrón es correcto. Espera su decisión.
-- Problemas de entorno (versión de Node distinta de `engines` → con fnm/nvm, `fnm use`/`nvm use`
-  leen `.nvmrc`; Chromium sin instalar → `npm run e2e:install`; puerto 4300 ocupado…): si no se
-  resuelven así, explícalos al usuario con el error exacto.
+- Problemas de entorno (versión de Node distinta de `engines` —el hook de inicio de sesión ya lo
+  avisa— → con fnm/nvm, `fnm use`/`nvm use` leen `.nvmrc`; Chromium sin instalar →
+  `npm run e2e:install`; puerto 4300 ocupado…): si no se resuelven así, explícalos al usuario con el
+  error exacto.
 
 ## 5. Cierre
 

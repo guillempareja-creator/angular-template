@@ -44,20 +44,33 @@ Cada API tiene su URL base por entorno en `environment.apis` (tipado con
 `src/environments/environment.types.ts`):
 
 ```typescript
-// src/environments/environment.ts (desarrollo: todo lo sirve el mock MSW)
+// src/environments/environment.ts (desarrollo y e2e: rutas del propio origen)
 export const environment: Environment = {
-  useMSW: true,
   apis: {
     exampleApi: '/example-api',
   },
 };
 ```
 
-| Fichero               | Entorno                | Cómo se usa                           |
-| --------------------- | ---------------------- | ------------------------------------- |
-| `environment.ts`      | Desarrollo local + e2e | `npm start` / `npm run e2e` (con MSW) |
-| `environment.tst.ts`  | Test (backend real)    | `npm run start:tst` / build `tst`     |
-| `environment.prod.ts` | Producción             | `npm run build`                       |
+| Fichero               | Entorno                | Cómo se usa                                                       |
+| --------------------- | ---------------------- | ----------------------------------------------------------------- |
+| `environment.ts`      | Desarrollo local + e2e | `npm start` (fake backend), `npm run start:api` (proxy) y los e2e |
+| `environment.tst.ts`  | Test (backend real)    | `npm run build:tst` y destino del proxy de `npm run start:api`    |
+| `environment.prod.ts` | Producción             | `npm run build`                                                   |
+
+En desarrollo, cada API es una **ruta del propio origen** (`/example-api`), y
+quién la responde lo decide el comando, no un fichero:
+
+| Comando             | Quién responde a `/example-api/...`                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm start`         | El fake backend MSW (§7): no hace falta ningún backend                                            |
+| `npm run start:api` | La API real de test, a través del proxy del dev server (`proxy.conf.mjs`): sin CORS y sin el mock |
+| `npm run e2e`       | Los handlers del fake backend, interceptados por Playwright ([`testing.md`](testing.md) §3)       |
+
+`proxy.conf.mjs` no lleva URLs: lee los dos ficheros de entorno y reenvía cada
+ruta local (`environment.ts`) a la URL de esa API en `environment.tst.ts`
+(`/example-api/example` → `https://…tst…/example`). Una API nueva entra sola en
+el proxy.
 
 Cada carpeta de API expone su URL en **una constante** que usan sus servicios y
 sus mocks:
@@ -71,7 +84,8 @@ this.http.get<GetExampleResponse>(`${EXAMPLE_API_URL}/example`);
 ```
 
 Así cada llamada dice explícitamente a qué API va, sin magia. **Añadir una API**
-= nueva entrada en `Environment['apis']` y en los tres entornos + carpeta
+= nueva entrada en `Environment['apis']` y en los tres entornos (en
+`environment.ts`, una ruta local como `/billing-api`) + carpeta
 `core/api/{api}/` con su constante + carpeta espejo en el fake backend (§7).
 
 ## 3. Servicio de una familia
@@ -179,17 +193,18 @@ Reglas para cuando se implemente:
 
 Todo endpoint tiene su **mock espejo**, servido por [MSW](https://mswjs.io)
 (Mock Service Worker): intercepta las peticiones en el navegador, así que la app
-arranca y los e2e corren **sin backend real**. Se activa con
-`environment.useMSW` y **solo existe en desarrollo**: los builds de test y
-producción no incluyen ni el worker ni su código. Los e2e usan **los mismos
-handlers**, interceptados por Playwright en lugar del Service Worker
-([`testing.md`](testing.md) §3).
+arranca y los e2e corren **sin backend real**. Solo existe en `npm start`: el
+resto de builds (`tst`, producción, e2e y `start:api`) sustituyen
+`enable-mocking.ts` por su versión vacía y no incluyen ni el worker ni su
+código. Los e2e usan **los mismos handlers**, interceptados por Playwright en
+lugar del Service Worker ([`testing.md`](testing.md) §3).
 
 ```
 src/fake-backend/
 ├── browser.ts                ← setupWorker(...handlers) para `npm start`
-├── enable-mocking.ts         ← Arranca el worker si environment.useMSW
-├── enable-mocking.noop.ts    ← Sustituto vacío en tst/producción/e2e
+├── enable-mocking.ts         ← Arranca el worker antes que la app
+├── enable-mocking.noop.ts    ← Sustituto vacío en los builds sin fake backend
+├── unhandled-requests.ts     ← Qué pasa con una petición sin handler (abajo)
 ├── mockServiceWorker.js      ← Generado por MSW (no se edita)
 └── handlers/
     ├── index.ts              ← export const handlers = [...{api}Handlers, …] (registro único)
@@ -223,6 +238,13 @@ export const exampleHandlers = [
   `/example/:id`).
 - **Registro**: cada familia se añade al `index.ts` de su API y cada API, a
   `handlers/index.ts` (de ahí lo toman el worker y los e2e).
+- **Petición sin handler** (`unhandled-requests.ts`, la misma política en
+  `npm start` y en los e2e): si va a una de las APIs de `environment.apis`, es
+  un **mock que falta**: MSW lo imprime como error y la petición falla con un
+  `500` que lo nombra (`Missing mock: GET /example-api/... has no handler…`).
+  Sin esto, el dev server respondería con su `index.html` y el fallo parecería
+  del backend. El resto de peticiones (assets, traducciones, terceros) pasan sin
+  tocar.
 - La app **nunca** importa el fake backend (lo impide `lint:arch`); el fake
   backend sí puede importar tipos y constantes de la app.
 - Es el backend de los **e2e**: sus datos deben permitir recorrer los flujos

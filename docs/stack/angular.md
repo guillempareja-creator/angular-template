@@ -11,12 +11,13 @@
 | ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ |
 | Componentes               | Standalone, **signals**, **zoneless** (sin `zone.js`), `OnPush`           | `src/app/**/*.component.ts`                |
 | Inyección de dependencias | `inject()` + servicios `providedIn: 'root'`                               | Servicios y componentes                    |
+| Lectura de datos          | `resource()` sobre la `Promise` del servicio de API (carga, error, valor) | Componentes de pantalla                    |
 | HTTP                      | `HttpClient` + `firstValueFrom` (Promise)                                 | `core/api/`                                |
 | Interceptor               | `HttpInterceptorFn` funcional registrado con `withInterceptors`           | `core/interceptors/`, `app.config.ts`      |
-| Routing                   | `provideRouter`, `loadComponent` lazy, enum `AppPath`                     | `app.routes.ts`                            |
+| Routing                   | `provideRouter`, `loadComponent` lazy, enum `AppPath`, título traducido   | `app.routes.ts`, `core/i18n/`              |
 | i18n                      | `@ngx-translate/core` + `http-loader`, `provideI18n()`, `translateText()` | `core/i18n/`, `shared/utils/i18n.utils.ts` |
 | Estilos de componente     | `styleUrl` + encapsulación `Emulated` + `:host`                           | `*.component.scss`                         |
-| Entornos y mock           | `fileReplacements` de `angular.json`                                      | `angular.json`, `src/environments/`        |
+| Entornos y mock           | `fileReplacements` y configuraciones de `angular.json` + proxy            | `angular.json`, `src/environments/`        |
 | Tests unitarios           | Vitest vía `@angular/build:unit-test` (jsdom) + TestBed                   | `angular.json` (`test`)                    |
 | Lint del framework        | angular-eslint (TS y plantillas)                                          | `eslint.config.mjs`                        |
 | Build y presupuestos      | `@angular/build:application`                                              | `angular.json` (`build`)                   |
@@ -50,9 +51,9 @@ Angular que no se usan no se instalan (knip lo detecta): por ejemplo
   styleUrl: './entity-form.component.scss', // singular
   changeDetection: ChangeDetectionStrategy.OnPush, // SIEMPRE
 })
-export class EntityFormComponent implements OnInit {
+export class EntityFormComponent {
   // Injections
-  private entityService = inject(EntityService); // inject() SIEMPRE, nunca constructor
+  private readonly entityService = inject(EntityService); // inject() SIEMPRE, nunca constructor
 
   // ViewChilds
   private readonly section = viewChild<ElementRef<HTMLElement>>('section');
@@ -68,11 +69,16 @@ export class EntityFormComponent implements OnInit {
   public readonly save = output<EntityData>();
 
   // Data
-  public readonly items = signal<Item[]>([]);
-  public readonly isLoaded = signal<boolean>(false);
+  public readonly items = resource({
+    params: () => ({ id: this.data().id }),
+    loader: ({ params }) => this.entityService.getItems(params.id),
+  });
+  public readonly isSaving = signal<boolean>(false);
 
   // Computeds
-  public readonly hasItems = computed(() => this.items().length > 0);
+  public readonly hasItems = computed(
+    () => this.items.hasValue() && this.items.value().length > 0,
+  );
 
   // Effects
   private readonly syncValueWithData = effect(() => {
@@ -80,13 +86,8 @@ export class EntityFormComponent implements OnInit {
   });
 
   // Methods
-  public ngOnInit(): void {
-    // lifecycle primero; nunca async
-    void this.loadItems();
-  }
-
-  private async loadItems(): Promise<void> {
-    // …privados…
+  private buildPayload(): EntityData {
+    // …privados primero…
   }
 
   public handleSave(): void {
@@ -97,11 +98,13 @@ export class EntityFormComponent implements OnInit {
 
 - Orden de secciones **estricto** y con comentarios separadores: `Injections` →
   `ViewChilds` → `Models` → `Inputs` → `Outputs` → `Data` → `Computeds` →
-  `Effects` → `Methods` (lifecycle, privados, públicos).
+  `Effects` → `Methods` (lifecycle, privados, públicos). Las inyecciones, arriba
+  del todo (lo exige `inject-at-top`).
 - **Visibilidad explícita**: `private` por defecto; `public` solo si lo usa la
-  plantilla. Las propiedades creadas con signals (`signal`, `computed`, `input`,
-  `model`, `viewChild`…) y los `output()` son **`readonly`** (lo exige
-  angular-eslint). Los `effect` son siempre `private`.
+  plantilla. Todo lo que no se reasigna es **`readonly`**: inyecciones, signals
+  (`signal`, `computed`, `input`, `model`, `viewChild`, `resource`…) y
+  `output()` (lo exigen `prefer-readonly` y angular-eslint). Los `effect` son
+  siempre `private`.
 - Sin `standalone: true` (es el default). Selector `app-*` en kebab-case.
 - Las **páginas** se exportan con `export default` (para el `loadComponent`
   lazy).
@@ -120,15 +123,48 @@ export class EntityFormComponent implements OnInit {
 - Nunca mutar el contenido de un signal (`items().push(x)` ❌): siempre
   `set`/`update` con referencia nueva. Valores derivados con `computed`, nunca
   calculados en la plantilla.
-- Carga de datos: signal de datos + signal `isLoaded` separado; la plantilla
-  condiciona con `@if (isLoaded())`, nunca con `@if (data())` (un `null`
-  legítimo del backend dejaría la pantalla sin pintar). Referencia:
+- **Leer datos**: `resource()` sobre el método del servicio de API, que ya
+  devuelve una `Promise`. Da los tres estados sin código propio (`isLoading()`,
+  `error()`, `hasValue()`/`value()`), `reload()` para reintentar o refrescar y,
+  con `params`, recarga sola cuando cambian (filtros, `:id`) descartando las
+  respuestas viejas. Referencia:
   [`main.component.ts`](../../src/app/pages/main/main.component.ts).
-- Llamadas independientes en paralelo con `Promise.all`; `Promise.allSettled`
-  solo si cada bloque puede fallar por separado.
+
+  ```typescript
+  // Data
+  public readonly example = resource({
+    loader: () => this.exampleService.getExample(),
+  });
+  ```
+
+  ```html
+  @if (example.isLoading()) {
+  <p role="status">{{ 'main.exampleLoading' | translate }}</p>
+  } @else if (example.error()) {
+  <p role="alert">{{ 'main.exampleError' | translate }}</p>
+  <button id="main-btn-retry" type="button" (click)="handleRetry()">…</button>
+  } @else if (example.hasValue()) {
+  <p>{{ example.value().example }}</p>
+  }
+  ```
+
+  Toda pantalla que lee datos pinta **los tres estados** (cargando, error con
+  forma de reintentar y datos). `value()` **lanza** si el recurso está en error:
+  en la plantilla se lee solo dentro de `@if (x.hasValue())`, que además
+  estrecha el tipo.
+
+- **Escribir datos** (guardar, borrar): handler `async` con `try/catch`, un
+  signal de estado (`isSaving`) y, al terminar, `reload()` del recurso afectado.
+  `resource()` es solo para lecturas: cancela la carga en curso si cambian los
+  `params`, lo que abortaría una escritura.
+- Llamadas independientes en paralelo con `Promise.all` dentro del `loader`;
+  `Promise.allSettled` solo si cada bloque puede fallar por separado.
 - Hooks de ciclo de vida no `async`: `void this.loadData()`. Sin `await` en la
   última llamada de una función `void`. Nada de `subscribe()` fuera de los
   interceptores (lo prohíbe ESLint): se usa `firstValueFrom` y `async/await`.
+- Solo APIs **estables** del framework: las `@experimental` y
+  `@developerPreview` las rechaza ESLint (`no-experimental`,
+  `no-developer-preview`).
 
 ## 5. Servicios HTTP e interceptor
 
@@ -136,7 +172,7 @@ export class EntityFormComponent implements OnInit {
 @Injectable({ providedIn: 'root' })
 export class ExampleService {
   // Injections
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   // Methods
   public getExample(): Promise<GetExampleResponse> {
@@ -164,6 +200,15 @@ export class ExampleService {
 - Paths de primer nivel en el enum `AppPath` (`shared/enums/app-path.enum.ts`);
   se navega con `router.navigate(['/', AppPath.MAIN])`, nunca con strings
   sueltos. La ruta `**` redirige siempre a una ruta existente.
+- **Título de cada pantalla**: `title` de la ruta con una **clave i18n**
+  (`title: 'main.title'`). `TranslatedTitleStrategy`
+  ([`core/i18n/`](../../src/app/core/i18n/translated-title.strategy.ts)) pone
+  `{pantalla} · {app}` como título del documento, que los lectores de pantalla
+  anuncian al navegar (WCAG 2.4.2).
+- **Parámetros como inputs** (`withComponentInputBinding()`): `:id`, query
+  params y `data` de la ruta llegan a la pantalla como `input()`
+  (`public readonly id = input.required<string>()`), sin inyectar
+  `ActivatedRoute`.
 - Rutas protegidas con **guards funcionales** (`CanActivateFn`) en
   `core/guards/` cuando el proyecto tenga sesión. Rutas hijas para variantes
   (`:id` → detalle). Estado efímero entre pantallas con `history.state`, no con
@@ -197,7 +242,9 @@ El template no trae formularios: `@angular/forms` se instala con el primero
   ([`core/i18n/i18n.providers.ts`](../../src/app/core/i18n/i18n.providers.ts)):
   registra ngx-translate con el cargador HTTP (`./assets/i18n/{lang}.json`), el
   locale `es-ES` (pipes de fecha, número y moneda) y **bloquea el primer render
-  hasta tener las traducciones**.
+  hasta tener las traducciones**. Las constantes (idioma, locale, clave del
+  nombre de la app) están en `i18n.constants.ts`, sin dependencias de Angular
+  (los e2e también las usan).
 - Plantillas: `TranslatePipe` en `imports[]` y `{{ 'clave' | translate }}`; en
   atributos, binding `[placeholder]="'clave' | translate"` (ESLint prohíbe la
   interpolación en atributos).
@@ -218,9 +265,14 @@ El template no trae formularios: `@angular/forms` se instala con el primero
 ## 10. Entornos y fake backend
 
 - `angular.json` → `fileReplacements`: en `tst` y `production`, `environment.ts`
-  se sustituye por `environment.{tst,prod}.ts` y `enable-mocking.ts` por
-  `enable-mocking.noop.ts` (el código de MSW no entra en el bundle).
-  `mockServiceWorker.js` solo se copia como asset en `development`.
+  se sustituye por `environment.{tst,prod}.ts`. La configuración `without-mocks`
+  sustituye `enable-mocking.ts` por `enable-mocking.noop.ts` (el código de MSW
+  no entra en el bundle); la usan `tst`, `production`, el servidor de los e2e y
+  el de `npm run start:api`. `mockServiceWorker.js` solo se copia como asset en
+  `development`.
+- `npm run start:api` = `development` + `without-mocks` + `proxyConfig`
+  (`proxy.conf.mjs`, que lee las URLs de `src/environments/`): la app local
+  contra la API real de test sin CORS ([`api.md`](../architecture/api.md) §2).
 - `main.ts` espera a `enableMocking()` antes de `bootstrapApplication` para que
   MSW intercepte desde la primera petición.
 
@@ -229,17 +281,24 @@ El template no trae formularios: `@angular/forms` se instala con el primero
 Vitest con el builder oficial (`ng test`, entorno jsdom). `describe`, `it`,
 `expect` y `vi` son globales (`vitest/globals` en `tsconfig.spec.json`).
 Zoneless: no existen `fakeAsync`, `tick` ni `waitForAsync`, ni hace falta
-`detectChanges()`.
+`detectChanges()`: tras cada cambio de estado, `await fixture.whenStable()`.
+**Excepción**: un `resource()` con la carga pendiente mantiene la app inestable
+y `whenStable()` no resolvería nunca; para asertar el estado "cargando" se pinta
+una vez con `fixture.detectChanges()` (o se resuelve después una promesa
+controlada).
 
 | Qué             | Cómo                                                                                                            | Referencia                                             |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | Componente      | `TestBed.createComponent(C)` + `await fixture.whenStable()` tras cada cambio de estado                          | `pages/main/main.component.spec.ts`                    |
+| `resource()`    | Datos/error: `mockResolvedValue` / `mockRejectedValue` + `whenStable()`; cargando: `fixture.detectChanges()`    | `pages/main/main.component.spec.ts`                    |
 | Dependencias    | `{ provide: X, useValue: { método: vi.fn() } }`; signals del servicio → `signal()` real                         | `pages/main/main.component.spec.ts`                    |
 | Signal inputs   | `fixture.componentRef.setInput('data', valor)` + `await fixture.whenStable()`                                   | —                                                      |
 | Outputs         | `fixture.componentInstance.save.subscribe(spy)` (en specs sí se permite)                                        | —                                                      |
+| Foco y teclado  | `element.click()` / `focus()` y `document.activeElement`                                                        | `app.component.spec.ts`                                |
 | Servicio de API | `provideHttpClient()` + `provideHttpClientTesting()` + `HttpTestingController` (`expectOne`, `flush`, `verify`) | `core/api/example-api/example/example.service.spec.ts` |
 | Interceptor     | `provideHttpClient(withInterceptors([x]))` + `HttpTestingController`                                            | `core/interceptors/http.interceptor.spec.ts`           |
 | Rutas           | `provideRouter(routes)` + `RouterTestingHarness.create()` + `navigateByUrl`                                     | `app.routes.spec.ts`                                   |
+| Título          | Rutas de prueba con `title` + `TestBed.inject(Title).getTitle()`                                                | `core/i18n/translated-title.strategy.spec.ts`          |
 | Guard funcional | `TestBed.runInInjectionContext(() => guard(route, state))`                                                      | —                                                      |
 | Inicializadores | `await TestBed.inject(ApplicationInitStatus).donePromise`                                                       | `core/i18n/i18n.providers.spec.ts`                     |
 | Traducciones    | `provideTranslateService()` → se asertan claves                                                                 | `shared/components/header/header.component.spec.ts`    |
@@ -248,16 +307,24 @@ Zoneless: no existen `fakeAsync`, `tick` ni `waitForAsync`, ni hace falta
 ## 12. Reglas de lint de Angular
 
 `prefer-on-push-component-change-detection`, `prefer-signals` (signals
-`readonly`), `prefer-output-emitter-ref`, `prefer-output-readonly`,
-`no-uncalled-signals`, `no-async-lifecycle-method`, `no-lifecycle-call`,
-`sort-lifecycle-methods`, `use-lifecycle-interface`,
-`use-injectable-provided-in`, `use-component-view-encapsulation`,
-`consistent-component-styles`, selectores `app-*`; en plantillas:
-`prefer-control-flow`, `prefer-self-closing-tags`, `prefer-ngsrc`
-(`NgOptimizedImage`), `no-any`, `button-has-type` y las de accesibilidad.
-Compilador: `strictTemplates`, `strictInjectionParameters`,
-`strictInputAccessModifiers`, `strictStandalone`, `typeCheckHostBindings` y
-diagnósticos extendidos como error.
+`readonly`), `prefer-signal-model`, `prefer-output-emitter-ref`,
+`prefer-output-readonly`, `prefer-inject`, `inject-at-top`,
+`no-uncalled-signals`, `computed-must-return`,
+`reactive-context-must-read-signal`, `no-async-lifecycle-method`,
+`no-lifecycle-call`, `require-lifecycle-on-prototype`, `sort-lifecycle-methods`,
+`use-lifecycle-interface`, `use-injectable-provided-in`,
+`use-component-view-encapsulation`, `consistent-component-styles`,
+`no-global-document`, `no-experimental`, `no-developer-preview`, selectores
+`app-*`; en plantillas: `prefer-control-flow`, `prefer-at-else`,
+`prefer-at-empty`, `prefer-contextual-for-variables`, `require-switch-default`,
+`no-empty-control-flow`, `prefer-self-closing-tags`, `prefer-ngsrc`
+(`NgOptimizedImage`), `prefer-built-in-pipes`, `prefer-class-binding`,
+`prefer-style-binding`, `prefer-static-string-properties`,
+`prefer-template-literal`, `no-any`, `no-non-null-assertion`, `no-nested-tags`,
+`button-has-type` y las de accesibilidad. Compilador: `strictTemplates`,
+`strictInjectionParameters`, `strictInputAccessModifiers`, `strictStandalone`,
+`typeCheckHostBindings` y diagnósticos extendidos como error. `ng generate` crea
+los componentes ya con SCSS y `OnPush` (`schematics` de `angular.json`).
 
 ## 13. Usar otro framework
 

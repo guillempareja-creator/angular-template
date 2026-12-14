@@ -1,6 +1,8 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+
 import { firstValueFrom } from 'rxjs';
+
 import { EXAMPLE_API_URL } from '../example-api.constants';
 import type { GetExampleResponse } from './example.types';
 
@@ -14,7 +16,7 @@ import type { GetExampleResponse } from './example.types';
 })
 export class ExampleService {
   // Injections
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   // Methods
   public getExample(): Promise<GetExampleResponse> {

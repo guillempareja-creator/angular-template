@@ -8,7 +8,8 @@
 
 No hay librería de estilos externa: el sistema es propio y vive en
 `src/styles/`. La tipografía, el espaciado, los colores y las utilidades se
-definen una sola vez y se consumen desde todos los componentes.
+definen una sola vez y se consumen desde todos los componentes, y Stylelint
+impide escribir valores a pelo fuera del fichero de tokens (§5).
 
 ## 1. Dos niveles
 
@@ -21,12 +22,13 @@ definen una sola vez y se consumen desde todos los componentes.
 
 > **Regla mental:** cuando algo visual se repite mucho, lo normal es **crear un
 > componente**. Pero hay cosas que se repiten y **no son un componente** (el
-> tamaño de los títulos, un color de marca, un mixin de _flex_ centrado, una
-> rejilla de columnas…): eso vive en `src/styles/`, para no replicar los mismos
-> valores ni las mismas clases en cada pantalla.
+> tamaño de los títulos, un color de marca, el contenedor centrado de la página,
+> una rejilla de columnas…): eso vive en `src/styles/`, para no replicar los
+> mismos valores ni las mismas clases en cada pantalla.
 
 Un estilo nace en su componente y sube a `src/styles/` **solo** cuando aparece
-un segundo consumidor real.
+un segundo consumidor real (así nació el mixin `page-container`, que comparten
+el `main`, la cabecera y el pie).
 
 ## 2. La carpeta `src/styles/`
 
@@ -35,51 +37,79 @@ styles/
 ├── app.scss            ← Entrada global (registrada en el build): solo @use 'base' + @use 'ui'
 ├── _imports.scss       ← Fachada para componentes: @forward de variables + utils (no genera CSS)
 ├── base/               ← Cimientos
-│   ├── _normalize.scss ← normalize.css (reset entre navegadores; no se edita)
-│   ├── _variables.scss ← TODOS los tokens de diseño (única fuente de verdad)
-│   └── _globals.scss   ← Estilos base neutros de elementos HTML
+│   ├── _variables.scss ← TODOS los tokens de diseño (única fuente de verdad y único sitio con valores a pelo)
+│   ├── _reset.scss     ← Reset moderno: estructura, sin diseño
+│   └── _globals.scss   ← Valores por defecto del documento tomados de los tokens
 ├── ui/                 ← Clases globales reutilizables que NO son un componente
-│   ├── _grid.scss      ← .grid-template + .col-1…col-12 (+ .new-row)
+│   ├── _accessibility.scss ← .visually-hidden
+│   ├── _grid.scss      ← .grid-template + .col-1…col-12 (+ .new-row, .break-laptop)
 │   ├── _layouts.scss   ← .field-group, .buttons-group
 │   └── _texts.scss     ← .clamped-text
 └── utils/              ← Herramientas para escribir estilos (no generan CSS)
     ├── _functions.scss ← rem($px)
-    └── _mixins.scss    ← breakpoint, flex-center, text-ellipsis, fade-in, line-clamp, flex-wrap, spin
+    └── _mixins.scss    ← breakpoint, page-container, visually-hidden, motion-safe, flex-center, text-ellipsis, line-clamp, flex-wrap, fade-in, spin
 ```
 
 Hay **dos puntos de entrada** y no se confunden:
 
 - `app.scss` se aplica **globalmente** a toda la app: genera CSS real (reset,
-  base y clases `ui/`).
+  globales y clases `ui/`).
 - `_imports.scss` es lo que importa **cada hoja de componente**
   (`@use 'imports' as *;`): solo expone variables, funciones y mixins; no genera
   CSS, así que no duplica nada.
 
 ### `base/_variables.scss` — tokens de diseño
 
-Variables Sass organizadas por escala; **la única fuente de verdad del diseño**:
+Variables Sass organizadas por escala; **la única fuente de verdad del diseño**
+y el único fichero donde se permiten colores en hexadecimal y valores en `px`:
 
 - **Colores**: paletas `$color-primary-*`, `$color-secondary-*`,
   `$color-error-*`, `$color-warning-*`, `$color-success-*`, `$color-neutral-*`,
-  `$color-basic-black/white`. La paleta del template es un placeholder: cada
-  proyecto pone la suya.
-- **Tipografía**: `$font-family`, `$base-font-size`, `$small-font-size`,
-  `$base-line-height`.
+  `$color-basic-black/white`, y **alias semánticos** que apuntan a la paleta:
+  `$color-text`, `$color-text-muted`, `$color-background` y `$color-border` (con
+  contraste ≥ 3:1 para bordes de controles). La paleta del template es un
+  placeholder: cada proyecto pone la suya.
+- **Tipografía**: `$font-family-base` (fuentes del sistema con respaldo
+  genérico), `$font-family-mono`, escala `$font-size-xs` (12px) …
+  `$font-size-2xl` (32px) con `$font-size-md` (16px) para el texto, pesos
+  `$font-weight-regular/semibold/bold` e interlineados **sin unidad**
+  `$line-height-base` (1.5) y `$line-height-tight` (1.25, títulos).
 - **Espaciados**: escala `$spacing-5xs` (2px) … `$spacing-9xl` (104px), en
   `rem()`.
-- **Bordes**: `$border-radius-xs` … `$border-radius-xxl`.
+- **Bordes**: `$border-width-sm/md` y `$border-radius-xs` …
+  `$border-radius-xxl`.
 - **Breakpoints**: mapa `$breakpoints` (phone/tablet/laptop/desktop/wide-screen)
   que consume `@include breakpoint($device)`.
-- **Otros**: `$page-max-width`, `$transition-speed`, `$z-index-*`, `$shadow-*`.
+- **Otros**: `$page-max-width`, `$bar-min-height` (cabecera y pie),
+  `$transition-speed`, `$z-index-*` (cabecera, enlace de salto) y `$shadow-*`.
 
-### `base/_globals.scss` — estilos base neutros
+> Por qué el interlineado no lleva unidad: un `line-height` en `rem` se hereda
+> como valor fijo (24px también para un título de 32px, que se pisa al partirse
+> en dos líneas); sin unidad, cada elemento lo calcula con su propio tamaño.
 
-Solo lo que cualquier proyecto quiere y **no es una decisión de diseño**:
+### `base/_reset.scss` — reset moderno
 
-- `box-sizing: border-box` para todo.
-- `body` con la tipografía y el color de texto globales (los tokens).
-- `img` responsive (`max-width: 100%`).
-- Márgenes de `h1`–`h6` a cero (el espaciado lo pone cada layout).
+Sustituye a `normalize.css` (de 2018, pensado para Internet Explorer y el Edge
+antiguo, navegadores que Angular ya no soporta). Es corto, propio y pasa por
+Stylelint como el resto. Solo estructura, sin diseño:
+
+- `box-sizing: border-box` para todo y `text-size-adjust` estable en iOS.
+- Márgenes a cero en `body`, títulos, párrafos, `figure`, `blockquote`, `dl` y
+  `dd`: **el espacio entre bloques lo pone cada layout** (con `gap`), no los
+  elementos.
+- Títulos con `text-wrap: balance` y textos con `text-wrap: pretty`; palabras y
+  URLs largas parten (`overflow-wrap`) en vez de desbordar.
+- Imágenes y vídeo `display: block`, `max-width: 100%` y `height: auto` (no se
+  deforman al estrecharse, también con `NgOptimizedImage`).
+- Controles de formulario con la tipografía de la página (`font: inherit`).
+- Lo que sigue siendo útil de normalize: tamaño de `small`, `sub`/`sup` sin
+  alterar el interlineado y texto monoespaciado sin encogerse.
+
+### `base/_globals.scss` — valores por defecto del documento
+
+`body` con la tipografía (`$font-family-base`, `$font-size-md`,
+`$line-height-base`) y los colores semánticos (`$color-text` sobre
+`$color-background`), y títulos con `$line-height-tight`.
 
 **Deliberadamente no hay** estilos de diseño de elementos: tamaños y colores de
 títulos, aspecto de inputs, selects, textareas y botones, estilo de foco
@@ -93,22 +123,36 @@ visible.
 
 Estilos que se repiten mucho pero no justifican un componente:
 
-- **`_grid.scss`**: rejilla de 12 columnas. `.grid-template` como contenedor y
-  `.col-1`…`.col-12` para el ancho de cada hijo (`.new-row` fuerza salto de
-  fila); en móvil pasa a una columna.
+- **`_grid.scss`**: rejilla de 12 columnas. `.grid-template` como contenedor;
+  sus hijos ocupan la fila entera salvo que declaren su ancho con
+  `.col-1`…`.col-12` (`.new-row` fuerza a empezar fila). Se colapsa a una
+  columna desde tablet hacia abajo, o desde laptop con `.break-laptop`. Las
+  columnas usan `minmax(0, 1fr)` para que un contenido ancho no las desborde.
 - **`_layouts.scss`**: `.field-group` (label + control) y `.buttons-group`
   (barra de botones).
 - **`_texts.scss`**: `.clamped-text` (recorte a N líneas).
+- **`_accessibility.scss`**: `.visually-hidden` (texto solo para lectores de
+  pantalla).
 
 Estas clases **se usan, pero jamás se redefinen** en la hoja de un componente:
 el componente solo añade sus espaciados y detalles propios.
 
 ### `utils/` — herramientas
 
-- `rem($px)`: convierte píxeles a `rem` (`rem(24)` → `1.5rem`). Todos los
-  tamaños en px pasan por él.
-- Mixins: `breakpoint($device)`, `flex-center`, `text-ellipsis`, `fade-in`,
-  `line-clamp`, `flex-wrap`, `spin`.
+- `rem($px)`: convierte píxeles a `rem` (`rem(24)` → `1.5rem`; acepta `24` o
+  `24px`). Devuelve un **número**, así que admite aritmética: `rem(4) * 2`,
+  `-$spacing-xs`, `$page-max-width + $spacing-xl * 2`.
+- `breakpoint($device)`: media query hasta el ancho de un dispositivo de
+  `$breakpoints` (enfoque _desktop-first_). Un dispositivo que no existe **rompe
+  el build** con la lista de los disponibles.
+- `page-container`: columna centrada con el ancho máximo de la página y márgenes
+  laterales.
+- `visually-hidden`, `motion-safe` (solo si el usuario no pidió reducir el
+  movimiento), `flex-center`, `text-ellipsis`, `line-clamp($lines)`,
+  `flex-wrap($gap)`.
+- Animaciones: `fade-in` (desactivada con `prefers-reduced-motion`) y `spin`
+  (más lenta con `prefers-reduced-motion`: el indicador de carga debe seguir
+  viéndose).
 
 ## 3. Cómo se escribe la hoja de un componente
 
@@ -124,10 +168,22 @@ el componente solo añade sus espaciados y detalles propios.
     gap: $spacing-md;
   }
 }
+
+.summary {
+  padding: $spacing-xs $spacing-md;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  border: $border-width-sm solid $color-border;
+  border-radius: $border-radius-md;
+
+  @include motion-safe {
+    transition: box-shadow $transition-speed;
+  }
+}
 ```
 
 - **Tokens y mixins siempre**: nunca colores, espaciados ni tamaños a pelo, ni
-  estilos inline en la plantilla.
+  estilos inline en la plantilla (lo comprueban Stylelint y ESLint).
 - El aislamiento del componente lo da el framework (en Angular, la encapsulación
   por defecto y `:host`); nunca se desactiva para "filtrar" estilos a otros
   componentes: si algo debe ser global, va a `src/styles/`.
@@ -144,12 +200,25 @@ el componente solo añade sus espaciados y detalles propios.
 
 ## 5. Reglas automáticas
 
-- **Stylelint** (`npm run lint:styles`): anidamiento ≤ 3, ≤ 4 selectores
-  compuestos, sin `!important`, sin selectores de id, sin colores por nombre.
-  Los comentarios `stylelint-disable` se ignoran. `npm run format` aplica los
+**Stylelint** (`npm run lint:styles`, `stylelint.config.js`):
+
+- **Tokens obligatorios** fuera de `base/_variables.scss`: prohibidos los
+  colores en hexadecimal, por nombre o con funciones (`rgb()`, `hsl()`,
+  `oklch()`…) y la unidad `px` (se usa `rem()` o un token). Además, estas
+  propiedades solo aceptan variables (o un puñado de palabras clave neutras):
+  - márgenes, `padding` y `gap`: variables (también negativas o `* n`), `0` o
+    `auto`;
+  - `z-index`: variables, `auto`, `0`, `1` o `-1` (apilamiento local);
+  - `font-family`, `font-weight`, `line-height`, `box-shadow` y `border-radius`:
+    variables, `inherit` y valores relativos (`bolder`, `0`, `50%`…);
+  - `font-size`: variables o valores relativos (`80%`, `1em`, `smaller`).
+- Anidamiento ≤ 3, ≤ 4 selectores compuestos, sin `!important` y sin selectores
+  de id.
+- Los comentarios `stylelint-disable` se ignoran. `npm run format` aplica los
   arreglos automáticos.
-- **Presupuesto** del build de producción: cada hoja de componente ≤ 3 kB
-  (aviso) / 6 kB (error). Si un componente crece más, se divide.
+
+**Presupuesto** del build de producción: cada hoja de componente ≤ 3 kB (aviso)
+/ 6 kB (error). Si un componente crece más, se divide.
 
 ## 6. Nota sobre el template
 
@@ -157,3 +226,12 @@ Las clases de `ui/` y los mixins son una base genérica y deliberadamente
 sencilla. Si un proyecto adopta un design system o una librería de estilos, lo
 que deje de usarse se elimina sin miedo; la estructura de dos niveles
 (compartido + componente) se mantiene.
+
+**Temas en tiempo de ejecución** (modo oscuro, un tema por cliente): los tokens
+son variables Sass, que se resuelven al compilar. Cuando un proyecto necesite
+cambiar el tema sin recompilar, los tokens de color se publican además como
+_custom properties_ (`:root { --color-text: #{$color-text}; }` en
+`base/_globals.scss`, con su variante en `@media (prefers-color-scheme: dark)`)
+y los componentes pasan a consumir `var(--color-text)`. No se incluye por
+defecto para no tener dos formas de consumir el mismo token mientras no haga
+falta.

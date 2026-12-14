@@ -20,9 +20,14 @@
 import { appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import { fingerprint, git } from './dod.mjs';
 
-const TEST_PATHSPECS = [':(glob)**/*.spec.ts', ':(glob)e2e/**/*.ts'];
+const TEST_PATHSPECS = [
+  ':(glob)**/*.spec.ts',
+  ':(glob)e2e/**/*.ts',
+  ':(glob)scripts/**/*.test.mjs',
+];
 // expect(…), expect.soft(…), expectOne(…), assert(…), httpTesting.verify()…
 const ASSERTION = /\b(?:expect|assert)\w*\s*(?:<[^>]*>)?\s*[.(]|\.verify\(\)/;
 // it(…), test(…), describe(…), it.each(…)(…), test.describe(…)…
@@ -75,7 +80,7 @@ function parseDiff(diff) {
 }
 
 /** Relevant removed lines that do not reappear unchanged (moves and reformatting are ignored). */
-function weakenedLines({ removed, added }) {
+export function weakenedLines({ removed, added }) {
   const pending = new Map();
   for (const line of added.filter(isRelevant)) {
     const key = normalize(line);

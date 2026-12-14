@@ -1,8 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
+
 import type { ApiMockOptions } from './e2e/fixtures/network.fixture';
 
 const MOCKED_PORT = 4300;
 const MOCKED_BASE_URL = `http://localhost:${MOCKED_PORT}`;
+// Absorbs one-off flakiness of the CI machines; locally a failure fails at once
+const CI_RETRIES = 2;
 // Tag of the tests that also run against a real environment (allowed tags: eslint.config.mjs)
 const INTEGRATED_TAG = /@integrated/;
 const integratedBaseUrl = process.env['E2E_BASE_URL'] ?? '';
@@ -21,7 +24,7 @@ export default defineConfig<ApiMockOptions>({
   testDir: './e2e/specs',
   fullyParallel: true,
   forbidOnly: isCi,
-  retries: isCi ? 2 : 0,
+  retries: isCi ? CI_RETRIES : 0,
   reporter: [[isCi ? 'github' : 'list'], ['html', { open: 'never' }]],
   ...(isIntegrated && { grep: INTEGRATED_TAG }),
   use: {

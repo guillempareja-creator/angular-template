@@ -76,15 +76,15 @@ solas cuando la petición encaja con su descripción. La primera de todas es
 Que la IA "se acuerde" de validar no basta: el DoD se apoya en mecanismos que no
 dependen de su memoria.
 
-| Capa | Mecanismo                | Qué garantiza                                                                                                                                                              |
-| ---- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `AGENTS.md`              | La IA conoce el DoD y la regla de no relajar gates                                                                                                                         |
-| 2    | Skill `verify`           | Bucle `npm run check` → leer errores → corregir → repetir hasta verde                                                                                                      |
-| 3    | Hook **Stop**            | La IA no puede cerrar con cambios sin verificar ni con tests existentes debilitados sin explicarlo (ver abajo)                                                             |
-| 4    | Hook **PreToolUse**      | No puede editar la configuración de los gates sin tu confirmación                                                                                                          |
-| 5    | Gates sin vías de escape | Los `eslint-disable`/`stylelint-disable` no tienen efecto; `@ts-ignore` y similares están prohibidos; tests sin aserciones o con aserciones condicionales no pasan el lint |
-| 6    | Hooks de git             | `pre-commit`, `commit-msg` y `pre-push` (`check:static` + `test:ci`)                                                                                                       |
-| 7    | CI (`ci.yml`)            | Todos los gates en GitHub en cada push y PR; no se puede saltar. En los PR, aviso de tests existentes debilitados (`test-integrity`)                                       |
+| Capa | Mecanismo                | Qué garantiza                                                                                                                                                                                                                                |
+| ---- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `AGENTS.md`              | La IA conoce el DoD y la regla de no relajar gates                                                                                                                                                                                           |
+| 2    | Skill `verify`           | Bucle `npm run check` → leer errores → corregir → repetir hasta verde                                                                                                                                                                        |
+| 3    | Hook **Stop**            | La IA no puede cerrar con cambios sin verificar, ni con tests existentes debilitados o la configuración de los gates cambiada sin explicarlo (ver abajo)                                                                                     |
+| 4    | Hook **PreToolUse**      | No puede editar la configuración de los gates sin tu confirmación                                                                                                                                                                            |
+| 5    | Gates sin vías de escape | Los `eslint-disable`/`stylelint-disable` no tienen efecto; `@ts-ignore` y similares están prohibidos; tests sin aserciones o con aserciones condicionales no pasan el lint                                                                   |
+| 6    | Hooks de git             | `pre-commit`, `commit-msg` y `pre-push` (`check:static` + `test:scripts` + `test:ci`)                                                                                                                                                        |
+| 7    | CI (`ci.yml`)            | Todos los gates en GitHub en cada push y PR; no se puede saltar. En los PR, aviso de tests existentes debilitados y de cambios en la configuración de los gates (`review-signals`), y aprobación de los code owners si `main` está protegida |
 
 ### Cómo funcionan los hooks (`scripts/ai/`)
 
@@ -98,8 +98,10 @@ dependen de su memoria.
   `dod.mjs stamp` se rechaza, así la IA no puede "sellar" sin pasar los gates.
   `node scripts/ai/dod.mjs status` dice si el estado actual está verificado.
 - **SessionStart** (`hooks/session-start.mjs`): guarda la huella al empezar la
-  sesión, para no exigir a la IA que verifique cambios que ya eran tuyos. En una
-  sesión cloud de Claude Code, antes prepara la máquina (§8).
+  sesión, para no exigir a la IA que verifique cambios que ya eran tuyos, y le
+  avisa si la versión de Node no cumple `engines` (`npm run check` fallaría: se
+  cambia con `fnm use` / `nvm use`, que leen `.nvmrc`). En una sesión cloud de
+  Claude Code, antes prepara la máquina (§8).
 - **Stop** (`hooks/stop.mjs`): cuando la IA termina un turno, si ha cambiado
   ficheros durante la sesión y no hay un sello válido para el estado actual,
   **bloquea el cierre una vez** pidiéndole que ejecute `verify`
@@ -113,16 +115,21 @@ dependen de su memoria.
   por test qué cambió y por qué (o lo restaure si fue para conseguir el verde),
   y **tú ves un aviso** con los ficheros, que no depende de lo que diga la IA.
   Es la versión automática de "hacer commit antes y comprobar que los tests no
-  se tocan", sin commits intermedios. Cada informe se avisa una vez por sesión
+  se tocan", sin commits intermedios. Igual con la **configuración de los
+  gates** (`scripts/ai/gate-config.mjs`): si cambió durante la sesión, por
+  cualquier vía (también comandos de terminal, que el hook PreToolUse no ve), la
+  IA debe explicarte fichero por fichero qué cambió y por qué. Cada informe se
+  avisa una vez por sesión
   ([`../architecture/testing.md`](../architecture/testing.md) §5).
-- **PreToolUse** (`hooks/guard-gates.mjs`): antes de que la IA edite
-  `eslint.config.mjs`, `stylelint.config.js`, `knip.json`,
-  `.dependency-cruiser.cjs`, `tsconfig*.json`, `angular.json`,
-  `playwright.config.ts`, `package.json`, `.prettier*`, `.husky/`,
-  `.github/workflows/`, `.github/hooks/`, `.claude/settings*.json` o
-  `scripts/ai/`, te pide confirmación (leerlos nunca la pide). En modos sin
-  humano (autopilot, agente cloud de Copilot) la edición se deniega y la IA debe
-  parar y explicártelo.
+- **PreToolUse** (`hooks/guard-gates.mjs`): antes de que la IA edite un fichero
+  de la configuración de los gates (`eslint.config.mjs`, `stylelint.config.js`,
+  `knip.json`, `.dependency-cruiser.cjs`, `tsconfig*.json`, `angular.json`,
+  `playwright.config.ts`, `package.json`, `.prettier*`, `.npmrc`, `.husky/`,
+  `.github/workflows/`, `.github/hooks/`, `.github/CODEOWNERS`,
+  `.claude/settings*.json`, `scripts/ai/` o `scripts/checks/`; lista única en
+  `scripts/ai/gate-config.mjs`), te pide confirmación (leerlos nunca la pide).
+  En modos sin humano (autopilot, agente cloud de Copilot) la edición se deniega
+  y la IA debe parar y explicártelo.
 
 Los hooks nunca rompen el trabajo: si algo falla (sin git, sin Node…), dejan
 pasar.
@@ -210,14 +217,17 @@ explique en lugar de relajar un gate.
   confianza.
 - El aviso directo al humano (`systemMessage` del hook Stop) solo está
   documentado en Claude Code. En Copilot el bloqueo obliga igualmente a la IA a
-  explicarse, y en los PR la CI (`test-integrity`) avisa de los tests
-  debilitados sin depender de la IA.
+  explicarse, y en los PR la CI (`review-signals`) avisa de los tests
+  debilitados y de los cambios en los gates sin depender de la IA.
 - Los hooks del agente cloud de Copilot dependen de que exponga la variable
   `COPILOT_AGENT_PROMPT` (documentada por GitHub); si dejara de hacerlo, no se
   ejecutarían (fallan abiertos) y la garantía sería `AGENTS.md`, `verify` y la
   CI.
-- La protección de los gates cubre las herramientas de edición, no comandos de
-  shell que escriban ficheros: la CI y la revisión humana son la última red.
+- La protección **previa** de los gates (PreToolUse) cubre las herramientas de
+  edición, no los comandos de terminal que escriben ficheros. Esos cambios no se
+  pueden impedir, pero no pasan inadvertidos: el hook Stop y el job
+  `review-signals` de la CI los avisan, y con la protección de `main` los code
+  owners deben aprobarlos.
 - Copilot en Visual Studio, JetBrains y Eclipse (y la code review de Copilot
   dentro del IDE) solo leen `.github/copilot-instructions.md`. Si el equipo los
   usa, crea ese fichero con una sola línea que remita a `AGENTS.md`; nunca
@@ -243,5 +253,9 @@ explique en lugar de relajar un gate.
   confirmación). Un hook nuevo se registra también en
   `.github/hooks/quality-gates.json` (evento en camelCase y `--copilot-cloud`)
   para que llegue al agente cloud de Copilot.
+- **Un gate nuevo** (otro comprobador, otra herramienta de calidad): su
+  configuración se añade a `PROTECTED_PATHS` de `scripts/ai/gate-config.mjs` y a
+  `.github/CODEOWNERS` (un test de `npm run test:scripts` falla si las dos
+  listas no cubren los mismos ficheros).
 - **Algo nuevo que necesite la máquina** (otra herramienta, otro navegador): en
   `scripts/ai/setup.mjs`, que sirve a los dos entornos cloud.

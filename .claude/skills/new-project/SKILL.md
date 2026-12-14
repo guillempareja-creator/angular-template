@@ -46,15 +46,18 @@ resumen final.
 ```bash
 npm run rename -- "Gestión de Expedientes"              # slug derivado
 npm run rename -- "Gestión de Expedientes" --slug exp   # slug explícito
-npm install                                             # el lockfile recoge el nombre nuevo
 ```
 
-Sustituye `app-template` (`package.json`, `angular.json`, docs) y `App Template` (`index.html`,
-`es.json` → `app.name`, e2e, docs). Después:
+Sustituye `app-template` (`package.json`, `package-lock.json`, `angular.json`, docs) y `App Template`
+(`index.html`, `es.json` → `app.name`, docs) y quita del README las secciones que solo sirven al
+template (entre `<!-- template:start -->` y `<!-- template:end -->`). Después:
 
-- URLs reales de cada API en `src/environments/environment.{tst,prod}.ts`. Si no se conocen, se
-  dejan los placeholders y sus filas en `docs/project/TODOS.md`.
+- URLs reales de cada API en `src/environments/environment.{tst,prod}.ts` (el proxy de
+  `npm run start:api` las toma de ahí). Si no se conocen, se dejan los placeholders con su `// TODO`
+  y su fila en `docs/project/TODOS.md`.
 - Paleta en `src/styles/base/_variables.scss` y favicon en `src/assets/images/` si hay marca.
+- Responsables técnicos en `.github/CODEOWNERS` (pregúntalos; si no se conocen, el usuario que crea
+  el proyecto). Editarlo pide confirmación humana.
 - La carpeta del repo se renombra **a mano**: indícalo al usuario, no lo hagas.
 
 ## 4. Paso 2 — ¿Otro framework?
@@ -68,16 +71,19 @@ Si es **Angular**, salta al paso 3. Si no:
    CI, `scripts/` y la configuración de IA. Se sustituye lo de la tabla §1 de
    [`docs/stack/angular.md`](../../../docs/stack/angular.md): código de `src/app`, `main.ts`,
    `index.html`, `angular.json`, dependencias de Angular, angular-eslint, el runner de tests, el
-   build y presupuestos, el mecanismo de entornos, la librería de i18n, el cliente HTTP y el
-   interceptor.
+   build y presupuestos, el mecanismo de entornos y el proxy, la librería de i18n, el cliente HTTP y
+   el interceptor. `scripts/checks/i18n.mjs` reconoce la sintaxis de Angular (`| translate`,
+   `translateText()`, `title` de las rutas y bloques `@if`/`@for`): adáptalo a la del nuevo
+   framework con sus tests.
 2. **Pregunta las equivalencias antes de construir**: presenta una tabla Angular → propuesta
    (router, estado, cliente HTTP + interceptor, i18n, librería de test de componentes,
    encapsulación de estilos, plugin de lint del framework + a11y, build) y espera confirmación.
 3. **Reconstruye el stack con los mismos gates**, nunca más débiles: mismos umbrales de cobertura
    por fichero, mismas métricas de lint, mismos presupuestos, MSW solo en desarrollo. Mantén **los
-   mismos nombres de scripts npm** (`start`, `test`, `test:file`, `test:ci`, `e2e`, `e2e:ui`,
-   `lint*`, `typecheck`, `format`, `check:static` y `check` con el sello
-   `node scripts/ai/dod.mjs stamp …`) para que la documentación, los hooks y la CI sigan valiendo.
+   mismos nombres de scripts npm** (`start`, `start:api`, `test`, `test:file`, `test:ci`,
+   `test:scripts`, `e2e`, `e2e:ui`, `lint*`, `typecheck`, `format`, `check:static` y `check` con el
+   sello `node scripts/ai/dod.mjs stamp …`) para que la documentación, los hooks y la CI sigan
+   valiendo.
    Esto edita la configuración de los gates, y cada edición pide confirmación humana (en autopilot
    se deniega): hazlo en modo interactivo y explica al usuario cada cambio de configuración.
 4. Reescribe primero el **ejemplo** (GET de `example-api` + página `main` + su e2e) en el nuevo
@@ -93,15 +99,16 @@ Si es **Angular**, salta al paso 3. Si no:
 | `src/environments/environment.types.ts` y los 3 `environment*.ts` | Sustituir `exampleApi` por las APIs reales |
 | `src/app/core/api/example-api/` | Borrar; crear las APIs reales con la skill `api-endpoint` |
 | `src/fake-backend/handlers/example-api/` y `handlers/index.ts` | Borrar y registrar los mocks reales |
-| `src/app/pages/main/` | Convertir en la primera pantalla real o borrar (ojo a `AppPath.MAIN` y la ruta `**`) |
-| `src/assets/i18n/es.json` | Borrar `main.*` |
-| `e2e/specs/main/`, `e2e/pages/main/` y `mainPage` en `e2e/fixtures/pages.fixture.ts` | Sustituir por los flujos y Page Objects reales (skill `e2e-testing`). Se conservan `e2e/fixtures/` y `e2e/specs/app/navigation.spec.ts` (ajustando la ruta por defecto) |
+| `src/app/pages/main/` | Convertir en la primera pantalla real o borrar (ojo a `AppPath.MAIN`, su `title` y la ruta `**`) |
+| `src/assets/i18n/es.json` | Borrar `main.*` (`npm run lint:i18n` avisa de las claves que quedan sin usar) |
+| `e2e/specs/main/`, `e2e/pages/main/` y `mainPage` en `e2e/fixtures/pages.fixture.ts` | Sustituir por los flujos y Page Objects reales (skill `e2e-testing`). Se conservan `e2e/fixtures/`, `e2e/support/`, `e2e/pages/shared/` y `e2e/specs/app/` (ajustando la ruta por defecto y el título esperado) |
 | `src/app/app.routes.spec.ts` | Actualizar los mocks y rutas |
+| Docs y skills que citan el ejemplo como referencia (`main.component*`, `main.page.ts`, `example-data.spec.ts`, `example.service*`) | Apuntarlos a la primera pantalla y la primera API reales (`grep -rn "pages/main\|example" docs .claude AGENTS.md`); `npm run lint:links` detecta los enlaces rotos |
 | `docs/project/TODOS.md` | Actualizar las filas de URLs pendientes |
 
-Se conservan: el interceptor (`core/interceptors/`), i18n, `shared/` (header/footer adaptados),
-`src/styles/` y la estructura del fake backend. `npm run lint:arch` (huérfanos) y
-`npm run lint:unused` (knip) detectan cualquier resto.
+Se conservan: el interceptor (`core/interceptors/`), i18n y el título de las rutas, `shared/`
+(header/footer adaptados), el layout con el enlace de salto, `src/styles/` y la estructura del fake
+backend. `npm run lint:arch` (huérfanos) y `npm run lint:unused` (knip) detectan cualquier resto.
 
 ## 6. Paso 4 — Construir los dominios
 
@@ -120,13 +127,13 @@ implementa en `core/` (y en el interceptor si es HTTP) y se documenta en
 
 ## 7. Paso 5 — Documentación y limpieza del template
 
-- `README.md`: título y descripción de la app; quitar "Arrancar un proyecto nuevo" y
-  "Placeholders"; mantener desarrollo, comandos y quality gates.
+- `README.md`: título y descripción de la app (las secciones del template ya las quitó `rename`);
+  mantener desarrollo, comandos y quality gates.
 - `AGENTS.md`: quitar la sección "Este repositorio es un template" y actualizar el mapa.
 - Borrar lo que solo sirve al template: esta skill (`.claude/skills/new-project/`) y sus filas en
-  `.claude/skills/README.md` y `AGENTS.md`; `scripts/rename-project.mjs`, el script `rename` de
-  `package.json` y su fila en el README. Editar `package.json` pide confirmación humana: explica
-  que es la limpieza del template.
+  `.claude/skills/README.md` y `AGENTS.md`; `scripts/rename-project.mjs` y su test
+  `scripts/rename-project.test.mjs`, el script `rename` de `package.json` y su fila en el README.
+  Editar `package.json` pide confirmación humana: explica que es la limpieza del template.
 - `docs/project/TODOS.md`: solo pendientes reales. `docs/project/BACKLOG.md` se conserva (vacío o
   con las tareas creadas).
 
@@ -135,12 +142,13 @@ implementa en `core/` (y en el interceptor si es HTTP) y se documenta en
 Skill `verify`: **`npm run check` en verde** de principio a fin, sin relajar ningún gate.
 
 Resumen final al usuario: nombre y slug, framework, APIs, dominios y endpoints creados, decisiones
-tomadas por defecto, pendientes registrados y pasos manuales (renombrar la carpeta, URLs reales).
+tomadas por defecto, pendientes registrados y pasos manuales (renombrar la carpeta, URLs reales,
+proteger `main` con la revisión de los code owners).
 
 ## Checklist
 
 - [ ] Entrevista hecha (incluido el framework); decisiones explicadas
-- [ ] `npm run rename` + `npm install`; entornos, paleta y favicon revisados
+- [ ] `npm run rename`; entornos, paleta, favicon y `CODEOWNERS` revisados
 - [ ] Si no es Angular: equivalencias confirmadas, stack reconstruido con los mismos gates y scripts
 - [ ] Ejemplo sustituido (APIs, mocks, `main`, i18n, e2e) sin restos
 - [ ] Dominios con endpoints, pantallas, textos, tests unitarios y e2e

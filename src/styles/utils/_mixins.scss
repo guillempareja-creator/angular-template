@@ -1,13 +1,42 @@
 @use 'sass:map';
 @use '../base/variables' as *;
+@use 'functions' as *;
 
+/// Styles up to the width of a device of `$breakpoints` (desktop-first):
+/// `@include breakpoint('tablet') { … }`. An unknown device fails the build.
 @mixin breakpoint($device) {
-  @if map.has-key($breakpoints, $device) {
-    @media (max-width: map.get($breakpoints, $device)) {
-      @content;
-    }
-  } @else {
-    @warn "The breakpoint `#{$device}` is not defined in the breakpoints map.";
+  @if not map.has-key($breakpoints, $device) {
+    @error 'Unknown breakpoint `#{$device}`. Available: #{map.keys($breakpoints)}.';
+  }
+
+  @media (width <= map.get($breakpoints, $device)) {
+    @content;
+  }
+}
+
+/// Centered column with the maximum width of the page and side gutters,
+/// shared by the header, the main content and the footer.
+@mixin page-container {
+  width: 100%;
+  max-width: $page-max-width + $spacing-xl * 2;
+  padding-inline: $spacing-xl;
+  margin-inline: auto;
+}
+
+/// Hides an element visually but keeps it available to screen readers.
+@mixin visually-hidden {
+  position: absolute;
+  width: rem(1);
+  height: rem(1);
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/// Applies its content only when the user has not asked to reduce motion.
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
   }
 }
 
@@ -17,15 +46,16 @@
   align-items: center;
 }
 
-@mixin spin {
-  animation: spin 1s linear infinite;
+@mixin spin($duration: 1s) {
+  animation: spin $duration linear infinite;
+
+  // Slower, not stopped: the spinner still has to show that something loads
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: $duration * 3;
+  }
 
   @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-
-    100% {
+    to {
       transform: rotate(360deg);
     }
   }
@@ -38,7 +68,9 @@
 }
 
 @mixin fade-in($duration: $transition-speed, $easing: ease-in-out) {
-  animation: fade-in $duration $easing;
+  @include motion-safe {
+    animation: fade-in $duration $easing;
+  }
 
   @keyframes fade-in {
     from {
@@ -56,7 +88,6 @@
   -webkit-line-clamp: $lines;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: max-height $transition-speed ease;
 }
 
 @mixin flex-wrap($gap: $spacing-xs) {

@@ -7,13 +7,16 @@ import {
   makeEnvironmentProviders,
   provideAppInitializer,
 } from '@angular/core';
+
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { firstValueFrom } from 'rxjs';
 
-export const DEFAULT_LANGUAGE = 'es';
-export const DEFAULT_LOCALE = 'es-ES';
-export const TRANSLATIONS_PATH = './assets/i18n/';
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_LOCALE,
+  TRANSLATIONS_PATH,
+} from './i18n.constants';
 
 /**
  * Registers ngx-translate and the Angular locale (date, number and currency

@@ -1,3 +1,4 @@
-// Common imports for styles
+// Facade for the component stylesheets (`@use 'imports' as *;`): design
+// tokens, functions and mixins. It generates no CSS.
 @forward 'base/variables';
 @forward 'utils/index';

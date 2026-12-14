@@ -37,8 +37,9 @@ subcarpetas. Carpetas en kebab-case (`/refreshToken` → `refresh-token/`).
 ## 2. Si la API es nueva
 
 1. Añadir la entrada en `Environment['apis']` (`src/environments/environment.types.ts`) y en los
-   tres entornos: `environment.ts` con una ruta para el mock (`'/billing-api'`) y `tst`/`prod` con la
-   URL real (o un placeholder + fila en `docs/project/TODOS.md`).
+   tres entornos: `environment.ts` con una ruta local (`'/billing-api'`, la responden el fake
+   backend y el proxy de `npm run start:api`) y `tst`/`prod` con la URL real (o un placeholder con
+   `// TODO` + fila en `docs/project/TODOS.md`). El proxy (`proxy.conf.mjs`) la recoge solo.
 2. Crear `core/api/{api}/{api}.constants.ts`:
 
    ```typescript
@@ -90,7 +91,7 @@ export type UpdateExampleResponse = ExampleData & { id: ExampleId };
 })
 export class ExampleService {
   // Injections
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   // Methods
   public getExample(): Promise<GetExampleResponse> {
@@ -178,6 +179,8 @@ export const exampleHandlers = [
 - La app nunca importa `src/fake-backend/` (`lint:arch`). Si el endpoint se ve en un flujo, añade o
   actualiza su e2e (skill `e2e-testing`): corre contra estos mismos handlers, y los errores de un
   escenario concreto se simulan en el spec con `network.use(...)`, no aquí.
+- Un endpoint **sin handler** no pasa desapercibido: en `npm start` y en los e2e la petición falla
+  con un `500` "Missing mock: GET … has no handler" (`src/fake-backend/unhandled-requests.ts`).
 
 ## Checklist
 

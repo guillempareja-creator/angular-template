@@ -1,7 +1,19 @@
 @use 'sass:math';
 
-@function rem($size) {
-  $rem-value: math.div($size, 16);
+// Root font size of the browser, the base of every `rem`
+$root-font-size: 16;
 
-  @return #{$rem-value}rem;
+/// Converts a pixel size into rem: `rem(24)` → `1.5rem`. Accepts a unitless
+/// number or a px value and returns a number, so the result supports
+/// arithmetic (`rem(4) * 2`, `-rem(8)`).
+@function rem($size) {
+  @if math.unit($size) == 'px' {
+    $size: math.div($size, 1px);
+  }
+
+  @if not math.is-unitless($size) {
+    @error 'rem() expects a unitless number or a px value, got `#{$size}`.';
+  }
+
+  @return math.div($size, $root-font-size) * 1rem;
 }

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+
 import { translateText } from './i18n.utils';
 
 describe('translateText', () => {

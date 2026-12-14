@@ -4,9 +4,16 @@
 
 <section>
   <h2>{{ 'main.exampleTitle' | translate }}</h2>
-  @if (isLoaded()) {
-    <p>{{ example()?.example }}</p>
-  } @else {
-    <p>{{ 'main.exampleLoading' | translate }}</p>
+  @if (example.isLoading()) {
+    <p role="status">{{ 'main.exampleLoading' | translate }}</p>
+  } @else if (example.error()) {
+    <p role="alert">{{ 'main.exampleError' | translate }}</p>
+    <div class="buttons-group">
+      <button id="main-btn-retry" type="button" (click)="handleRetry()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
+  } @else if (example.hasValue()) {
+    <p>{{ example.value().example }}</p>
   }
 </section>

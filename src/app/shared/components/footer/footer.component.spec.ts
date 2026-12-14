@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+
 import { provideTranslateService } from '@ngx-translate/core';
+
 import { FooterComponent } from './footer.component';
 
 describe('FooterComponent', () => {

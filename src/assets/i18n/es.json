@@ -2,14 +2,18 @@
   "common": {
     "accept": "Aceptar",
     "cancel": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "retry": "Reintentar"
   },
   "app": {
-    "name": "App Template"
+    "name": "App Template",
+    "skipToContent": "Saltar al contenido principal"
   },
   "main": {
+    "title": "Inicio",
     "welcomeMessage": "¡Hola! Bienvenido a {{appName}}",
     "exampleTitle": "Llamada de ejemplo a la API",
-    "exampleLoading": "Cargando…"
+    "exampleLoading": "Cargando…",
+    "exampleError": "No se han podido cargar los datos de ejemplo."
   }
 }

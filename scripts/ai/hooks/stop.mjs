@@ -4,17 +4,20 @@
  * files with their state when the session started and, once per turn, blocks
  * the end of the turn when:
  *
- * - the changes have no green `npm run check` stamp (Definition of Done), or
+ * - the changes have no green `npm run check` stamp (Definition of Done);
  * - assertions or test cases of existing tests were removed or changed
- *   (test-integrity.mjs): the agent must explain them to the user. The user
- *   also gets a warning that does not depend on the agent. Each report is
- *   raised once per session.
+ *   (test-integrity.mjs); or
+ * - the configuration of the quality gates changed (gate-config.mjs), by any
+ *   means: edit tools or shell commands.
  *
- * If the agent stops again (e.g. it is waiting for the user), it is let go and
- * the user sees a warning. docs/ai/workflow.md §5.
+ * For the last two the agent must explain the changes to the user, who also
+ * gets a warning that does not depend on the agent; each report is raised
+ * once per session. If the agent stops again (e.g. it is waiting for the
+ * user), it is let go and the user sees a warning. docs/ai/workflow.md §5.
  */
 
 import { createHash } from 'node:crypto';
+
 import {
   changedPaths,
   fingerprint,
@@ -24,6 +27,7 @@ import {
   requiredLevel,
   writeState,
 } from '../dod.mjs';
+import { changedGateFiles } from '../gate-config.mjs';
 import { formatReport, weakenedTests } from '../test-integrity.mjs';
 import { runHook, sessionIdOf } from './io.mjs';
 
@@ -36,35 +40,74 @@ function listFiles(paths) {
   return rest > 0 ? [...listed, `  - … y ${rest} más`] : listed;
 }
 
-/** Weakened tests not reported yet in this session, or `null`. */
-function newTestsReport(state, id, baseline, tree) {
-  const report = weakenedTests(baseline, tree);
-  if (report.length === 0) {
-    return null;
-  }
+//----------------------------------------------------------------
+// REVIEW SIGNALS: changes the user must know about, explained by the agent
+//----------------------------------------------------------------
 
-  const signature = createHash('sha1')
-    .update(JSON.stringify(report))
-    .digest('hex');
-  return state.sessions?.[id]?.testsReport === signature
-    ? null
-    : { report, signature };
+const REVIEW_SIGNALS = [
+  {
+    stateKey: 'testsReport',
+    find: weakenedTests,
+    reason: (report) => [
+      'Tests existentes debilitados: en esta sesión se han borrado o cambiado aserciones o casos de test que ya existían:',
+      ...formatReport(report),
+      '',
+      '- Nunca se modifica un test existente para que pase (AGENTS.md). Si lo hiciste para conseguir el verde, restáuralo y arregla el código.',
+      '- Si el cambio es intencionado (cambió el comportamiento esperado), explícale al usuario, test por test, qué has cambiado y por qué, y termina.',
+    ],
+    warning: (report) =>
+      `⚠️ Revisa los tests: se han borrado o cambiado aserciones o casos de test existentes en ${report.map(({ path }) => path).join(', ')}.`,
+  },
+  {
+    stateKey: 'gatesReport',
+    find: changedGateFiles,
+    reason: (files) => [
+      'Configuración de los quality gates modificada en esta sesión:',
+      ...listFiles(files),
+      '',
+      '- Un gate nunca se relaja para conseguir el verde (AGENTS.md). Si rebajaste una regla, un umbral o un presupuesto, restáuralo y arregla el código.',
+      '- Si el cambio es intencionado (endurece un gate o lo pidió el usuario), explícale al usuario, fichero por fichero, qué has cambiado y por qué, y termina.',
+    ],
+    warning: (files) =>
+      `⚠️ Revisa la configuración de los quality gates: ha cambiado ${files.join(', ')}.`,
+  },
+];
+
+/** Review reports not raised yet in this session: `{ signal, report, signature }`. */
+function newReviewReports(state, id, baseline, tree) {
+  return REVIEW_SIGNALS.flatMap((signal) => {
+    const report = signal.find(baseline, tree);
+    if (report.length === 0) {
+      return [];
+    }
+
+    const signature = createHash('sha1')
+      .update(JSON.stringify(report))
+      .digest('hex');
+    return state.sessions?.[id]?.[signal.stateKey] === signature
+      ? []
+      : [{ signal, report, signature }];
+  });
 }
 
-function rememberTestsReport(state, id, signature) {
+function rememberReviewReports(state, id, reports) {
   const session = state.sessions?.[id];
+  const signatures = Object.fromEntries(
+    reports.map(({ signal, signature }) => [signal.stateKey, signature]),
+  );
+
   writeState({
     ...state,
     sessions: {
       ...state.sessions,
-      [id]: {
-        ...session,
-        at: session?.at ?? Date.now(),
-        testsReport: signature,
-      },
+      [id]: { ...session, at: session?.at ?? Date.now(), ...signatures },
     },
   });
 }
+
+//----------------------------------------------------------------
+// DEFINITION OF DONE
+//----------------------------------------------------------------
 
 function dodReason(changed, command) {
   return [
@@ -77,18 +120,8 @@ function dodReason(changed, command) {
   ];
 }
 
-function testsReason(report) {
-  return [
-    'Tests existentes debilitados: en esta sesión se han borrado o cambiado aserciones o casos de test que ya existían:',
-    ...formatReport(report),
-    '',
-    '- Nunca se modifica un test existente para que pase (AGENTS.md). Si lo hiciste para conseguir el verde, restáuralo y arregla el código.',
-    '- Si el cambio es intencionado (cambió el comportamiento esperado), explícale al usuario, test por test, qué has cambiado y por qué, y termina.',
-  ];
-}
-
-function testsWarning(report) {
-  return `⚠️ Revisa los tests: se han borrado o cambiado aserciones o casos de test existentes en ${report.map(({ path }) => path).join(', ')}.`;
+function dodWarning(changed, command) {
+  return `⚠️ Cambios sin verificar: no hay un \`${command}\` en verde para el estado actual (${changed.length} fichero(s) cambiados en esta sesión).`;
 }
 
 runHook((input) => {
@@ -104,26 +137,23 @@ runHook((input) => {
   const changed = changedPaths(baseline, tree);
   const level = requiredLevel(changed);
   const command = isVerified(state, tree, level) ? null : COMMANDS[level];
-  const tests = newTestsReport(state, id, baseline, tree);
+  const reports = newReviewReports(state, id, baseline, tree);
+  const isStopAgain = input.stop_hook_active === true;
 
-  if (!command && !tests) {
+  if (!command && reports.length === 0) {
     return {};
   }
-  if (tests) {
-    rememberTestsReport(state, id, tests.signature);
+  if (reports.length > 0) {
+    rememberReviewReports(state, id, reports);
   }
 
   const warnings = [
-    ...(tests ? [testsWarning(tests.report)] : []),
-    ...(command && input.stop_hook_active === true
-      ? [
-          `⚠️ Cambios sin verificar: no hay un \`${command}\` en verde para el estado actual (${changed.length} fichero(s) cambiados en esta sesión).`,
-        ]
-      : []),
+    ...reports.map(({ signal, report }) => signal.warning(report)),
+    ...(command && isStopAgain ? [dodWarning(changed, command)] : []),
   ];
   const systemMessage = warnings.length > 0 ? warnings.join('\n') : undefined;
 
-  if (input.stop_hook_active === true) {
+  if (isStopAgain) {
     return { systemMessage };
   }
 
@@ -131,7 +161,10 @@ runHook((input) => {
     decision: 'block',
     systemMessage,
     reason: [
-      ...(tests ? [...testsReason(tests.report), ''] : []),
+      ...reports.flatMap(({ signal, report }) => [
+        ...signal.reason(report),
+        '',
+      ]),
       ...(command ? dodReason(changed, command) : []),
     ].join('\n'),
   };

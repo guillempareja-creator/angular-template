@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+
 import { provideTranslateService } from '@ngx-translate/core';
+
 import { ExampleService } from '@core/api/example-api/example/example.service';
+
 import { routes } from './app.routes';
 
 describe('app routes', () => {
@@ -13,7 +16,9 @@ describe('app routes', () => {
         provideTranslateService(),
         {
           provide: ExampleService,
-          useValue: { getExample: vi.fn().mockResolvedValue(null) },
+          useValue: {
+            getExample: vi.fn().mockResolvedValue({ example: 'data' }),
+          },
         },
       ],
     });

@@ -23,11 +23,15 @@
 ```typescript
 import { expect, test } from '../../fixtures';
 
-test('shows the validation errors', async ({ page, checkAccessibility }) => {
-  await page.goto('/expedientes/nuevo');
-  await page.locator('#expedients-form-btn-save').click();
+test('shows an error and loads the data again on retry', async ({
+  mainPage,
+  network,
+  checkAccessibility,
+}) => {
+  network.use(/* the API answers 500 once */);
+  await mainPage.goto();
 
-  await expect(page.getByText('El nombre es obligatorio')).toBeVisible();
+  await expect(mainPage.errorMessage).toBeVisible();
   await checkAccessibility(); // the error state, not only the final one
 });
 ```
@@ -51,11 +55,23 @@ visibilidad), aportaría poco sobre ESLint.
   ([`styles.md`](styles.md)), pero nunca se elimina sin sustituto.
 - Landmarks semánticos (`<header>`, `<main>`, `<footer>`, `<nav>`) y un solo
   `<h1>` por pantalla, sin saltos de nivel.
+- **Enlace de salto** (WCAG 2.4.1): el primer `Tab` de cualquier página muestra
+  "Saltar al contenido principal", que lleva el foco al `<main>` sin recorrer la
+  cabecera. Ya viene en el layout (`app.component`); un layout nuevo lo
+  conserva.
+- **Título del documento por pantalla** (WCAG 2.4.2): cada ruta declara su
+  `title` (clave i18n) y el documento se llama `{pantalla} · {app}`; los
+  lectores de pantalla lo anuncian al navegar.
 - `lang` en `<html>` acorde al idioma de la app.
 - Textos (incluidos `alt` y `aria-label`) vía i18n, como cualquier texto
-  visible.
+  visible. Texto solo para lectores de pantalla: clase `.visually-hidden`.
+- **Estados de carga y error anunciados**: "cargando" con `role="status"`, un
+  error con `role="alert"` (referencia: la página `main`).
+- **Movimiento reducido**: las animaciones respetan `prefers-reduced-motion`
+  (mixins `motion-safe`, `fade-in` y `spin` de [`styles.md`](styles.md)).
 - Colores siempre desde tokens: el contraste se decide una vez en los tokens
-  (4.5:1 texto normal, 3:1 texto grande y componentes de interfaz).
+  (4.5:1 texto normal, 3:1 texto grande y componentes de interfaz;
+  `$color-border` ya cumple 3:1).
 
 ## 3. Checklist manual (lo que no detecta ninguna herramienta)
 

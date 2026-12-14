@@ -8,5 +8,5 @@
 
 | Estado | Fichero                                                              | Descripción                                                                     |
 | ------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| ⏳     | [environment.prod.ts](../../src/environments/environment.prod.ts#L7) | Sustituir la URL placeholder por la URL real de producción de la API de ejemplo |
-| ⏳     | [environment.tst.ts](../../src/environments/environment.tst.ts#L7)   | Sustituir la URL placeholder por la URL real de test de la API de ejemplo       |
+| ⏳     | [environment.prod.ts](../../src/environments/environment.prod.ts#L5) | Sustituir la URL placeholder por la URL real de producción de la API de ejemplo |
+| ⏳     | [environment.tst.ts](../../src/environments/environment.tst.ts#L5)   | Sustituir la URL placeholder por la URL real de test de la API de ejemplo       |

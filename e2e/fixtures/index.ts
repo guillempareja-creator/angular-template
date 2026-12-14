@@ -1,4 +1,5 @@
 import { expect, mergeTests } from '@playwright/test';
+
 import { accessibilityTest } from './accessibility.fixture';
 import { networkTest } from './network.fixture';
 import { pagesTest } from './pages.fixture';

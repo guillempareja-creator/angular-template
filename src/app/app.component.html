@@ -1,5 +1,13 @@
+<button
+  id="app-btn-skipToContent"
+  class="skip-link"
+  type="button"
+  (click)="handleSkipToContent()"
+>
+  {{ 'app.skipToContent' | translate }}
+</button>
 <header><app-header /></header>
-<main>
+<main #mainContent tabindex="-1">
   <router-outlet />
 </main>
 <footer><app-footer /></footer>
