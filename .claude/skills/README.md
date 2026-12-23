@@ -22,4 +22,5 @@ Todas asumen la Definition of Done de [`AGENTS.md`](../../AGENTS.md): la tarea n
 | `track-todos`  | Registra cada `// TODO` en `docs/project/TODOS.md` y lo elimina al resolverse                             |
 | `new-task`     | Define una tarea antes de implementarla: entrevista, criterios de aceptación propuestos por la IA (con errores y límites), Definition of Ready, fichero `docs/project/tasks/T-NNN-{slug}.md` y fila en `docs/project/BACKLOG.md` |
 | `implement-task` | Implementa una tarea: modo plan (la IA propone el cómo y pregunta solo las decisiones reales), plan escrito en la tarea, un test por criterio con su trazabilidad y estados en el backlog |
+| `worktree`     | Aísla una tarea en una rama y carpeta nuevas desde la rama activa; valida, integra en la rama de origen, publica y limpia el worktree |
 | `create-skill` | Crea una skill nueva con el frontmatter correcto y la añade a este índice                                  |

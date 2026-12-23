@@ -103,6 +103,7 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
 | Registrar o resolver un TODO                              | `track-todos`    |
 | Definir una tarea con criterios de aceptación (backlog)   | `new-task`       |
 | Implementar una tarea del backlog (plan → código → tests) | `implement-task` |
+| Trabajar en paralelo en un worktree desde la rama actual  | `worktree`       |
 | Crear una skill nueva                                     | `create-skill`   |
 
 ## Antes de…
