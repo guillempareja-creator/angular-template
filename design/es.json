@@ -1,0 +1,70 @@
+{
+  "studio": {
+    "title": "Estudio",
+    "skip": "Saltar al diseño",
+    "menu": "Explorar",
+    "tokens": "Tokens",
+    "components": "Componentes",
+    "pages": "Páginas",
+    "filter": "Filtrar por nombre o valor",
+    "tip": "Pulsa una muestra para copiar su referencia Sass.",
+    "empty": "No hay coincidencias en este grupo.",
+    "width": "Ancho del lienzo",
+    "fluid": "Adaptable",
+    "mobile": "Móvil · 390 px",
+    "tablet": "Tableta · 768 px",
+    "desktop": "Escritorio · 1440 px",
+    "code": "Ver código",
+    "present": "Presentar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyError": "No se pudo copiar al portapapeles.",
+    "close": "Cerrar",
+    "missing": "Diseño no encontrado",
+    "componentError": "Componente inexistente o referencia circular",
+    "textError": "Falta la traducción",
+    "sample": "Aa",
+    "groups": {
+      "colors": "Colores",
+      "spacing": "Espaciados",
+      "type": "Tipografía",
+      "borders": "Bordes y radios",
+      "layout": "Dimensiones y cortes",
+      "effects": "Sombras, capas y movimiento",
+      "other": "Otros"
+    },
+    "palettes": {
+      "primary": "Primarios",
+      "secondary": "Secundarios",
+      "error": "Error",
+      "warning": "Aviso",
+      "success": "Éxito",
+      "neutral": "Neutros",
+      "basic": "Básicos",
+      "runtime": "Variables de tema",
+      "semantic": "Colores semánticos"
+    }
+  },
+  "components": {
+    "pen": "Bolígrafo",
+    "series": "Muestrario"
+  },
+  "pages": {
+    "catalog": "Catálogo",
+    "detail": "Ficha de producto"
+  },
+  "shop": {
+    "brand": "Trazo.",
+    "edition": "Colección 01 / Gel",
+    "headline": "Tinta sobre papel.",
+    "intro": "Tres acabados. Una misma punta de gel de 0,5 mm.",
+    "first": "01 / Petróleo",
+    "second": "02 / Arcilla",
+    "third": "03 / Menta",
+    "price": "12,00 €",
+    "discover": "Descubrir el modelo 01",
+    "back": "Volver al catálogo",
+    "name": "Petróleo",
+    "description": "Aluminio mate, clip de acero y tinta azul. Un bolígrafo recargable para escribir a diario."
+  }
+}

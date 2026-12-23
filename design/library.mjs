@@ -1,0 +1,85 @@
+const GROUPS = {
+  colors: /^(color-|semantic-colors--)/,
+  spacing: /^spacing-/,
+  type: /^(font-|line-height-)/,
+  borders: /^border-/,
+  layout: /^(breakpoints--|page-|bar-)/,
+  effects: /^(shadow-|z-index-|transition-)/,
+};
+
+export function describeToken(name, value) {
+  const group =
+    Object.keys(GROUPS).find((key) => GROUPS[key].test(name)) ?? 'other';
+  const [variable, ...keys] = name.split('--');
+  const reference = keys.length
+    ? `map.get($${variable}, ${keys.map((key) => `'${key}'`).join(', ')})`
+    : `$${variable}`;
+  let palette = '';
+  if (group === 'colors') {
+    palette = name.split('-')[1];
+    if (variable === 'semantic-colors') {
+      palette = 'semantic';
+    } else if (value.startsWith('var(')) {
+      palette = 'runtime';
+    }
+  }
+  return { name, value, reference, group, palette };
+}
+
+export function groupSamples(tokens, group, query) {
+  const filter = query.trim().toLowerCase();
+  const matches = tokens.filter(
+    (item) =>
+      item.group === group &&
+      `${item.reference} ${item.value}`.toLowerCase().includes(filter),
+  );
+  return Object.groupBy(matches, (item) => item.palette);
+}
+
+// Only static translate expressions are supported. No template code is evaluated.
+function translate(source, texts) {
+  return source.replace(
+    /\{\{\s*'([\w.]+)'\s*\|\s*translate\s*\}\}/g,
+    (_, key) => {
+      const value = key.split('.').reduce((node, part) => node?.[part], texts);
+      if (typeof value !== 'string') {
+        throw new Error(`${texts.studio.textError}: ${key}`);
+      }
+      return value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    },
+  );
+}
+
+export function compose(document, id, library, texts) {
+  const used = new Set();
+
+  function expand(key, parents) {
+    const entry = library.get(key);
+    if (!entry || parents.includes(key)) {
+      throw new Error(
+        `${texts.studio.componentError}: ${[...parents, key].join(' → ')}`,
+      );
+    }
+    const fragment = document.createElement('template');
+    fragment.innerHTML = translate(entry.html, texts);
+    for (const slot of fragment.content.querySelectorAll(
+      'template[data-use]',
+    )) {
+      slot.replaceWith(
+        expand(`components/${slot.dataset.use}`, [...parents, key]),
+      );
+    }
+    used.add(key);
+    return fragment.content;
+  }
+
+  document.body.replaceChildren(expand(id, []));
+  const styles = document.createElement('style');
+  styles.textContent = [...used].map((key) => library.get(key).css).join('\n');
+  document.head.append(styles);
+  return [...used].reverse();
+}

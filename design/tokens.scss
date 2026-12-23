@@ -1,0 +1,18 @@
+@use 'sass:meta';
+@use 'base/variables';
+
+// Keep each label and its swatch tied to the same evaluated Sass value.
+@mixin export-values($tokens, $prefix: '') {
+  @each $name, $value in $tokens {
+    @if meta.type-of($value) == 'map' {
+      @include export-values($value, '#{$prefix}#{$name}--');
+    } @else {
+      [data-token='#{$prefix}#{$name}'] {
+        --name: #{$prefix}#{$name};
+        --sample: #{meta.inspect($value)};
+      }
+    }
+  }
+}
+
+@include export-values(meta.module-variables('variables'));

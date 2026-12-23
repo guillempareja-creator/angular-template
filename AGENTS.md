@@ -8,7 +8,8 @@
 
 Mientras exista la skill `new-project` (`.claude/skills/new-project/`), el repo es un cascarón sin
 dominio propio. Si el usuario describe la aplicación que quiere construir o pide arrancar el
-proyecto, **carga la skill `new-project` antes de tocar nada**.
+proyecto, **carga la skill `new-project` antes de tocar nada**. Si solo pide diseñar o prototipar,
+usa `design`: el estudio no convierte el template en una aplicación.
 
 ## Definition of Done — leer antes de empezar
 
@@ -34,6 +35,7 @@ proyecto, **carga la skill `new-project` antes de tocar nada**.
 
 ```bash
 npm start                      # app con el fake backend MSW → http://localhost:4200
+npm run design                 # estudio de diseño local, sin Angular → http://localhost:4400
 npm run start:api              # app contra las APIs de test (proxy), sin el mock
 npm run test:file -- <ruta>    # bucle rápido: tests de un fichero o carpeta, sin cobertura
 npx eslint <ruta> --fix        # bucle rápido: lint (y orden de imports) de lo que estás tocando
@@ -52,6 +54,7 @@ src/fake-backend/  mock MSW, espejo de core/api (handlers/{api}/{familia}/)
 src/environments/  URL de cada API por entorno (environment.apis)
 src/styles/        estilos compartidos: tokens, reset moderno, clases ui, mixins
 e2e/               Playwright: specs/{domain}/{flujo}.spec.ts · pages/ (Page Objects) · fixtures/ · support/ (textos)
+design/            Estudio local: HTML y SCSS, componentes y páginas fuera del build (docs/architecture/design.md)
 scripts/           checks/ (gates propios) · ai/ (hooks y sello DoD) · rename-project.mjs
 docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcarpetas)
 ```
@@ -90,6 +93,7 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
 | Tarea                                                     | Skill            |
 | --------------------------------------------------------- | ---------------- |
 | Convertir el template en el proyecto real                 | `new-project`    |
+| Diseñar o prototipar antes de implementar                 | `design`         |
 | Crear una pantalla o un componente                        | `new-page`       |
 | Conectar un endpoint (servicio, tipos, test y mock MSW)   | `api-endpoint`   |
 | Añadir o cambiar textos visibles                          | `i18n`           |

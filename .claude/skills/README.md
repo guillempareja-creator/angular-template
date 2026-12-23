@@ -12,6 +12,7 @@ Todas asumen la Definition of Done de [`AGENTS.md`](../../AGENTS.md): la tarea n
 | Skill          | Qué hace                                                                                                   |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
 | `new-project`  | Convierte el template en el proyecto real: entrevista (incluido el framework), renombrado, sustitución del ejemplo, dominios con sus tests, documentación y `npm run check` en verde |
+| `design`       | Prototipa páginas y componentes navegables en el estudio local con los tokens de la aplicación, sin implementar negocio |
 | `new-page`     | Crea una pantalla o componente: ubicación, anatomía, datos con `resource()` (cargando, error, datos), plantilla con ids/i18n/a11y, SCSS con tokens, ruta lazy con título, test unitario de cada estado y e2e |
 | `api-endpoint` | Conecta un endpoint o una API nueva: tipos `{Method}Request/Response`, método con la URL de la API, test con `HttpTestingController` y mock MSW registrado |
 | `i18n`         | Textos visibles: claves en `es.json`, `\| translate` en plantillas y `translateText()` en TS              |

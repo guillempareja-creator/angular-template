@@ -1,0 +1,32 @@
+@use 'imports' as *;
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+
+  > div:last-child {
+    display: grid;
+    align-content: center;
+    gap: $spacing-md;
+    padding: $spacing-xl;
+  }
+
+  a {
+    color: $color-text-muted;
+    text-underline-offset: $spacing-4xs;
+  }
+
+  h1 {
+    font-size: 3em;
+    letter-spacing: -0.06em;
+  }
+
+  @include breakpoint('tablet') {
+    grid-template-columns: 1fr;
+
+    > div:last-child {
+      padding: $spacing-md;
+    }
+  }
+}

@@ -1,0 +1,59 @@
+@use 'imports' as *;
+
+.catalog {
+  @include page-container;
+
+  padding-block: $spacing-md;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: $spacing-xs;
+    font-family: $font-family-mono;
+    font-size: $font-size-xs;
+    border-bottom: $border-width-sm solid $color-text;
+  }
+
+  strong {
+    font-family: $font-family-base;
+    font-size: $font-size-xl;
+    letter-spacing: -0.06em;
+  }
+
+  h1 {
+    $headline: clamp($font-size-2xl, 7vw, rem(96));
+
+    margin-top: $spacing-lg;
+    font-size: $headline;
+    letter-spacing: -0.065em;
+  }
+
+  p {
+    margin: $spacing-3xs 0 $spacing-md;
+    color: $color-text-muted;
+  }
+
+  a {
+    display: inline-block;
+    padding: $spacing-2xs $spacing-sm;
+    margin-top: $spacing-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-basic-white;
+    text-decoration: none;
+    background: $color-secondary-900;
+    border-radius: $border-radius-xxl;
+
+    &::after {
+      content: '  ↗';
+    }
+
+    &:hover {
+      background: $color-primary-600;
+    }
+  }
+
+  @include breakpoint('phone') {
+    padding-inline: $spacing-xs;
+  }
+}

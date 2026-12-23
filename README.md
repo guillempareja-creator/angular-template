@@ -64,6 +64,19 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 
 <!-- template:end -->
 
+## Estudio de diseño
+
+Ejecuta `npm run design` y abre [el estudio](http://localhost:4400/). No necesitas
+arrancar Angular ni un backend. Explora los tokens reales, abre el
+[catálogo de bolígrafos](http://localhost:4400/#pages/catalog) y pulsa **Presentar**
+para navegar sin herramientas. **Ver código** muestra la página y los componentes
+que utiliza, con su HTML y SCSS originales.
+
+Para diseñar otra pantalla, edita [design/](design/) o pide, por ejemplo,
+`/design Diseña la portada y la ficha de una librería de barrio`. El estudio
+se actualiza al guardar y **no se incluye en el despliegue**.
+[Guía de creación y paso a Angular](docs/architecture/design.md).
+
 ## 📚 Documentación
 
 | Documento                                                        | Para qué                                                         |

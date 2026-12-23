@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <script type="module" src="/studio.mjs"></script>
+  </head>
+  <body>
+    <a id="studio-link-skip" class="skip" href="#canvas"
+      ><span data-label="skip"></span
+    ></a>
+    <aside>
+      <header>
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M0 0h15v15A15 15 0 0 1 0 0M17 0h15v15H17zM0 17h15v15H0zM17 17a15 15 0 0 1 15 15H17z"
+          />
+        </svg>
+        <strong data-label="title"></strong>
+        <button
+          id="studio-btn-menu"
+          type="button"
+          aria-controls="library"
+          aria-expanded="false"
+        >
+          <span data-label="menu"></span>
+        </button>
+      </header>
+      <nav id="library"></nav>
+    </aside>
+    <main id="canvas" tabindex="-1">
+      <header class="toolbar">
+        <h1><span data-label="title"></span></h1>
+        <div class="actions" hidden>
+          <label
+            class="visually-hidden"
+            for="studio-select-size"
+            data-label="width"
+          ></label>
+          <select id="studio-select-size">
+            <option value="fluid" data-label="fluid"></option>
+            <option value="390" data-label="mobile"></option>
+            <option value="768" data-label="tablet"></option>
+            <option value="1440" data-label="desktop"></option>
+          </select>
+          <button id="studio-btn-code" type="button" data-label="code"></button>
+          <a
+            id="studio-link-present"
+            target="_blank"
+            rel="noopener"
+            data-label="present"
+          ></a>
+        </div>
+      </header>
+      <section class="tokens" hidden>
+        <div class="tools">
+          <p data-label="tip"></p>
+          <label
+            class="visually-hidden"
+            for="studio-input-filter"
+            data-label="filter"
+          ></label>
+          <input id="studio-input-filter" type="search" />
+        </div>
+        <div class="samples"></div>
+      </section>
+      <div class="stage" hidden>
+        <iframe title="" sandbox="allow-same-origin"></iframe>
+      </div>
+      <p role="alert"></p>
+    </main>
+    <dialog aria-labelledby="source-title">
+      <header>
+        <h2 id="source-title"><span data-label="code"></span></h2>
+        <button id="studio-btn-close" type="button">
+          <span data-label="close"></span>
+        </button>
+      </header>
+      <div class="files"></div>
+      <p role="status"></p>
+    </dialog>
+    <p role="status"></p>
+  </body>
+</html>

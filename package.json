@@ -7,6 +7,7 @@
     "ng": "ng",
     "rename": "node scripts/rename-project.mjs",
     "start": "ng serve",
+    "design": "vite design --port 4400",
     "start:api": "ng serve --configuration=api",
     "start:e2e": "ng serve --configuration=e2e --port 4300",
     "build": "ng build",
@@ -74,11 +75,13 @@
     "lint-staged": "^17.6.1",
     "msw": "^3.0.7",
     "prettier": "^3.10.1",
+    "sass": "^1.104.1",
     "stylelint": "^18.0.0",
     "stylelint-config-standard-scss": "^18.0.0",
     "stylelint-prettier": "^5.1.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
+    "vite": "^8.3.8",
     "vitest": "^5.1.1"
   },
   "msw": {

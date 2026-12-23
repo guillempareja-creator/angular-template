@@ -1,0 +1,254 @@
+@use 'imports' as *;
+@use 'samples';
+
+body {
+  display: grid;
+  grid-template-columns: rem(248) minmax(0, 1fr);
+  height: 100dvh;
+  font-size: $font-size-sm;
+  background: $color-primary-10;
+}
+
+header,
+.actions,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3xs;
+  align-items: center;
+  justify-content: space-between;
+}
+
+[hidden] {
+  display: none;
+}
+
+button,
+select,
+input,
+.actions a,
+.skip {
+  padding: $spacing-3xs $spacing-2xs;
+  color: $color-text;
+  text-decoration: none;
+  background: $color-background;
+  border: $border-width-sm solid $color-neutral-300;
+  border-radius: $border-radius-md;
+}
+
+button,
+select,
+.actions a {
+  cursor: pointer;
+
+  &:hover {
+    border-color: $color-primary-500;
+  }
+}
+
+.actions a {
+  color: $color-basic-white;
+  background: $color-primary-600;
+  border-color: $color-primary-600;
+
+  &::after {
+    content: ' ↗';
+  }
+}
+
+.skip {
+  position: fixed;
+  top: $spacing-3xs;
+  left: $spacing-3xs;
+  z-index: $z-index-skip-link;
+
+  &:not(:focus) {
+    @include visually-hidden;
+  }
+}
+
+aside {
+  overflow: auto;
+  color: $color-basic-white;
+  background: $color-secondary-900;
+
+  header {
+    justify-content: start;
+    padding: $spacing-md;
+    font-size: $font-size-xl;
+    letter-spacing: -0.04em;
+    color: $color-secondary-300;
+  }
+
+  strong {
+    color: $color-basic-white;
+  }
+
+  button {
+    display: none;
+    margin-left: auto;
+    font-size: $font-size-sm;
+  }
+}
+
+nav {
+  padding: 0 $spacing-2xs $spacing-md;
+
+  h2 {
+    margin: $spacing-md $spacing-2xs $spacing-3xs;
+    font-size: $font-size-xs;
+    letter-spacing: 0.12em;
+    color: $color-primary-200;
+    text-transform: uppercase;
+  }
+
+  a {
+    display: block;
+    padding: $spacing-3xs $spacing-2xs;
+    overflow-wrap: anywhere;
+    color: $color-primary-50;
+    text-decoration: none;
+    border-radius: $border-radius-md;
+
+    &:hover {
+      background: $color-secondary-800;
+    }
+
+    &[aria-current] {
+      font-weight: $font-weight-semibold;
+      color: $color-secondary-900;
+      background: $color-secondary-300;
+    }
+  }
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.toolbar {
+  padding: $spacing-sm $spacing-lg;
+  background: $color-background;
+  border-bottom: $border-width-sm solid $color-neutral-100;
+
+  h1 {
+    font-size: $font-size-xl;
+    letter-spacing: -0.035em;
+  }
+}
+
+.stage {
+  flex: 1;
+  min-height: rem(280);
+  padding: $spacing-md;
+  overflow: auto;
+  background-color: $color-primary-20;
+  background-image: radial-gradient(
+    $color-primary-200 $border-width-sm,
+    transparent $border-width-sm
+  );
+  background-size: $spacing-xs $spacing-xs;
+}
+
+iframe {
+  display: block;
+  height: 100%;
+  margin: auto;
+  background: $color-background;
+  border: 0;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-md;
+
+  &:not([width]) {
+    width: 100%;
+  }
+}
+
+.present {
+  display: block;
+
+  aside,
+  .toolbar,
+  .skip {
+    display: none;
+  }
+
+  .stage {
+    padding: 0;
+  }
+
+  iframe {
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+dialog {
+  width: min(94vw, rem(850));
+  padding: $spacing-md;
+  border: none;
+  border-radius: $border-radius-lg;
+
+  &::backdrop {
+    background: $color-secondary-900;
+    opacity: 0.65;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    padding: $spacing-xs;
+    overflow: auto;
+    color: $color-primary-50;
+    background: $color-secondary-900;
+    border-radius: $border-radius-md;
+  }
+}
+
+.files header {
+  margin-top: $spacing-md;
+}
+
+[role='status']:not(:empty),
+[role='alert']:not(:empty) {
+  position: fixed;
+  bottom: $spacing-md;
+  left: 50%;
+  padding: $spacing-2xs $spacing-xs;
+  color: $color-basic-white;
+  background: $color-primary-700;
+  border-radius: $border-radius-md;
+  transform: translateX(-50%);
+}
+
+@include breakpoint('tablet') {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  aside {
+    max-height: 55dvh;
+
+    button {
+      display: block;
+    }
+
+    &:has([aria-expanded='false']) nav {
+      display: none;
+    }
+  }
+
+  aside header,
+  .toolbar,
+  .stage {
+    padding: $spacing-2xs;
+  }
+}

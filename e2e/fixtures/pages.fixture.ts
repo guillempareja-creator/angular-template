@@ -1,5 +1,6 @@
 import { test as base } from '@playwright/test';
 
+import { StudioPage } from '../pages/design/studio.page';
 import { MainPage } from '../pages/main/main.page';
 import { LayoutPage } from '../pages/shared/layout.page';
 
@@ -9,11 +10,37 @@ import { LayoutPage } from '../pages/shared/layout.page';
  */
 
 type PageFixtures = {
+  studio: StudioPage;
   layout: LayoutPage;
   mainPage: MainPage;
 };
 
-export const pagesTest = base.extend<PageFixtures>({
+type StudioWorker = { studioUrl: string };
+
+export const pagesTest = base.extend<PageFixtures, StudioWorker>({
+  studioUrl: [
+    async ({}, use) => {
+      const { createServer } = await import('vite');
+      const server = await createServer({
+        root: 'design',
+        server: { host: '127.0.0.1', port: 0, hmr: false },
+      });
+      try {
+        await server.listen();
+        const url = server.resolvedUrls?.local[0];
+        if (!url) {
+          throw new Error('No local URL for the design studio');
+        }
+        await use(url);
+      } finally {
+        await server.close();
+      }
+    },
+    { scope: 'worker' },
+  ],
+  studio: async ({ studioUrl, page }, use) => {
+    await use(new StudioPage(page, studioUrl));
+  },
   layout: async ({ page }, use) => {
     await use(new LayoutPage(page));
   },
