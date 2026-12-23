@@ -1,3 +1,6 @@
+import { copyFile, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+
 import { test as base } from '@playwright/test';
 
 import { StudioPage } from '../pages/design/studio.page';
@@ -15,25 +18,50 @@ type PageFixtures = {
   mainPage: MainPage;
 };
 
-type StudioWorker = { studioUrl: string };
+type StudioWorker = { studioUrl: string; withPrototypes: boolean };
+
+async function copyStudioFiles(source: string, target: string): Promise<void> {
+  await mkdir(target, { recursive: true });
+  for (const entry of await readdir(source, { withFileTypes: true })) {
+    if (entry.isFile()) {
+      await copyFile(join(source, entry.name), join(target, entry.name));
+    }
+  }
+}
 
 export const pagesTest = base.extend<PageFixtures, StudioWorker>({
+  withPrototypes: [false, { scope: 'worker', option: true }],
   studioUrl: [
-    async ({}, use) => {
+    async ({ withPrototypes }, use) => {
       const { createServer } = await import('vite');
-      const server = await createServer({
-        root: 'design',
-        server: { host: '127.0.0.1', port: 0, hmr: false },
-      });
+      // Keep the studio's relative Sass imports, but never load or mutate project designs.
+      const root = await mkdtemp(resolve('.studio-'));
       try {
-        await server.listen();
-        const url = server.resolvedUrls?.local[0];
-        if (!url) {
-          throw new Error('No local URL for the design studio');
+        await copyStudioFiles('design', root);
+        if (withPrototypes) {
+          for (const folder of ['components', 'pages']) {
+            await copyStudioFiles(
+              join('e2e/fixtures/design', folder),
+              join(root, folder),
+            );
+          }
         }
-        await use(url);
+        const server = await createServer({
+          root,
+          server: { host: '127.0.0.1', port: 0, hmr: false },
+        });
+        try {
+          await server.listen();
+          const url = server.resolvedUrls?.local[0];
+          if (!url) {
+            throw new Error('No local URL for the design studio');
+          }
+          await use(url);
+        } finally {
+          await server.close();
+        }
       } finally {
-        await server.close();
+        await rm(root, { recursive: true, force: true });
       }
     },
     { scope: 'worker' },

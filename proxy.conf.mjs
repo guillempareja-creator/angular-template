@@ -1,6 +1,6 @@
 /**
  * Dev-server proxy of `npm run start:api`: the app runs locally without the
- * fake backend and each API path of the local environment (`/example-api`…)
+ * fake backend and each API path of the local environment
  * is forwarded to the URL of that API in the test environment. Same origin
  * for the browser (no CORS) and no duplicated URLs: both sides are read from
  * src/environments/ (Node strips the TypeScript types). docs/architecture/api.md §2.

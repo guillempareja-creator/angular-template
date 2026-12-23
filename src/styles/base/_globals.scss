@@ -13,12 +13,6 @@
   }
 }
 
-// The sticky header must not cover the focused element nor an anchor the page
-// scrolls to (WCAG 2.4.11 Focus Not Obscured)
-html {
-  scroll-padding-block-start: $bar-min-height + $spacing-xs;
-}
-
 body {
   font-family: $font-family-base;
   font-size: $font-size-md;

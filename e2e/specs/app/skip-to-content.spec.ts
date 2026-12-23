@@ -2,7 +2,7 @@ import { expect, test } from '../../fixtures';
 
 test.describe('app: skip to content', () => {
   test(
-    'lets keyboard users jump over the header to the main content',
+    'lets keyboard users jump straight to the main content',
     { tag: '@integrated' },
     async ({ layout, mainPage, checkAccessibility }) => {
       await mainPage.goto();

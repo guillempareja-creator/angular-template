@@ -88,6 +88,9 @@ async function copy(value) {
 }
 
 function addSection(section, items) {
+  if (!items.length) {
+    return;
+  }
   $('nav').append(element('h2', ui[section]));
   for (const [id, title] of items) {
     const link = element('a', title);
@@ -174,7 +177,7 @@ function render() {
   const isGroup = id.startsWith('tokens/') && Object.hasOwn(ui.groups, group);
   const title = isGroup ? ui.groups[group] : library.get(id)?.title;
   document.title = `${title ?? ui.missing} · ${ui.title}`;
-  $('h1').textContent = title;
+  $('h1').textContent = title ?? ui.missing;
   $('main').scrollTop = 0;
   $('.stage').hidden = $('.actions').hidden = true;
   $('.tokens').hidden = !isGroup;
@@ -224,6 +227,9 @@ for (const section of ['components', 'pages']) {
       .filter(([id]) => id.startsWith(`${section}/`))
       .map(([id, item]) => [id, item.title]),
   );
+}
+if (!library.size) {
+  $('nav').append(element('h2', ui.start), element('p', ui.startHint));
 }
 menu.onclick = () =>
   menu.setAttribute(

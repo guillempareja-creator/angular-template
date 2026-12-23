@@ -7,12 +7,11 @@ type UnhandledFrameArgs = {
   defaults: { error: () => void };
 };
 
-/** Whether `url` targets one of the backend APIs of `environment.apis`. */
-export function isApiRequest(url: string): boolean {
+export function isApiRequest(url: string, apiUrls: readonly string[]): boolean {
   const { origin, pathname } = new URL(url);
   const requestPath = `${origin}${pathname.replace(/\/$/, '')}/`;
 
-  return Object.values(environment.apis).some((apiUrl) => {
+  return apiUrls.some((apiUrl) => {
     const apiPath = new URL(apiUrl, origin).href.replace(/\/?$/, '/');
     return requestPath.startsWith(apiPath);
   });
@@ -25,21 +24,26 @@ export function isApiRequest(url: string): boolean {
  * it (otherwise the dev server would answer with its index.html). Anything
  * else (assets, the dev server, third parties) goes through untouched.
  */
-export function failUnmockedApiRequest({
-  frame,
-  defaults,
-}: UnhandledFrameArgs): void {
-  if (!(frame instanceof HttpNetworkFrame)) {
-    return;
-  }
+export function createUnhandledRequestPolicy(
+  apiUrls: readonly string[],
+): (args: UnhandledFrameArgs) => void {
+  return ({ frame, defaults }) => {
+    if (!(frame instanceof HttpNetworkFrame)) {
+      return;
+    }
 
-  const { method, url } = frame.data.request;
-  if (!isApiRequest(url)) {
-    return;
-  }
+    const { method, url } = frame.data.request;
+    if (!isApiRequest(url, apiUrls)) {
+      return;
+    }
 
-  defaults.error();
-  throw new Error(
-    `Missing mock: ${method} ${url} has no handler in src/fake-backend/handlers.`,
-  );
+    defaults.error();
+    throw new Error(
+      `Missing mock: ${method} ${url} has no handler in src/fake-backend/handlers.`,
+    );
+  };
 }
+
+export const failUnmockedApiRequest = createUnhandledRequestPolicy(
+  Object.values(environment.apis),
+);

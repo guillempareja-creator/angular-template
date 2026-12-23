@@ -59,9 +59,8 @@ completo.
 - **Métricas**: complejidad ciclomática y cognitiva ≤ 10, profundidad ≤ 3, ≤ 4
   parámetros, ≤ 4 callbacks anidados, ≤ 60 líneas por función y ≤ 300 por
   fichero. Más las reglas de `sonarjs`.
-- **Framework**: reglas de angular-eslint para Angular moderno, solo APIs
-  estables (ni `@experimental` ni `@developerPreview`)
-  ([`../stack/angular.md`](../stack/angular.md#12-reglas-de-lint-de-angular)).
+- **Framework**: reglas específicas del [stack activo](../stack/README.md), solo
+  APIs estables (ni `@experimental` ni `@developerPreview`).
 - **Plantillas**: recomendadas + **accesibilidad** (`alt-text`,
   `label-has-associated-control`, `click-events-have-key-events`,
   `interactive-supports-focus`, `valid-aria`…), `button-has-type`, sin estilos
@@ -185,8 +184,8 @@ para retoques de documentación hechos después de un `npm run check` en verde).
       `{Method}Request/Response`, test y mock MSW registrado
 - [ ] Tipos con `type`, átomos de `shared/models/`, sin `any` ni `!`
 - [ ] Componentes según la anatomía del framework
-      ([`../stack/angular.md`](../stack/angular.md)); toda pantalla que lee
-      datos pinta los estados de carga, error (con reintento) y datos
+      ([stack activo](../stack/README.md)); toda pantalla que lee datos pinta
+      los estados de carga, error (con reintento) y datos
 - [ ] Estilos con tokens y mixins de `src/styles/`; sin redefinir clases
       globales
 - [ ] Cero texto visible hardcodeado; claves con la convención; título de la

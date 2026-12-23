@@ -94,6 +94,11 @@ aside {
 nav {
   padding: 0 $spacing-2xs $spacing-md;
 
+  p {
+    padding-inline: $spacing-2xs;
+    overflow-wrap: anywhere;
+  }
+
   h2 {
     margin: $spacing-md $spacing-2xs $spacing-3xs;
     font-size: $font-size-xs;

@@ -1,8 +1,9 @@
 import texts from '../../../design/es.json' with { type: 'json' };
 import { expect, test } from '../../fixtures';
 
+test.use({ withPrototypes: true });
+
 test.describe('design studio', () => {
-  // Reuse one Vite server and Sass compilation across isolated browser contexts.
   test.describe.configure({ mode: 'default' });
 
   test('filters real Sass tokens without showing page controls', async ({
@@ -26,20 +27,23 @@ test.describe('design studio', () => {
     checkAccessibility,
   }) => {
     await studio.goto();
-    await studio.open(texts.pages.catalog);
+    await expect(page.getByRole('navigation')).not.toContainText(
+      texts.studio.startHint,
+    );
+    await studio.open('first');
     await studio.previewMobile();
     await page.reload();
     await expect(studio.preview).toHaveCSS('width', '390px');
-    await expect(studio.preview).toContainText(texts.shop.third);
+    await expect(studio.preview).toContainText(texts.studio.present);
     await checkAccessibility();
 
-    await studio.follow(texts.shop.discover);
-    await expect(studio.preview).toContainText(texts.shop.description);
+    await studio.follow(texts.studio.present);
+    await expect(studio.preview).toContainText(texts.studio.components);
     await expect(studio.preview).toHaveCSS('width', '390px');
-    await studio.follow(texts.shop.back);
-    await expect(studio.preview).toContainText(texts.shop.headline);
+    await studio.follow(texts.studio.close);
+    await expect(studio.preview).toContainText(texts.studio.pages);
     await studio.showCode();
-    await expect(studio.source).toContainText('design/pages/catalog.html');
-    await expect(studio.source).toContainText('design/components/pen.scss');
+    await expect(studio.source).toContainText('design/pages/first.html');
+    await expect(studio.source).toContainText('design/components/next.scss');
   });
 });

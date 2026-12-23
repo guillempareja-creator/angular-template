@@ -23,16 +23,17 @@
 ```typescript
 import { expect, test } from '../../fixtures';
 
-test('shows an error and loads the data again on retry', async ({
+test('reveals the skip link on keyboard focus', async ({
   mainPage,
-  network,
+  layout,
   checkAccessibility,
 }) => {
-  network.use(/* the API answers 500 once */);
   await mainPage.goto();
-
-  await expect(mainPage.errorMessage).toBeVisible();
-  await checkAccessibility(); // the error state, not only the final one
+  await layout.pressTab();
+  await expect(layout.skipToContentButton).toBeFocused();
+  await checkAccessibility();
+  await layout.skipToContent();
+  await expect(layout.mainContent).toBeFocused();
 });
 ```
 
@@ -57,8 +58,7 @@ visibilidad), aportaría poco sobre ESLint.
   `<h1>` por pantalla, sin saltos de nivel.
 - **Enlace de salto** (WCAG 2.4.1): el primer `Tab` de cualquier página muestra
   "Saltar al contenido principal", que lleva el foco al `<main>` sin recorrer la
-  cabecera. Ya viene en el layout (`app.component`); un layout nuevo lo
-  conserva.
+  navegación. Ya viene en el layout; un layout nuevo lo conserva.
 - **Título del documento por pantalla** (WCAG 2.4.2): cada ruta declara su
   `title` (clave i18n) y el documento se llama `{pantalla} · {app}`; los
   lectores de pantalla lo anuncian al navegar.
@@ -68,8 +68,7 @@ visibilidad), aportaría poco sobre ESLint.
 - **Estados de carga y error anunciados**: "cargando" en una región
   `role="status"` que está **siempre** en el DOM (solo cambia su texto: una
   región que aparece ya con el texto no siempre se anuncia) y un error con
-  `role="alert"`, que sí se anuncia al insertarse (referencia: la página
-  `main`).
+  `role="alert"`, que sí se anuncia al insertarse.
 - **Movimiento reducido**: las animaciones respetan `prefers-reduced-motion`
   (mixins `motion-safe`, `fade-in` y `spin` de [`styles.md`](styles.md)).
 - Colores siempre desde tokens: el contraste se decide una vez en los tokens

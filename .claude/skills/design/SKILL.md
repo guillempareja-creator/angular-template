@@ -5,7 +5,7 @@ description: >
   a feature. Also use for diseñar una pantalla, crear un diseño, prototipar,
   maquetar, modo diseño, estudio de diseño or probar una variante. Covers the
   local design studio, responsive HTML and SCSS, reusable components, links
-  between screens, restrained motion and handoff to Angular.
+  between screens, restrained motion and handoff to the chosen framework.
 user-invocable: true
 ---
 
@@ -19,17 +19,16 @@ existentes antes de añadir otro.
    pantallas y estados hay que conectar. Si es una alternativa, conserva el
    original y da a la variante su propia URL.
 2. Elige una dirección visual propia del producto: composición, escala
-   tipográfica, paleta y un detalle reconocible. No copies el aspecto del
-   ejemplo ni uses una cuadrícula de tarjetas por defecto. Prioriza contraste,
+   tipográfica, paleta y un detalle reconocible. No uses una cuadrícula de
+   tarjetas por defecto. Prioriza contraste,
    lectura y una acción inequívoca sobre decoración.
-3. Construye primero las piezas repetidas y compón las páginas. Referencia
-   funcional del [catálogo](../../../design/pages/catalog.html):
+3. El estudio vacío es válido. Define tokens del producto, controles aislados
+   con sus estados y después compón las páginas. Crea `components/` y `pages/`
+   bajo `design/` solo al necesitarlos. Ejemplo para un control `search.html`:
 
    ```html
-   <template data-use="series"></template>
-   <a id="shop-catalog-link-detail" href="#pages/detail">
-     {{ 'shop.discover' | translate }}
-   </a>
+   <template data-use="search"></template>
+   <a id="list-link-detail" href="#pages/detail">{{ list.open }}</a>
    ```
 
 4. Usa transiciones breves solo si explican una interacción o un cambio de
@@ -44,4 +43,4 @@ existentes antes de añadir otro.
 - [ ] Solo prototipos locales, sin lógica de negocio ni cambios de producción.
 - [ ] Navegación, textos, componentes y estilos comprobados en el navegador.
 - [ ] `npx stylelint "design/**/*.scss"` y **`npm run check` en verde** (`verify`).
-- [ ] Entrega los enlaces directos y explica qué falta para pasar a Angular.
+- [ ] Entrega enlaces directos a tokens, controles y flujo, y qué falta para pasarlo a la app.

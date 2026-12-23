@@ -10,6 +10,8 @@ Mientras exista la skill `new-project` (`.claude/skills/new-project/`), el repo 
 dominio propio. Si el usuario describe la aplicación que quiere construir o pide arrancar el
 proyecto, **carga la skill `new-project` antes de tocar nada**. Si solo pide diseñar o prototipar,
 usa `design`: el estudio no convierte el template en una aplicación.
+No deduzcas el framework del producto por las dependencias de la plantilla. Consulta
+el [contrato y la implementación activa](docs/stack/README.md) antes de escribir código de UI.
 
 ## Definition of Done — leer antes de empezar
 
@@ -35,7 +37,7 @@ usa `design`: el estudio no convierte el template en una aplicación.
 
 ```bash
 npm start                      # app con el fake backend MSW → http://localhost:4200
-npm run design                 # estudio de diseño local, sin Angular → http://localhost:4400
+npm run design                 # estudio local opcional, sin arrancar la app → http://localhost:4400
 npm run start:api              # app contra las APIs de test (proxy), sin el mock
 npm run test:file -- <ruta>    # bucle rápido: tests de un fichero o carpeta, sin cobertura
 npx eslint <ruta> --fix        # bucle rápido: lint (y orden de imports) de lo que estás tocando
@@ -48,7 +50,7 @@ npm run check                  # DoD: check:static + test:scripts + test:ci + bu
 
 ```
 src/app/core/      api/{api}/{familia}/ (servicios HTTP) · interceptors/ (interceptor único) · i18n/ (+ título) · guards/ · services/
-src/app/pages/     dominios de negocio (vertical slices); main/ es el ejemplo
+src/app/pages/     dominios de negocio (vertical slices); main/ es solo el inicio sin datos
 src/app/shared/    reutilizables entre 2+ dominios (components, enums, models, pipes, utils…)
 src/fake-backend/  mock MSW, espejo de core/api (handlers/{api}/{familia}/)
 src/environments/  URL de cada API por entorno (environment.apis)
@@ -64,19 +66,16 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
 - Ficheros en el **nivel más bajo posible**; suben a `shared/` solo con un 2º consumidor real. Un
   dominio no importa otro; `core/` y `shared/` no importan `pages/`; la app no importa
   `fake-backend/`.
-- **API**: `core/api/{api}/{familia}/`; URL = constante de la API (`EXAMPLE_API_URL`) + ruta;
+- **API**: `core/api/{api}/{familia}/`; URL = constante de la API + ruta;
   devuelve `Promise`; tipos `{Method}Request`/`{Method}Response`; test + mock MSW registrado.
 - **TypeScript**: `type` (nunca `interface` para datos), `import type`, sin `any` (`unknown` + type
   guard), sin `!`, sin _magic strings/numbers_ (enum o constante).
-- **Angular**: standalone y zoneless; estado de la vista en signals `readonly`; `inject()` (también
-  `readonly`); `input()`/`output()`/`model()`/`viewChild()`; `OnPush`; `@if`/`@for`; lecturas con
-  `resource()` y los tres estados pintados (cargando, error con reintento, datos); sin `subscribe()`
-  (`firstValueFrom` + `async/await`); orden de secciones del componente
-  ([`docs/stack/angular.md`](docs/stack/angular.md) §3); cada ruta con su `title` (clave i18n).
-- **Textos**: cero texto visible hardcodeado; `| translate` en plantillas y `translateText()` en TS;
+- **UI**: sigue las convenciones del [stack activo](docs/stack/README.md). Cada ruta tiene título
+  traducido. Las lecturas muestran carga, error con reintento, datos y vacío si procede.
+- **Textos**: cero texto visible hardcodeado; traducción en la vista y helper tipado en TS;
   claves literales `{domain}.{component}.{grupo}.{clave}` en `src/assets/i18n/es.json` (lo comprueba
   `npm run lint:i18n`).
-- **Estilos**: hoja de componente con `@use 'imports' as *;` + `:host`; siempre tokens y mixins de
+- **Estilos**: hoja aislada por componente con `@use 'imports' as *;`; siempre tokens y mixins de
   `src/styles/`; sin valores hardcodeados ni estilos inline; las clases de `src/styles/ui/` se usan,
   no se redefinen.
 - `id="{domain}-{component}-{type}-{element}"` en todo elemento interactuable; `type` en los
@@ -113,7 +112,7 @@ docs/              architecture/ · stack/ · ai/ · project/ (siempre en subcar
 | Crear ficheros o carpetas                      | [`docs/architecture/overview.md`](docs/architecture/overview.md)       |
 | Tocar llamadas HTTP, entornos o el mock        | [`docs/architecture/api.md`](docs/architecture/api.md)                 |
 | Escribir estilos                               | [`docs/architecture/styles.md`](docs/architecture/styles.md)           |
-| Escribir componentes, rutas o formularios      | [`docs/stack/angular.md`](docs/stack/angular.md)                       |
+| Escribir componentes, rutas o formularios      | [Contrato y stack activo](docs/stack/README.md)                        |
 | Escribir plantillas o pantallas (a11y)         | [`docs/architecture/accessibility.md`](docs/architecture/accessibility.md) |
 | Escribir tests                                 | [`docs/architecture/testing.md`](docs/architecture/testing.md)         |
 | Tocar gates, git hooks o CI                    | [`docs/architecture/quality.md`](docs/architecture/quality.md)         |

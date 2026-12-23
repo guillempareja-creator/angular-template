@@ -6,6 +6,8 @@
     "tokens": "Tokens",
     "components": "Componentes",
     "pages": "Páginas",
+    "start": "Empieza desde cero",
+    "startHint": "Usa /design o crea tu primer componente en design/components/ o una página en design/pages/.",
     "filter": "Filtrar por nombre o valor",
     "tip": "Pulsa una muestra para copiar su referencia Sass.",
     "empty": "No hay coincidencias en este grupo.",
@@ -44,27 +46,5 @@
       "runtime": "Variables de tema",
       "semantic": "Colores semánticos"
     }
-  },
-  "components": {
-    "pen": "Bolígrafo",
-    "series": "Muestrario"
-  },
-  "pages": {
-    "catalog": "Catálogo",
-    "detail": "Ficha de producto"
-  },
-  "shop": {
-    "brand": "Trazo.",
-    "edition": "Colección 01 / Gel",
-    "headline": "Tinta sobre papel.",
-    "intro": "Tres acabados. Una misma punta de gel de 0,5 mm.",
-    "first": "01 / Petróleo",
-    "second": "02 / Arcilla",
-    "third": "03 / Menta",
-    "price": "12,00 €",
-    "discover": "Descubrir el modelo 01",
-    "back": "Volver al catálogo",
-    "name": "Petróleo",
-    "description": "Aluminio mate, clip de acero y tinta azul. Un bolígrafo recargable para escribir a diario."
   }
 }

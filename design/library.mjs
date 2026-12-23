@@ -39,8 +39,9 @@ export function groupSamples(tokens, group, query) {
 // Only static translate expressions are supported. No template code is evaluated.
 function translate(source, texts) {
   return source.replace(
-    /\{\{\s*'([\w.]+)'\s*\|\s*translate\s*\}\}/g,
-    (_, key) => {
+    /\{\{\s*(?:([\w.]+)|'([\w.]+)'\s*\|\s*translate)\s*\}\}/g,
+    (_, literal, translated) => {
+      const key = literal ?? translated;
       const value = key.split('.').reduce((node, part) => node?.[part], texts);
       if (typeof value !== 'string') {
         throw new Error(`${texts.studio.textError}: ${key}`);

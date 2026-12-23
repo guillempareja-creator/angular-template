@@ -53,6 +53,19 @@ test('composes nested parts, escapes translations and applies each stylesheet on
   );
 });
 
+test('supports plain translation keys in text and attributes without a framework', () => {
+  const { document } = new JSDOM().window;
+  const id = 'pages/first';
+  const html = '<p title="{{ page.tip }}">{{page.title}}</p>';
+  const page = { tip: '"quoted"', title: '<strong>Title</strong>' };
+
+  compose(document, id, new Map([[id, { html }]]), { page });
+
+  assert.equal(document.querySelector('p').title, page.tip);
+  assert.equal(document.querySelector('p').textContent, page.title);
+  assert.equal(document.querySelector('strong'), null);
+});
+
 test('reports missing components, circular references and unknown translations', () => {
   const { document } = new JSDOM().window;
   const id = 'components/card';
@@ -71,4 +84,5 @@ test('reports missing components, circular references and unknown translations',
     () => render("{{ 'shop.unknown' | translate }}"),
     /shop\.unknown/,
   );
+  assert.throws(() => render('{{ page.unknown }}'), /page\.unknown/);
 });

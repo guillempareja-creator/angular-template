@@ -1,12 +1,19 @@
 import { HttpNetworkFrame } from 'msw/experimental';
 
-import { environment } from '../environments/environment';
-import { failUnmockedApiRequest, isApiRequest } from './unhandled-requests';
+import {
+  createUnhandledRequestPolicy,
+  isApiRequest,
+} from './unhandled-requests';
 
 const ORIGIN = 'http://localhost:4200';
-const API_PATH = environment.apis.exampleApi;
+const API_PATH = '/api';
+const failUnmockedApiRequest = createUnhandledRequestPolicy([API_PATH]);
 
 describe('isApiRequest', () => {
+  it('does not intercept requests when the project has no APIs', () => {
+    expect(isApiRequest(`${ORIGIN}/api`, [])).toBe(false);
+  });
+
   it.each([
     { url: `${ORIGIN}${API_PATH}/example`, expected: true },
     { url: `${ORIGIN}${API_PATH}/example/7?page=2`, expected: true },
@@ -15,7 +22,7 @@ describe('isApiRequest', () => {
     { url: `${ORIGIN}/assets/i18n/es.json`, expected: false },
     { url: 'https://fonts.example.com/font.woff2', expected: false },
   ])('$url → $expected', ({ url, expected }) => {
-    expect(isApiRequest(url)).toBe(expected);
+    expect(isApiRequest(url, [API_PATH])).toBe(expected);
   });
 });
 

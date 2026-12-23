@@ -2,9 +2,8 @@
 
 > Documento **agnóstico de framework y de negocio**: describe cómo estructuramos
 > y escribimos el código frontend en cualquier proyecto. Lo específico del
-> framework actual (Angular) vive en
-> [`../stack/angular.md`](../stack/angular.md); si un proyecto usa otro
-> framework, se sustituye ese documento y este se mantiene.
+> framework vive en [el stack activo](../stack/README.md); si un proyecto usa
+> otro framework, se sustituye su implementación y este contrato se mantiene.
 >
 > Las reglas no se quedan en papel: casi todas están automatizadas en los
 > quality gates ([`quality.md`](quality.md)) y una tarea no está terminada hasta
@@ -12,16 +11,17 @@
 
 ## Índice de la arquitectura
 
-| Documento                                    | Qué cubre                                                                |
-| -------------------------------------------- | ------------------------------------------------------------------------ |
-| `overview.md` (este)                         | Principios, capas, carpetas, dependencias, nomenclatura, ids             |
-| [`api.md`](api.md)                           | Capa de API (una o varias APIs), tipos, entornos, interceptor y mock MSW |
-| [`styles.md`](styles.md)                     | Estilos compartidos + estilos de componente                              |
-| [`i18n.md`](i18n.md)                         | Textos visibles y claves de traducción                                   |
-| [`testing.md`](testing.md)                   | Tests unitarios y e2e (cómo funciona Playwright)                         |
-| [`quality.md`](quality.md)                   | Quality gates, git hooks, CI, Definition of Done y checklist             |
-| [`../stack/angular.md`](../stack/angular.md) | Particularidades de Angular                                              |
-| [`../ai/workflow.md`](../ai/workflow.md)     | Cómo trabajamos con IA (Copilot y Claude Code)                           |
+| Documento                                | Qué cubre                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| `overview.md` (este)                     | Principios, capas, carpetas, dependencias, nomenclatura, ids             |
+| [`api.md`](api.md)                       | Capa de API (una o varias APIs), tipos, entornos, interceptor y mock MSW |
+| [`styles.md`](styles.md)                 | Estilos compartidos + estilos de componente                              |
+| [`i18n.md`](i18n.md)                     | Textos visibles y claves de traducción                                   |
+| [`testing.md`](testing.md)               | Tests unitarios y e2e (cómo funciona Playwright)                         |
+| [`quality.md`](quality.md)               | Quality gates, git hooks, CI, Definition of Done y checklist             |
+| [Stack](../stack/README.md)              | Contrato y particularidades del framework                                |
+| [Estudio](design.md)                     | Diseño opcional sin dependencias de la aplicación                        |
+| [`../ai/workflow.md`](../ai/workflow.md) | Cómo trabajamos con IA (Copilot y Claude Code)                           |
 
 ---
 
@@ -36,10 +36,9 @@
    `shared/` no es un cajón de sastre.
 3. **Componentes tontos, lógica en servicios.** Los componentes orquestan y
    pintan; el estado compartido y la lógica de negocio viven en servicios.
-4. **Extraer a la mínima.** Cualquier transformación reutilizable (formateo,
-   mapeo, validación) va a un util, un pipe/filtro o un validator; nunca se
-   duplica ni se deja inline. Para transformaciones de presentación en plantilla
-   se prefieren pipes/filtros a métodos del componente.
+4. **Extraer cuando aporte algo.** Mantén las transformaciones simples junto a
+   su consumidor. Separa funciones puras cuando la lógica se repita o merezca
+   pruebas propias. Evita envoltorios que solo reenvían llamadas.
 5. **Reutilización**: un formulario que se usa en alta y en edición es **un solo
    componente** parametrizado; nunca dos copias.
 6. **Todo tipado, todo explícito**: TypeScript estricto, sin `any` (`unknown` +
@@ -109,16 +108,16 @@ scripts/                 ← Tooling (cada script con su *.test.mjs)
 src/
 ├── main.ts              ← Arranca el fake backend (si procede) y luego la app
 ├── app/
-│   ├── app.*            ← Shell (layout con enlace de salto), configuración (providers) y rutas raíz
+│   ├── app.*            ← Montaje de la UI, layout con enlace de salto y rutas raíz
 │   ├── core/
 │   │   ├── api/         ← Una carpeta por API y, dentro, una por familia de endpoints (api.md)
-│   │   ├── guards/      ← Guards de rutas (vacío en el template)
+│   │   ├── guards/      ← Protección de rutas si procede
 │   │   ├── i18n/        ← Traducciones, locale y título traducido de cada pantalla
 │   │   ├── interceptors/← Interceptor HTTP único (punto de enganche, api.md §6)
-│   │   └── services/    ← Servicios de infraestructura (vacío en el template)
-│   ├── pages/           ← Dominios de negocio (vertical slices); `main/` es el ejemplo
+│   │   └── services/    ← Servicios de infraestructura
+│   ├── pages/           ← Dominios de negocio (vertical slices); `main/` es el inicio sin datos
 │   └── shared/
-│       ├── components/  ← Componentes compartidos (header, footer)
+│       ├── components/  ← Componentes compartidos
 │       ├── constants/   ← Constantes (opciones estáticas de selects, radios…)
 │       ├── directives/
 │       ├── enums/       ← Enums transversales (AppPath…)
@@ -133,9 +132,9 @@ src/
 └── fake-backend/        ← Mock MSW, espejo de core/api (solo `npm start` y e2e)
 ```
 
-Las carpetas vacías llevan un `.gitkeep`: son **huecos de la arquitectura**,
-para que se vea dónde va cada cosa antes de que exista. Se rellenan cuando
-aparece el primer fichero (y el `.gitkeep` se borra).
+Es un mapa de ubicaciones, no una lista de carpetas obligatorias. Crea cada
+carpeta con su primer consumidor. No generes dominios de muestra, rutas sin uso
+ni APIs ficticias. `design/` queda fuera de `src/` y del build de la app.
 
 ### Estructura interna de un dominio (`pages/{domain}/`)
 
@@ -143,7 +142,7 @@ aparece el primer fichero (y el `.gitkeep` se borra).
 pages/{domain}/
 ├── {domain}.routes.ts   ← Rutas del dominio (lazy)
 ├── {screen}/            ← Una carpeta por pantalla (list/, detail/, registration/…)
-│   ├── {screen}.component.*
+│   ├── {screen}.*       ← Vista y test según el framework
 │   ├── components/      ← Sub-componentes propios de la pantalla
 │   ├── enums/
 │   └── services/        ← Estado propio de la pantalla
@@ -170,7 +169,7 @@ pantalla.
 ## 4. Nomenclatura
 
 ```
-*.component.ts / .html / .scss / .spec.ts
+Vista y estilos locales según el stack + .spec.ts
 *.service.ts      *.types.ts (NUNCA .model.ts ni .interface.ts)    *.enum.ts
 *.pipe.ts         *.directive.ts    *.guard.ts    *.interceptor.ts    *.strategy.ts    *.loader.ts
 *.utils.ts        *.validators.ts   *.routes.ts   *.constants.ts
@@ -258,7 +257,7 @@ e2e) y checklist manual en [`accessibility.md`](accessibility.md).
 | Un tipo de dominio compartido (átomo)       | `shared/models/`                                                                            |
 | Un valor de diseño (color, espacio…)        | `src/styles/base/_variables.scss` ([`styles.md`](styles.md))                                |
 | Un texto visible                            | `src/assets/i18n/es.json` ([`i18n.md`](i18n.md))                                            |
-| El título de una pantalla                   | `title` de su ruta, con una clave i18n ([`../stack/angular.md`](../stack/angular.md) §6)    |
+| El título de una pantalla                   | Título de su ruta, con una clave [i18n](i18n.md)                                            |
 | Probar la app local contra la API real      | `npm run start:api` ([`api.md`](api.md) §2)                                                 |
 | Lógica transversal de HTTP (auth, errores…) | `core/interceptors/` ([`api.md`](api.md) §6)                                                |
 | Un pendiente                                | `// TODO` + fila en `docs/project/TODOS.md` (skill `track-todos`)                           |

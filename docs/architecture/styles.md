@@ -2,9 +2,9 @@
 
 > Principio agnóstico de framework: **siempre hay una capa de estilos
 > compartidos** y, encima, los estilos propios de cada componente. Cómo se
-> encapsulan los estilos de componente depende del framework (Angular: ver
-> [`../stack/angular.md`](../stack/angular.md#9-estilos)); la estructura de
-> `src/styles/` es la misma en cualquier proyecto con Sass.
+> encapsulan los estilos de componente depende del
+> [stack activo](../stack/README.md); la estructura de `src/styles/` es la misma
+> en cualquier proyecto con Sass.
 
 No hay librería de estilos externa: el sistema es propio y vive en
 `src/styles/`. La tipografía, el espaciado, los colores y las utilidades se
@@ -27,8 +27,7 @@ impide escribir valores a pelo fuera del fichero de tokens (§5).
 > mismos valores ni las mismas clases en cada pantalla.
 
 Un estilo nace en su componente y sube a `src/styles/` **solo** cuando aparece
-un segundo consumidor real (así nació el mixin `page-container`, que comparten
-el `main`, la cabecera y el pie).
+un segundo consumidor real.
 
 ## 2. La carpeta `src/styles/`
 
@@ -84,8 +83,8 @@ y el único fichero donde se permiten colores en hexadecimal y valores en `px`:
   `$border-radius-xxl`.
 - **Breakpoints**: mapa `$breakpoints` (phone/tablet/laptop/desktop/wide-screen)
   que consume `@include breakpoint($device)`.
-- **Otros**: `$page-max-width`, `$bar-min-height` (cabecera y pie),
-  `$transition-speed`, `$z-index-*` (cabecera, enlace de salto) y `$shadow-*`.
+- **Otros**: `$page-max-width`, `$transition-speed`, `$z-index-skip-link` y
+  `$shadow-*`.
 
 > Por qué el interlineado no lleva unidad: un `line-height` en `rem` se hereda
 > como valor fijo (24px también para un título de 32px, que se pisa al partirse
@@ -94,8 +93,8 @@ y el único fichero donde se permiten colores en hexadecimal y valores en `px`:
 ### `base/_reset.scss` — reset moderno
 
 Sustituye a `normalize.css` (de 2018, pensado para Internet Explorer y el Edge
-antiguo, navegadores que Angular ya no soporta). Es corto, propio y pasa por
-Stylelint como el resto. Solo estructura, sin diseño:
+antiguo). Es corto, propio y pasa por Stylelint como el resto. Solo estructura,
+sin diseño:
 
 - `box-sizing: border-box` para todo y `text-size-adjust` estable en iOS.
 - Márgenes a cero en `body`, títulos, párrafos, `figure`, `blockquote`, `dl` y
@@ -104,8 +103,7 @@ Stylelint como el resto. Solo estructura, sin diseño:
 - Títulos con `text-wrap: balance` y textos con `text-wrap: pretty`; palabras y
   URLs largas parten (`overflow-wrap`) en vez de desbordar.
 - Imágenes, vídeo, `canvas` y `svg` `display: block` y `max-width: 100%`, e
-  imágenes y vídeo con `height: auto` (no se deforman al estrecharse, también
-  con `NgOptimizedImage`).
+  imágenes y vídeo con `height: auto` (no se deforman al estrecharse).
 - Controles de formulario con la tipografía de la página (`font: inherit`).
 - Lo que sigue siendo útil de normalize: tamaño de `small`, `sub`/`sup` sin
   alterar el interlineado y texto monoespaciado sin encogerse.
@@ -116,10 +114,9 @@ Stylelint como el resto. Solo estructura, sin diseño:
 `--color-background`…, generadas desde `$semantic-colors`) y
 `color-scheme: light`; `body` con la tipografía (`$font-family-base`,
 `$font-size-md`, `$line-height-base`) y los colores semánticos (`$color-text`
-sobre `$color-background`), y títulos con `$line-height-tight`. Además,
-`scroll-padding` en `html` con la altura de la cabecera fija: al tabular o
-saltar a un ancla, el elemento no queda tapado por ella (WCAG 2.4.11). Si la
-cabecera cambia de altura, se ajusta aquí.
+sobre `$color-background`), y títulos con `$line-height-tight`. No se presupone
+cabecera fija. Si la añades, ajusta `scroll-padding` para que al tabular o
+saltar a un ancla el elemento no quede tapado (WCAG 2.4.11).
 
 **Deliberadamente no hay** estilos de diseño de elementos: tamaños y colores de
 títulos, aspecto de inputs, selects, textareas y botones, estilo de foco
@@ -169,7 +166,7 @@ el componente solo añade sus espaciados y detalles propios.
 ```scss
 @use 'imports' as *; // primera línea: tokens, funciones y mixins
 
-:host {
+.summary-panel {
   display: flex;
   flex-direction: column;
   gap: $spacing-lg;
@@ -194,15 +191,15 @@ el componente solo añade sus espaciados y detalles propios.
 
 - **Tokens y mixins siempre**: nunca colores, espaciados ni tamaños a pelo, ni
   estilos inline en la plantilla (lo comprueban Stylelint y ESLint).
-- El aislamiento del componente lo da el framework (en Angular, la encapsulación
-  por defecto y `:host`); nunca se desactiva para "filtrar" estilos a otros
-  componentes: si algo debe ser global, va a `src/styles/`.
+- El aislamiento del componente lo da el framework; nunca se desactiva para
+  "filtrar" estilos a otros componentes: si algo debe ser global, va a
+  `src/styles/`.
 
 ## 4. Dónde poner un estilo nuevo
 
 | ¿Qué es?                                                       | Dónde                       |
 | -------------------------------------------------------------- | --------------------------- |
-| Solo lo usa un componente                                      | Su hoja, dentro de `:host`  |
+| Solo lo usa un componente                                      | Su hoja local               |
 | Un valor de diseño (color, espacio, tamaño, breakpoint…)       | `base/_variables.scss`      |
 | El estilo por defecto de un elemento HTML (decisión de diseño) | `base/_globals.scss`        |
 | Un patrón visual reutilizable que no es un componente          | `ui/` (un fichero por tema) |

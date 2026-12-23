@@ -18,15 +18,14 @@ describe('AppComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('renders the layout: header, routed content and footer', async () => {
+  it('renders the routed content in the only main landmark', async () => {
     const host = await render();
 
-    expect(host.querySelector('header app-header')).not.toBeNull();
+    expect(host.querySelectorAll('main')).toHaveLength(1);
     expect(host.querySelector('main router-outlet')).not.toBeNull();
-    expect(host.querySelector('footer app-footer')).not.toBeNull();
   });
 
-  it('starts with the skip link, before the header', async () => {
+  it('starts with the skip link', async () => {
     const host = await render();
 
     const skipLink = host.querySelector('#app-btn-skipToContent');

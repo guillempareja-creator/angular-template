@@ -3,6 +3,7 @@ import {
   type ApplicationConfig,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
 import {
   provideRouter,
   TitleStrategy,
@@ -14,9 +15,10 @@ import { provideI18n } from '@core/i18n/i18n.providers';
 import { TranslatedTitleStrategy } from '@core/i18n/translated-title.strategy';
 import { httpInterceptor } from '@core/interceptors/http.interceptor';
 
+import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 
-export const appConfig: ApplicationConfig = {
+const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(
@@ -29,3 +31,7 @@ export const appConfig: ApplicationConfig = {
     provideI18n(),
   ],
 };
+
+export async function startApp(): Promise<void> {
+  await bootstrapApplication(AppComponent, appConfig);
+}

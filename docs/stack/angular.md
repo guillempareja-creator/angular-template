@@ -127,8 +127,7 @@ export class EntityFormComponent {
   devuelve una `Promise`. Da los tres estados sin código propio (`isLoading()`,
   `error()`, `hasValue()`/`value()`), `reload()` para reintentar o refrescar y,
   con `params`, recarga sola cuando cambian (filtros, `:id`) descartando las
-  respuestas viejas. Referencia:
-  [`main.component.ts`](../../src/app/pages/main/main.component.ts).
+  respuestas viejas. Ejemplo para la primera pantalla con datos:
 
   ```typescript
   // Data
@@ -282,8 +281,8 @@ El template no trae formularios: `@angular/forms` se instala con el primero
 - `npm run start:api` = `development` + `without-mocks` + `proxyConfig`
   (`proxy.conf.mjs`, que lee las URLs de `src/environments/`): la app local
   contra la API real de test sin CORS ([`api.md`](../architecture/api.md) §2).
-- `main.ts` espera a `enableMocking()` antes de `bootstrapApplication` para que
-  MSW intercepte desde la primera petición.
+- `main.ts` espera a `enableMocking()` antes de `startApp()` (`app.config.ts`,
+  `bootstrapApplication`) para que MSW intercepte desde la primera petición.
 
 ## 11. Tests
 
@@ -296,22 +295,22 @@ y `whenStable()` no resolvería nunca; para asertar el estado "cargando" se pint
 una vez con `fixture.detectChanges()` (o se resuelve después una promesa
 controlada).
 
-| Qué             | Cómo                                                                                                            | Referencia                                             |
-| --------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Componente      | `TestBed.createComponent(C)` + `await fixture.whenStable()` tras cada cambio de estado                          | `pages/main/main.component.spec.ts`                    |
-| `resource()`    | Datos/error: `mockResolvedValue` / `mockRejectedValue` + `whenStable()`; cargando: `fixture.detectChanges()`    | `pages/main/main.component.spec.ts`                    |
-| Dependencias    | `{ provide: X, useValue: { método: vi.fn() } }`; signals del servicio → `signal()` real                         | `pages/main/main.component.spec.ts`                    |
-| Signal inputs   | `fixture.componentRef.setInput('data', valor)` + `await fixture.whenStable()`                                   | —                                                      |
-| Outputs         | `fixture.componentInstance.save.subscribe(spy)` (en specs sí se permite)                                        | —                                                      |
-| Foco y teclado  | `element.click()` / `focus()` y `document.activeElement`                                                        | `app.component.spec.ts`                                |
-| Servicio de API | `provideHttpClient()` + `provideHttpClientTesting()` + `HttpTestingController` (`expectOne`, `flush`, `verify`) | `core/api/example-api/example/example.service.spec.ts` |
-| Interceptor     | `provideHttpClient(withInterceptors([x]))` + `HttpTestingController`                                            | `core/interceptors/http.interceptor.spec.ts`           |
-| Rutas           | `provideRouter(routes)` + `RouterTestingHarness.create()` + `navigateByUrl`                                     | `app.routes.spec.ts`                                   |
-| Título          | Rutas de prueba con `title` + `TestBed.inject(Title).getTitle()`                                                | `core/i18n/translated-title.strategy.spec.ts`          |
-| Guard funcional | `TestBed.runInInjectionContext(() => guard(route, state))`                                                      | —                                                      |
-| Inicializadores | `await TestBed.inject(ApplicationInitStatus).donePromise`                                                       | `core/i18n/i18n.providers.spec.ts`                     |
-| Traducciones    | `provideTranslateService()` → se asertan claves                                                                 | `shared/components/header/header.component.spec.ts`    |
-| Tiempo          | `vi.useFakeTimers()` + `vi.advanceTimersByTime(ms)`; `vi.useRealTimers()` en `afterEach`                        | —                                                      |
+| Qué             | Cómo                                                                                                            | Referencia                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Componente      | `TestBed.createComponent(C)` + `await fixture.whenStable()` tras cada cambio de estado                          | `pages/main/main.component.spec.ts`           |
+| `resource()`    | Datos/error: `mockResolvedValue` / `mockRejectedValue` + `whenStable()`; cargando: `fixture.detectChanges()`    | §4 (para vistas con datos)                    |
+| Dependencias    | `{ provide: X, useValue: { método: vi.fn() } }`; signals del servicio → `signal()` real                         | —                                             |
+| Signal inputs   | `fixture.componentRef.setInput('data', valor)` + `await fixture.whenStable()`                                   | —                                             |
+| Outputs         | `fixture.componentInstance.save.subscribe(spy)` (en specs sí se permite)                                        | —                                             |
+| Foco y teclado  | `element.click()` / `focus()` y `document.activeElement`                                                        | `app.component.spec.ts`                       |
+| Servicio de API | `provideHttpClient()` + `provideHttpClientTesting()` + `HttpTestingController` (`expectOne`, `flush`, `verify`) | `core/interceptors/http.interceptor.spec.ts`  |
+| Interceptor     | `provideHttpClient(withInterceptors([x]))` + `HttpTestingController`                                            | `core/interceptors/http.interceptor.spec.ts`  |
+| Rutas           | `provideRouter(routes)` + `RouterTestingHarness.create()` + `navigateByUrl`                                     | `app.routes.spec.ts`                          |
+| Título          | Rutas de prueba con `title` + `TestBed.inject(Title).getTitle()`                                                | `core/i18n/translated-title.strategy.spec.ts` |
+| Guard funcional | `TestBed.runInInjectionContext(() => guard(route, state))`                                                      | —                                             |
+| Inicializadores | `await TestBed.inject(ApplicationInitStatus).donePromise`                                                       | `core/i18n/i18n.providers.spec.ts`            |
+| Traducciones    | `provideTranslateService()` → se asertan claves                                                                 | `pages/main/main.component.spec.ts`           |
+| Tiempo          | `vi.useFakeTimers()` + `vi.advanceTimersByTime(ms)`; `vi.useRealTimers()` en `afterEach`                        | —                                             |
 
 ## 12. Reglas de lint de Angular
 
