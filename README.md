@@ -68,7 +68,7 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 
 Ejecuta `npm run design` y abre [el estudio](http://localhost:4400/). No necesitas
 arrancar Angular ni un backend. Explora los tokens reales, abre el
-[catálogo de bolígrafos](http://localhost:4400/#pages/catalog) y pulsa **Presentar**
+[acortador de Nexo](http://localhost:4400/#pages/nexo/start) y pulsa **Presentar**
 para navegar sin herramientas. **Ver código** muestra la página y los componentes
 que utiliza, con su HTML y SCSS originales.
 

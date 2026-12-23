@@ -4,7 +4,8 @@
     "skip": "Saltar al diseño",
     "menu": "Explorar",
     "tokens": "Tokens",
-    "components": "Componentes",
+    "controls": "Controles",
+    "components": "Componentes compuestos",
     "pages": "Páginas",
     "filter": "Filtrar por nombre o valor",
     "tip": "Pulsa una muestra para copiar su referencia Sass.",
@@ -22,6 +23,7 @@
     "close": "Cerrar",
     "missing": "Diseño no encontrado",
     "componentError": "Componente inexistente o referencia circular",
+    "variantError": "Variante inexistente o duplicada",
     "textError": "Falta la traducción",
     "sample": "Aa",
     "groups": {
@@ -33,7 +35,29 @@
       "effects": "Sombras, capas y movimiento",
       "other": "Otros"
     },
+    "baseColors": "Otras paletas del template",
+    "roles": {
+      "color-nexo-primary": "Primario · Verde neón",
+      "color-nexo-background": "Fondo · Negro",
+      "color-nexo-surface": "Superficie",
+      "color-nexo-panel": "Panel",
+      "color-nexo-divider": "Separadores",
+      "color-nexo-border": "Borde de control",
+      "color-nexo-muted": "Texto secundario",
+      "color-nexo-text": "Texto principal",
+      "color-nexo-primary-hover": "Primario al pasar el cursor",
+      "color-nexo-error": "Error y eliminación",
+      "color-nexo-tint": "Tinte de iconos",
+      "color-nexo-glow": "Resplandor",
+      "color-nexo-halo": "Halo del título",
+      "shadow-nexo-card": "Panel elevado",
+      "shadow-nexo-composer": "Acortador",
+      "shadow-nexo-button": "Botón primario",
+      "shadow-nexo-focus": "Aura de foco",
+      "font-weight-nexo-heavy": "Titular de Nexo"
+    },
     "palettes": {
+      "nexo": "Nexo · Colores de la web",
       "primary": "Primarios",
       "secondary": "Secundarios",
       "error": "Error",
@@ -46,25 +70,145 @@
     }
   },
   "components": {
-    "pen": "Bolígrafo",
-    "series": "Muestrario"
+    "nexo/controls/buttons": "Nexo · Botones",
+    "nexo/controls/inputs": "Nexo · Campos de texto",
+    "nexo/controls/select": "Nexo · Selector de caducidad",
+    "nexo/controls/links": "Nexo · Enlaces de acción",
+    "nexo/options": "Nexo · Personalización",
+    "nexo/header": "Nexo · Navegación",
+    "nexo/hero": "Nexo · Cadena de neón",
+    "nexo/composer": "Nexo · Acortador",
+    "nexo/list": "Nexo · Lista de enlaces",
+    "nexo/receipt": "Nexo · Enlace creado"
   },
   "pages": {
-    "catalog": "Catálogo",
-    "detail": "Ficha de producto"
+    "nexo/start": "Nexo · Inicio",
+    "nexo/invalid": "Nexo · URL no válida",
+    "nexo/loading": "Nexo · Acortando",
+    "nexo/error": "Nexo · Error de conexión",
+    "nexo/result": "Nexo · Resultado",
+    "nexo/copied": "Nexo · Copia de kit-ui",
+    "nexo/copied-dev": "Nexo · Copia de dev-26",
+    "nexo/copied-pulse": "Nexo · Copia de pulso",
+    "nexo/links": "Nexo · Mis enlaces",
+    "nexo/empty": "Nexo · Sin enlaces",
+    "nexo/expired": "Nexo · Enlace caducado",
+    "nexo/delete": "Nexo · Confirmar eliminación",
+    "nexo/deleted": "Nexo · Enlace eliminado",
+    "nexo/stats": "Nexo · Estadísticas",
+    "nexo/help": "Nexo · Ayuda"
   },
-  "shop": {
-    "brand": "Trazo.",
-    "edition": "Colección 01 / Gel",
-    "headline": "Tinta sobre papel.",
-    "intro": "Tres acabados. Una misma punta de gel de 0,5 mm.",
-    "first": "01 / Petróleo",
-    "second": "02 / Arcilla",
-    "third": "03 / Menta",
-    "price": "12,00 €",
-    "discover": "Descubrir el modelo 01",
-    "back": "Volver al catálogo",
-    "name": "Petróleo",
-    "description": "Aluminio mate, clip de acero y tinta azul. Un bolígrafo recargable para escribir a diario."
+  "nexo": {
+    "brand": "NEXO",
+    "controls": {
+      "label": "Nexo / Controles",
+      "buttons": "Botones",
+      "inputs": "Campos de texto",
+      "select": "Selector de caducidad",
+      "links": "Enlaces de acción",
+      "try": "Pasa el cursor, mantén pulsado o usa Tab para comprobar el foco.",
+      "edit": "Prueba el campo con una dirección completa y con texto sin protocolo.",
+      "primary": "Primario",
+      "submit": "Primario con icono",
+      "secondary": "Secundario",
+      "danger": "Destructivo",
+      "icon": "Solo icono",
+      "disabled": "Deshabilitado",
+      "url": "URL con icono",
+      "plain": "Texto simple",
+      "error": "URL con error",
+      "navigation": "Navegación",
+      "expiry": "Cuatro opciones · Sin caducidad por defecto"
+    },
+    "nav": {
+      "skip": "Saltar al contenido principal",
+      "create": "Acortar",
+      "links": "Mis enlaces",
+      "stats": "Estadísticas",
+      "help": "Ayuda"
+    },
+    "hero": {
+      "label": "Acortador de URL",
+      "title": "Enlaces cortos.",
+      "accent": "Más impacto."
+    },
+    "form": {
+      "label": "URL de destino",
+      "placeholder": "Pega aquí tu URL larga…",
+      "submit": "Acortar URL",
+      "options": "Personalizar enlace",
+      "alias": "Alias opcional · nxo.to/",
+      "example": "kit-ui",
+      "expiry": "Caducidad",
+      "never": "Sin caducidad",
+      "day": "24 horas",
+      "week": "7 días",
+      "month": "30 días",
+      "secure": "Conexión segura",
+      "invalid": "Escribe una URL completa que empiece por https:// o http://.",
+      "invalidTitle": "Revisa la dirección",
+      "wrong": "estudio.example/recursos",
+      "loading": "Acortando tu URL…",
+      "error": "No se pudo crear el enlace",
+      "offline": "Comprueba tu conexión y vuelve a intentarlo."
+    },
+    "recent": "Enlaces recientes",
+    "all": "Ver todos",
+    "new": "Acortar otra URL",
+    "add": "Nuevo enlace",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "created": "Enlace creado",
+    "ready": "Listo para compartir",
+    "remove": "Eliminar enlace",
+    "kit": {
+      "short": "nxo.to/kit-ui",
+      "url": "https://estudio.example/recursos/sistema-de-diseno/componentes-y-plantillas",
+      "time": "Hace 2 min",
+      "clicks": "128 clics",
+      "copy": "Copiar nxo.to/kit-ui"
+    },
+    "dev": {
+      "short": "nxo.to/dev-26",
+      "url": "https://codigo.example/eventos/2026/encuentro-de-desarrollo-web",
+      "time": "Hace 3 h",
+      "clicks": "86 clics",
+      "expiry": "Caduca en 7 días",
+      "copy": "Copiar nxo.to/dev-26"
+    },
+    "pulse": {
+      "short": "nxo.to/pulso",
+      "url": "https://audio.example/podcast/pulso-digital/episodio-42",
+      "time": "Ayer",
+      "clicks": "342 clics",
+      "copy": "Copiar nxo.to/pulso"
+    },
+    "history": {
+      "active": "Activos (3)",
+      "expired": "Caducados (1)",
+      "old": "nxo.to/demo-25",
+      "oldUrl": "https://estudio.example/archivo/demo-2025",
+      "unavailable": "Este enlace ha caducado y ya no redirige a su destino.",
+      "empty": "Aún no tienes enlaces",
+      "first": "Crea tu primer enlace corto para verlo aquí.",
+      "confirm": "¿Eliminar nxo.to/kit-ui?",
+      "warning": "El enlace dejará de funcionar y perderás sus estadísticas. Esta acción no se puede deshacer.",
+      "deleted": "Se ha eliminado nxo.to/kit-ui."
+    },
+    "stats": {
+      "period": "Desde el primer enlace",
+      "total": "556 clics",
+      "rank": "Clics por enlace activo"
+    },
+    "help": {
+      "create": "¿Cómo acorto una URL?",
+      "steps": "Pega la dirección completa en URL de destino y elige Acortar URL. En el resultado, selecciona Copiar enlace para compartirlo.",
+      "alias": "¿Puedo elegir el nombre y la caducidad?",
+      "settings": "Despliega Personalizar enlace antes de acortar la URL. Escribe un alias después de nxo.to/ y elige cuánto tiempo estará activo.",
+      "manage": "¿Dónde consulto la dirección original?",
+      "details": "En Mis enlaces, despliega un enlace para ver su destino completo y cuándo caduca."
+    }
   }
 }

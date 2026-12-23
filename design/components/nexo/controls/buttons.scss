@@ -1,0 +1,47 @@
+@use 'imports' as *;
+@use '../../../nexo' as *;
+
+.nx-submit {
+  @include primary;
+
+  min-height: $spacing-3xl;
+  padding-inline: $spacing-lg;
+
+  @include breakpoint('tablet') {
+    padding-inline: $spacing-xs;
+  }
+}
+
+.nx-copy {
+  @include action;
+
+  width: rem(44);
+  padding: 0;
+  border-color: $color-nexo-divider;
+}
+
+:is(.nx-submit, .nx-copy) svg {
+  width: $spacing-sm;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.nx-button.nx-danger {
+  color: $color-nexo-error;
+  border-color: currentcolor;
+
+  &:hover {
+    color: $color-nexo-background;
+    background: $color-nexo-error;
+  }
+}
+
+.nx-button:disabled {
+  color: $color-nexo-muted;
+  cursor: not-allowed;
+  background: $color-nexo-panel;
+  border-color: $color-nexo-divider;
+}

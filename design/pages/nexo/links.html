@@ -1,0 +1,20 @@
+<template data-use="nexo/header"></template>
+<main id="nx-content" tabindex="-1" class="nx-main nx-links">
+  <div class="nx-heading">
+    <h1>{{ 'nexo.nav.links' | translate }}</h1>
+    <a id="nexo-links-link-new" class="nx-primary" href="#pages/nexo/start">
+      {{ 'nexo.add' | translate }}
+    </a>
+  </div>
+  <div class="nx-actions">
+    <span class="nx-label">{{ 'nexo.history.active' | translate }}</span>
+    <a
+      id="nexo-links-link-expired"
+      class="nx-button"
+      href="#pages/nexo/expired"
+    >
+      {{ 'nexo.history.expired' | translate }}
+    </a>
+  </div>
+  <template data-use="nexo/list"></template>
+</main>

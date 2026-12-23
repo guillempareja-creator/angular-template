@@ -1,0 +1,21 @@
+<template data-use="nexo/header"></template>
+<main id="nx-content" tabindex="-1" class="nx-main nx-narrow">
+  <section class="nx-card">
+    <p class="nx-label">{{ 'nexo.hero.label' | translate }}</p>
+    <h1 class="nx-error">{{ 'nexo.form.error' | translate }}</h1>
+    <p role="alert">{{ 'nexo.form.offline' | translate }}</p>
+    <p>{{ 'nexo.kit.url' | translate }}</p>
+    <div class="nx-actions">
+      <a
+        id="nexo-error-link-retry"
+        class="nx-primary"
+        href="#pages/nexo/result"
+      >
+        {{ 'nexo.retry' | translate }}
+      </a>
+      <a id="nexo-error-link-cancel" class="nx-button" href="#pages/nexo/start">
+        {{ 'nexo.cancel' | translate }}
+      </a>
+    </div>
+  </section>
+</main>

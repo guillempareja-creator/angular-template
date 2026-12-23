@@ -1,0 +1,27 @@
+<template data-use="nexo/header"></template>
+<main id="nx-content" tabindex="-1" class="nx-main nx-narrow nx-help">
+  <section class="nx-card">
+    <h1>{{ 'nexo.nav.help' | translate }}</h1>
+    <details open>
+      <summary id="nexo-help-btn-create">
+        {{ 'nexo.help.create' | translate }}
+      </summary>
+      <p>{{ 'nexo.help.steps' | translate }}</p>
+    </details>
+    <details>
+      <summary id="nexo-help-btn-alias">
+        {{ 'nexo.help.alias' | translate }}
+      </summary>
+      <p>{{ 'nexo.help.settings' | translate }}</p>
+    </details>
+    <details>
+      <summary id="nexo-help-btn-manage">
+        {{ 'nexo.help.manage' | translate }}
+      </summary>
+      <p>{{ 'nexo.help.details' | translate }}</p>
+    </details>
+    <a id="nexo-help-link-new" class="nx-primary" href="#pages/nexo/start">
+      {{ 'nexo.add' | translate }}
+    </a>
+  </section>
+</main>

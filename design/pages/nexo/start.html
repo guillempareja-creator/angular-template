@@ -1,0 +1,17 @@
+<template data-use="nexo/header"></template>
+<main id="nx-content" tabindex="-1" class="nx-main nx-create">
+  <template data-use="nexo/hero"></template>
+  <template data-use="nexo/composer"></template>
+  <section class="nx-recent">
+    <div class="nx-heading">
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4v5h5m-5 0a9 9 0 1 1 0 6m9-8v5l3 2" />
+        </svg>
+        {{ 'nexo.recent' | translate }}
+      </h2>
+      <template data-use="nexo/controls/links" data-variant="all"></template>
+    </div>
+    <template data-use="nexo/list"></template>
+  </section>
+</main>

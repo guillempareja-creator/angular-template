@@ -31,7 +31,9 @@ export function groupSamples(tokens, group, query) {
   const matches = tokens.filter(
     (item) =>
       item.group === group &&
-      `${item.reference} ${item.value}`.toLowerCase().includes(filter),
+      `${item.reference} ${item.value} ${item.label ?? ''}`
+        .toLowerCase()
+        .includes(filter),
   );
   return Object.groupBy(matches, (item) => item.palette);
 }
@@ -57,7 +59,7 @@ function translate(source, texts) {
 export function compose(document, id, library, texts) {
   const used = new Set();
 
-  function expand(key, parents) {
+  function expand(key, parents, variant) {
     const entry = library.get(key);
     if (!entry || parents.includes(key)) {
       throw new Error(
@@ -66,11 +68,24 @@ export function compose(document, id, library, texts) {
     }
     const fragment = document.createElement('template');
     fragment.innerHTML = translate(entry.html, texts);
+    if (variant) {
+      const parts = [
+        ...fragment.content.querySelectorAll('[data-part]'),
+      ].filter((node) => node.dataset.part === variant);
+      if (parts.length !== 1) {
+        throw new Error(`${texts.studio.variantError}: ${key} → ${variant}`);
+      }
+      fragment.content.replaceChildren(parts[0]);
+    }
     for (const slot of fragment.content.querySelectorAll(
       'template[data-use]',
     )) {
       slot.replaceWith(
-        expand(`components/${slot.dataset.use}`, [...parents, key]),
+        expand(
+          `components/${slot.dataset.use}`,
+          [...parents, key],
+          slot.dataset.variant,
+        ),
       );
     }
     used.add(key);

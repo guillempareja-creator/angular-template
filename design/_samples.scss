@@ -1,4 +1,5 @@
 @use 'imports' as *;
+@use 'nexo' as *;
 
 .tokens {
   padding: $spacing-md $spacing-lg;
@@ -20,7 +21,7 @@
     color: $color-text;
   }
 
-  > div {
+  div {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(210)), 1fr));
     gap: $spacing-2xs;
@@ -28,7 +29,39 @@
   }
 
   .colors {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(154)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(196)), 1fr));
+  }
+
+  summary {
+    padding-block: $spacing-2xs;
+    margin-top: $spacing-md;
+    font-weight: $font-weight-semibold;
+    color: $color-primary-700;
+    cursor: pointer;
+  }
+
+  .colors:has([data-token^='color-nexo-']),
+  .effects:has([data-token^='shadow-nexo-']) {
+    padding: $spacing-xs;
+    background: $color-nexo-background;
+    border-radius: $border-radius-lg;
+  }
+
+  button:has([data-token*='-nexo-']) {
+    @include focus-ring;
+
+    color: $color-nexo-text;
+    background: $color-nexo-panel;
+    border-color: $color-nexo-divider;
+
+    small {
+      color: $color-nexo-muted;
+    }
+  }
+
+  .effects [data-token^='shadow-nexo-'] {
+    margin: $spacing-2xs;
+    background: $color-nexo-surface;
   }
 
   button {
@@ -73,6 +106,10 @@
   .colors span {
     background: var(--sample);
     border: $border-width-sm solid $color-neutral-100;
+  }
+
+  .colors [data-token^='color-nexo-'] {
+    border-color: $color-nexo-divider;
   }
 
   .spacing span {

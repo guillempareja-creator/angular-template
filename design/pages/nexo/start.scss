@@ -1,0 +1,29 @@
+@use 'imports' as *;
+@use '../../nexo' as *;
+
+.nx-recent {
+  min-width: 0;
+
+  .nx-heading {
+    gap: $spacing-3xs;
+    margin-bottom: $spacing-xs;
+  }
+
+  h2 {
+    display: flex;
+    gap: $spacing-2xs;
+    align-items: center;
+    font-size: $font-size-lg;
+    letter-spacing: -0.03em;
+  }
+
+  h2 svg {
+    width: $spacing-sm;
+    color: $color-nexo-primary;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}

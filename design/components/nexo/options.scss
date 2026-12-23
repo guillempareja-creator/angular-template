@@ -1,0 +1,68 @@
+@use 'imports' as *;
+@use '../../nexo' as *;
+
+.nx-options {
+  position: relative;
+  font-size: $font-size-sm;
+  color: $color-nexo-muted;
+
+  span,
+  summary {
+    display: flex;
+    gap: $spacing-3xs;
+    align-items: center;
+    min-height: $spacing-xl;
+  }
+
+  span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: $font-size-xs;
+  }
+
+  summary {
+    @include interactive;
+
+    width: fit-content;
+    font-weight: $font-weight-semibold;
+    color: $color-nexo-text;
+    list-style: none;
+
+    &:hover {
+      color: $color-nexo-primary;
+    }
+  }
+
+  svg {
+    flex: none;
+    width: rem(17);
+    color: $color-nexo-primary;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  details[open] svg:last-child {
+    transform: rotate(180deg);
+  }
+}
+
+.nx-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-xs;
+  padding-block: $spacing-2xs;
+}
+
+@media (width <= 38rem) {
+  .nx-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nx-options span {
+    display: none;
+  }
+}

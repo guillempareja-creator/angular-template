@@ -22,6 +22,44 @@ test('provides a copyable map lookup and keeps new token families discoverable',
   assert.deepEqual(groupSamples([token], 'other', 'height')[''], [token]);
 });
 
+test('filters the theme by its visible role as well as the Sass value', () => {
+  const primary = {
+    ...describeToken('color-nexo-primary', '#abcdef'),
+    label: texts.studio.roles['color-nexo-primary'],
+  };
+  const tokens = [primary, describeToken('color-primary-500', '#123456')];
+  assert.deepEqual(groupSamples(tokens, 'colors', primary.label).nexo, [
+    primary,
+  ]);
+  assert.deepEqual(groupSamples(tokens, 'colors', '#abcdef').nexo, [primary]);
+});
+
+test('composes only the requested variants and rejects missing or ambiguous parts', () => {
+  const { document } = new JSDOM().window;
+  const library = new Map([
+    [
+      'components/controls',
+      {
+        html: '<main><button data-part="copy">Copy</button><button data-part="other"></button><button data-part="other"></button></main>',
+        css: 'button{}',
+      },
+    ],
+  ]);
+  const render = (variant) => {
+    library.set('pages/demo', {
+      html: `<template data-use="controls" data-variant="${variant}"></template>`,
+    });
+    compose(document, 'pages/demo', library, texts);
+  };
+
+  render('copy');
+  assert.equal(document.body.children.length, 1);
+  assert.equal(document.body.firstElementChild.tagName, 'BUTTON');
+  assert.equal(document.body.textContent, 'Copy');
+  assert.throws(() => render('missing'), /controls → missing/);
+  assert.throws(() => render('other'), /controls → other/);
+});
+
 test('composes nested parts, escapes translations and applies each stylesheet once', () => {
   const { document } = new JSDOM().window;
   const library = new Map([
@@ -68,7 +106,7 @@ test('reports missing components, circular references and unknown translations',
     /card → components\/card/,
   );
   assert.throws(
-    () => render("{{ 'shop.unknown' | translate }}"),
-    /shop\.unknown/,
+    () => render("{{ 'nexo.unknown' | translate }}"),
+    /nexo\.unknown/,
   );
 });

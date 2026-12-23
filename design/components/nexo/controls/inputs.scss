@@ -1,0 +1,78 @@
+@use 'imports' as *;
+@use '../../../nexo' as *;
+
+.nx-field {
+  @include field-group;
+
+  input {
+    @include field;
+
+    font-size: $font-size-md;
+    font-weight: $font-weight-regular;
+  }
+
+  p[role='alert'] {
+    display: none;
+    font-weight: $font-weight-regular;
+    overflow-wrap: anywhere;
+    color: $color-nexo-error;
+  }
+}
+
+.nx-destination {
+  gap: $spacing-2xs;
+
+  &:has(:user-invalid) [role='alert'] {
+    display: block;
+  }
+}
+
+.nx-invalid-url {
+  input:invalid {
+    border-color: $color-nexo-error;
+  }
+
+  &:has(:invalid) [role='alert'] {
+    display: block;
+  }
+}
+
+.nx-url-control {
+  position: relative;
+  min-width: 0;
+
+  svg {
+    position: absolute;
+    top: rem(17);
+    left: $spacing-sm;
+    width: rem(22);
+    color: $color-nexo-muted;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    pointer-events: none;
+  }
+
+  input {
+    min-height: $spacing-3xl;
+    padding-left: $spacing-3xl;
+  }
+
+  .nx-hint {
+    @include text-ellipsis;
+
+    position: absolute;
+    inset: $spacing-xs $spacing-xs auto $spacing-3xl;
+    display: none;
+    font-size: $font-size-md;
+    font-weight: $font-weight-regular;
+    color: $color-nexo-muted;
+    pointer-events: none;
+  }
+
+  input:placeholder-shown + .nx-hint {
+    display: block;
+  }
+}

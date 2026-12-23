@@ -1,0 +1,28 @@
+<template data-use="nexo/header"></template>
+<main id="nx-content" tabindex="-1" class="nx-main nx-narrow">
+  <section class="nx-card nx-correction">
+    <p class="nx-label">{{ 'nexo.hero.label' | translate }}</p>
+    <h1>{{ 'nexo.form.invalidTitle' | translate }}</h1>
+    <template data-use="nexo/controls/inputs" data-variant="error"></template>
+    <div class="nx-actions">
+      <template
+        data-use="nexo/controls/buttons"
+        data-variant="disabled"
+      ></template>
+      <a
+        id="nexo-invalid-link-result"
+        class="nx-primary"
+        href="#pages/nexo/result"
+      >
+        {{ 'nexo.form.submit' | translate }}
+      </a>
+      <a
+        id="nexo-invalid-link-cancel"
+        class="nx-button"
+        href="#pages/nexo/start"
+      >
+        {{ 'nexo.cancel' | translate }}
+      </a>
+    </div>
+  </section>
+</main>

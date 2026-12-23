@@ -1,0 +1,23 @@
+<main class="nx-specimens">
+  <header>
+    <span>{{ 'nexo.controls.label' | translate }}</span>
+    <h1>{{ 'nexo.controls.select' | translate }}</h1>
+    <p>{{ 'nexo.controls.try' | translate }}</p>
+  </header>
+  <figure>
+    <figcaption>{{ 'nexo.controls.expiry' | translate }}</figcaption>
+    <label
+      class="nx-select"
+      data-part="expiry"
+      for="nexo-composer-select-expiry"
+    >
+      {{ 'nexo.form.expiry' | translate }}
+      <select id="nexo-composer-select-expiry">
+        <option>{{ 'nexo.form.never' | translate }}</option>
+        <option>{{ 'nexo.form.day' | translate }}</option>
+        <option>{{ 'nexo.form.week' | translate }}</option>
+        <option>{{ 'nexo.form.month' | translate }}</option>
+      </select>
+    </label>
+  </figure>
+</main>

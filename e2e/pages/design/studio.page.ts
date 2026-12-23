@@ -27,15 +27,37 @@ export class StudioPage {
   }
 
   public async follow(name: string): Promise<void> {
-    await this.page.frameLocator('iframe').getByRole('link', { name }).click();
+    await this.viewport.contentFrame().getByRole('link', { name }).click();
   }
 
   public async showCode(): Promise<void> {
     await this.page.getByRole('button', { name: texts.studio.code }).click();
   }
 
+  public get viewport() {
+    return this.page.locator('iframe');
+  }
+
   public get preview() {
-    return this.page.frameLocator('iframe').getByRole('main');
+    return this.viewport.contentFrame().getByRole('main');
+  }
+
+  public get destination() {
+    return this.preview.getByRole('textbox', { name: texts.nexo.form.label });
+  }
+
+  public async skipNavigation(): Promise<void> {
+    await this.viewport
+      .contentFrame()
+      .getByRole('link', { name: texts.nexo.nav.skip })
+      .press('Enter');
+  }
+
+  public async customizeLink(): Promise<void> {
+    await this.preview.getByText(texts.nexo.form.options).click();
+    await this.preview
+      .getByLabel(texts.nexo.form.alias)
+      .fill(texts.nexo.form.example);
   }
 
   public get source() {
@@ -48,5 +70,23 @@ export class StudioPage {
 
   public get samples() {
     return this.page.getByRole('main').getByRole('button');
+  }
+
+  public async sampleColor(label: string): Promise<string> {
+    return this.samples
+      .filter({ hasText: label })
+      .locator('[data-token]')
+      .evaluate((swatch) => getComputedStyle(swatch).backgroundColor);
+  }
+
+  public get copyLink() {
+    return this.preview.getByRole('link', {
+      name: texts.nexo.copy,
+      exact: true,
+    });
+  }
+
+  public get disabledSubmit() {
+    return this.preview.getByRole('button', { name: texts.nexo.form.submit });
   }
 }

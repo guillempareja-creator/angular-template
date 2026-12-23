@@ -1,0 +1,64 @@
+@use 'imports' as *;
+@use '../../nexo' as *;
+@include button-variants;
+
+body {
+  color: $color-nexo-text;
+  color-scheme: dark;
+  background: $color-nexo-background;
+}
+
+body > :is(.nx-options, .nx-hero, .nx-composer, .nx-list, .nx-receipt) {
+  width: min(100% - $spacing-lg, rem(1080));
+  margin: $spacing-lg auto;
+}
+
+.nx-specimens {
+  max-width: rem(940);
+  padding: $spacing-xl $spacing-lg;
+  margin: auto;
+
+  header {
+    display: grid;
+    gap: $spacing-3xs;
+    padding-bottom: $spacing-lg;
+    border-bottom: $border-width-sm solid $color-nexo-divider;
+  }
+
+  header span {
+    @include eyebrow;
+  }
+
+  h1 {
+    font-size: $font-size-2xl;
+    letter-spacing: -0.04em;
+  }
+
+  header p {
+    color: $color-nexo-muted;
+  }
+
+  figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: $spacing-sm;
+    place-items: center start;
+    padding-block: $spacing-md;
+    border-bottom: $border-width-sm solid $color-nexo-divider;
+  }
+
+  figcaption {
+    font-family: $font-family-mono;
+    font-size: $font-size-sm;
+    color: $color-nexo-primary;
+  }
+
+  @include breakpoint('tablet') {
+    padding: $spacing-md $spacing-xs;
+
+    figure {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $spacing-2xs;
+    }
+  }
+}

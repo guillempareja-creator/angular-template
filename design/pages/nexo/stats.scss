@@ -1,0 +1,58 @@
+@use 'imports' as *;
+@use '../../nexo' as *;
+
+.nx-chart {
+  strong {
+    font-size: $font-size-2xl;
+    letter-spacing: -0.04em;
+    color: $color-nexo-primary;
+    text-shadow: 0 0 $spacing-sm $color-nexo-glow;
+  }
+
+  h2 {
+    font-size: $font-size-lg;
+  }
+
+  dl,
+  dd {
+    display: grid;
+    gap: $spacing-xs;
+    align-items: center;
+    font-family: $font-family-mono;
+  }
+
+  dl {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  dd {
+    grid-template-columns: minmax(0, 1fr) 9ch;
+    text-align: right;
+  }
+
+  meter {
+    width: 100%;
+    height: $spacing-lg;
+    filter: drop-shadow(0 0 $spacing-3xs $color-nexo-tint);
+
+    &::-webkit-meter-bar {
+      background: $color-nexo-background;
+      border: 0;
+    }
+
+    &::-webkit-meter-optimum-value {
+      background: repeating-linear-gradient(
+        105deg,
+        $color-nexo-primary 0 $spacing-2xs,
+        $color-nexo-background $spacing-2xs $spacing-xs
+      );
+    }
+  }
+
+  @include breakpoint('phone') {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $spacing-3xs;
+    }
+  }
+}

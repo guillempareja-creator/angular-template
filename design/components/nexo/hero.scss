@@ -1,0 +1,129 @@
+@use 'sass:color';
+@use 'imports' as *;
+@use '../../nexo' as *;
+
+$display: clamp($font-size-2xl, 6.55vw, rem(84));
+$leading: 1.02;
+
+.nx-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(rem(260), 26vw, rem(328));
+  color: $color-nexo-text;
+
+  &::before {
+    position: absolute;
+    inset: 0 -3% (-$spacing-lg);
+    z-index: -1;
+    background:
+      linear-gradient(
+          $color-nexo-tint $border-width-sm,
+          transparent $border-width-sm
+        )
+        center / $spacing-xl $spacing-xl,
+      linear-gradient(
+          90deg,
+          $color-nexo-tint $border-width-sm,
+          transparent $border-width-sm
+        )
+        center / $spacing-xl $spacing-xl,
+      radial-gradient(ellipse at 72% 55%, $color-nexo-halo, transparent 50%);
+    mask-image: radial-gradient(
+      ellipse 56% 76% at 68% 56%,
+      $color-nexo-background 20%,
+      transparent
+    );
+    content: '';
+  }
+
+  p {
+    @include eyebrow;
+
+    display: flex;
+    gap: $spacing-2xs;
+    align-items: center;
+    margin-bottom: $spacing-xs;
+
+    &::before {
+      width: $spacing-md;
+      height: $spacing-2xs;
+      background: repeating-linear-gradient(
+        90deg,
+        $color-nexo-primary 0 20%,
+        transparent 20% 32%
+      );
+      content: '';
+      transform: skew(-25deg);
+    }
+  }
+
+  h1 {
+    font-size: $display;
+    font-weight: $font-weight-nexo-heavy;
+    line-height: $leading;
+    letter-spacing: -0.045em;
+  }
+
+  span {
+    display: block;
+    color: $color-nexo-primary;
+    text-shadow: 0 0 $spacing-lg $color-nexo-halo;
+  }
+}
+
+.nx-chain {
+  --highlight: #{$color-success-20};
+  --shadow: #{color.mix($color-nexo-primary, $color-nexo-background, 12%)};
+  --mid: #{color.mix($color-nexo-primary, $color-nexo-background, 44%)};
+
+  position: absolute;
+  right: -1%;
+  z-index: -1;
+  width: 46%;
+  margin-top: $spacing-xs;
+  color: $color-nexo-primary;
+  filter: drop-shadow(0 0 $spacing-3xs $color-nexo-glow);
+}
+
+.nx-metal {
+  filter: drop-shadow(0 $spacing-3xs $spacing-2xs $color-nexo-background);
+}
+
+@include breakpoint('tablet') {
+  .nx-hero {
+    min-height: rem(212);
+
+    &::before {
+      inset-inline: 0;
+    }
+  }
+}
+
+@media (width <= 38rem) {
+  .nx-hero {
+    min-height: auto;
+    padding-top: $spacing-lg;
+
+    h1 {
+      font-size: 2.5em;
+    }
+  }
+
+  .nx-chain {
+    top: 0;
+    right: 0;
+    width: 30%;
+  }
+}
+
+@media (width <= 23rem) {
+  .nx-chain {
+    display: none;
+  }
+
+  .nx-hero h1 {
+    font-size: $font-size-2xl;
+  }
+}

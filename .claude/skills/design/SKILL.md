@@ -3,9 +3,10 @@ name: design
 description: >
   Use when the user wants a visual design, prototype or mockup before implementing
   a feature. Also use for diseñar una pantalla, crear un diseño, prototipar,
-  maquetar, modo diseño, estudio de diseño or probar una variante. Covers the
-  local design studio, responsive HTML and SCSS, reusable components, links
-  between screens, restrained motion and handoff to Angular.
+  maquetar, modo diseño, estudio de diseño, tokens de marca, componentes
+  moleculares or probar una variante. Covers the local design studio, theme
+  tokens, isolated controls and their variants, composition, responsive HTML
+  and SCSS, restrained motion and handoff to Angular.
 user-invocable: true
 ---
 
@@ -22,14 +23,13 @@ existentes antes de añadir otro.
    tipográfica, paleta y un detalle reconocible. No copies el aspecto del
    ejemplo ni uses una cuadrícula de tarjetas por defecto. Prioriza contraste,
    lectura y una acción inequívoca sobre decoración.
-3. Construye primero las piezas repetidas y compón las páginas. Referencia
-   funcional del [catálogo](../../../design/pages/catalog.html):
+3. Inventaría los controles y estados del flujo antes de maquetar. Construye en
+   orden: tokens del producto → controles aislados con variantes → componentes
+   compuestos → páginas. Ejemplo del [acortador](../../../design/components/nexo/composer.html):
 
    ```html
-   <template data-use="series"></template>
-   <a id="shop-catalog-link-detail" href="#pages/detail">
-     {{ 'shop.discover' | translate }}
-   </a>
+   <template data-use="nexo/controls/inputs" data-variant="url"></template>
+   <template data-use="nexo/controls/buttons" data-variant="submit"></template>
    ```
 
 4. Usa transiciones breves solo si explican una interacción o un cambio de
@@ -39,9 +39,28 @@ existentes antes de añadir otro.
    teclado, foco, textos largos, desbordamientos y composición a 390, 768 y
    1440 px. Ajusta lo que no funcione al verlo.
 
+## Learnings
+
+- **Tokens del producto, no solo del template.** Exporta al estudio los mismos
+  valores Sass que consumen las vistas. Al abrir «Colores» deben reconocerse
+  sin filtrar el primario, el fondo y sus roles, con referencia copiable; separa
+  la base y comprueba también superficies, textos, errores, sombras y foco.
+- **Componentes moleculares.** Un formulario completo no sustituye a sus
+  campos, botones y selectores. Da a cada familia una URL en `controls/` con
+  todas las variantes que realmente use el producto, aunque alguna aparezca
+  una sola vez; no añadas variantes de relleno.
+- **Misma pieza, no una copia.** Compón las pantallas con `data-use` y
+  `data-variant` sobre el `data-part` real del muestrario. Comprueba que
+  aislada y compuesta conserve colores, tamaños, nombres accesibles, foco,
+  estados de interacción y mensajes de error; no dependas de la cabecera
+  para que un control tenga estilo.
+
 ## Checklist
 
 - [ ] Solo prototipos locales, sin lógica de negocio ni cambios de producción.
+- [ ] Tokens visibles y contrastados con el estilo calculado de la página.
+- [ ] Cada familia y variante usada se puede revisar y probar por separado en
+      el estudio. Entrega enlaces a colores, controles y flujo, no solo al inicio.
 - [ ] Navegación, textos, componentes y estilos comprobados en el navegador.
 - [ ] `npx stylelint "design/**/*.scss"` y **`npm run check` en verde** (`verify`).
 - [ ] Entrega los enlaces directos y explica qué falta para pasar a Angular.

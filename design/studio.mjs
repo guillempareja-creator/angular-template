@@ -28,8 +28,11 @@ for (const [path, html] of Object.entries(sources)) {
   library.set(id, {
     html,
     css: styles[style],
-    scss: sources[style],
     title: texts[section]?.[name] ?? name,
+    section:
+      section === 'components' && parts.includes('controls')
+        ? 'controls'
+        : section,
   });
 }
 
@@ -39,12 +42,11 @@ const ui = texts.studio;
 const sheet = new globalThis.CSSStyleSheet();
 sheet.replaceSync(tokenCss);
 document.adoptedStyleSheets.push(sheet);
-const tokens = [...sheet.cssRules].map(({ style }) =>
-  describeToken(
-    style.getPropertyValue('--name').trim(),
-    style.getPropertyValue('--sample').trim(),
-  ),
-);
+const tokens = [...sheet.cssRules].map(({ style }) => {
+  const name = style.getPropertyValue('--name').trim();
+  const value = style.getPropertyValue('--sample').trim();
+  return { ...describeToken(name, value), label: ui.roles[name] };
+});
 const frame = $('iframe');
 const dialog = $('dialog');
 const menu = $('#studio-btn-menu');
@@ -98,7 +100,7 @@ function addSection(section, items) {
   }
 }
 
-function sample({ name, reference, value, group }) {
+function sample({ name, reference, value, group, label }) {
   const node = button(name, '', () => copy(reference));
   const swatch = element('span', group === 'type' ? ui.sample : '');
   if (name.startsWith('line-height-')) {
@@ -106,7 +108,11 @@ function sample({ name, reference, value, group }) {
   }
   swatch.setAttribute('aria-hidden', 'true');
   swatch.dataset.token = name;
-  node.append(swatch, element('code', reference), element('small', value));
+  node.append(swatch);
+  if (label) {
+    node.append(element('strong', label));
+  }
+  node.append(element('code', reference), element('small', value));
   return node;
 }
 
@@ -114,14 +120,25 @@ function showTokens(group) {
   const samples = $('.samples');
   samples.replaceChildren();
   const palettes = groupSamples(tokens, group, filter.value);
+  const baseColors = element('details', '');
+  const summary = element('summary', ui.baseColors);
+  summary.id = 'studio-btn-base-colors';
+  baseColors.append(summary);
   for (const [palette, items] of Object.entries(palettes)) {
+    const target =
+      palettes.nexo && palette !== 'nexo' && !filter.value.trim()
+        ? baseColors
+        : samples;
     if (palette) {
-      samples.append(element('h2', ui.palettes[palette] ?? palette));
+      target.append(element('h2', ui.palettes[palette] ?? palette));
     }
     const grid = element('div', '');
     grid.className = group;
     grid.append(...items.map(sample));
-    samples.append(grid);
+    target.append(grid);
+  }
+  if (baseColors.childElementCount > 1) {
+    samples.append(baseColors);
   }
   if (!samples.childElementCount) {
     samples.append(element('p', ui.empty));
@@ -131,8 +148,8 @@ function showTokens(group) {
 function showCode(ids) {
   $('.files').replaceChildren();
   for (const id of ids) {
-    const { html, scss } = library.get(id);
-    for (const [ext, source] of Object.entries({ html, scss })) {
+    for (const ext of ['html', 'scss']) {
+      const source = sources[`./${id}.${ext}`];
       if (source) {
         const header = element('header', '');
         header.append(
@@ -152,9 +169,15 @@ function preview(id, title) {
   const page = document.implementation.createHTMLDocument(title);
   page.documentElement.lang = document.documentElement.lang;
   const sheet = page.createElement('style');
-  sheet.textContent = base;
+  const [section, domain] = id.split('/');
+  const previewId = `${section}/${domain}/_preview`;
+  const previewStyles = styles[`./${previewId}.scss`];
+  sheet.textContent = base + (previewStyles ?? '');
   page.head.append(sheet);
   const ids = compose(page, id, library, texts);
+  if (previewStyles) {
+    ids.push(previewId);
+  }
   frame.title = title;
   frame.srcdoc = `<!doctype html>${page.documentElement.outerHTML}`;
   $('#studio-link-present').href = `?preview#${id}`;
@@ -217,13 +240,13 @@ addSection(
     .filter(([key]) => tokens.some((item) => item.group === key))
     .map(([key, title]) => [`tokens/${key}`, title]),
 );
-for (const section of ['components', 'pages']) {
-  addSection(
-    section,
-    [...library]
-      .filter(([id]) => id.startsWith(`${section}/`))
-      .map(([id, item]) => [id, item.title]),
-  );
+for (const section of ['controls', 'components', 'pages']) {
+  const items = [...library]
+    .filter(([, item]) => item.section === section)
+    .map(([id, item]) => [id, item.title]);
+  if (items.length) {
+    addSection(section, items);
+  }
 }
 menu.onclick = () =>
   menu.setAttribute(

@@ -1,0 +1,126 @@
+@use 'imports' as *;
+@use '../../nexo' as *;
+
+.nx-header {
+  position: relative;
+  z-index: 1;
+  background: $color-nexo-background;
+  border-bottom: $border-width-sm solid $color-nexo-divider;
+
+  div {
+    @include column;
+
+    display: flex;
+    gap: $spacing-md;
+    align-items: center;
+    min-height: $spacing-6xl;
+  }
+
+  nav {
+    display: flex;
+    gap: $spacing-lg;
+    align-self: stretch;
+    margin-inline: auto;
+  }
+
+  a {
+    @include interactive;
+    @include flex-center;
+
+    gap: $spacing-3xs;
+    min-height: rem(44);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-nexo-muted;
+    text-decoration: none;
+
+    &:hover {
+      color: $color-nexo-primary;
+    }
+  }
+
+  nav a {
+    border-block: $border-width-md solid transparent;
+
+    &:focus-visible {
+      border-radius: $border-radius-sm;
+      outline-offset: -$border-width-md;
+    }
+  }
+
+  :is(nav, .nx-help) svg {
+    width: $spacing-sm;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  .nx-brand {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-nexo-heavy;
+    font-style: italic;
+    letter-spacing: -0.06em;
+    color: $color-nexo-text;
+
+    svg {
+      color: $color-nexo-primary;
+      filter: drop-shadow(0 0 $spacing-3xs $color-nexo-glow);
+    }
+  }
+
+  .nx-avatar {
+    padding: $spacing-4xs;
+    color: $color-nexo-primary;
+    background: $color-nexo-tint;
+    border: $border-width-sm solid $color-nexo-glow;
+    border-radius: $border-radius-md;
+  }
+
+  .nx-skip {
+    position: absolute;
+    z-index: $z-index-skip-link;
+    top: $spacing-3xs;
+    left: $spacing-3xs;
+    padding: $spacing-3xs;
+    color: $color-nexo-text;
+    background: $color-nexo-panel;
+
+    &:not(:focus) {
+      @include visually-hidden;
+    }
+  }
+
+  @include breakpoint('tablet') {
+    div {
+      flex-wrap: wrap;
+      gap: $spacing-3xs $spacing-xs;
+      padding-top: $spacing-2xs;
+    }
+
+    nav {
+      order: 1;
+      justify-content: space-around;
+      width: 100%;
+      gap: $spacing-4xs;
+    }
+
+    .nx-help {
+      margin-left: auto;
+    }
+  }
+
+  @include breakpoint('phone') {
+    nav svg {
+      display: none;
+    }
+  }
+}
+
+@each $section in create, links, stats, help {
+  .nx-header:has(+ .nx-#{$section}) .nx-#{$section} {
+    color: $color-nexo-primary;
+    border-bottom-color: $color-nexo-primary;
+  }
+}

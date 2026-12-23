@@ -1,0 +1,14 @@
+@use 'imports' as *;
+@use '../../../nexo' as *;
+
+.nx-select {
+  @include field-group;
+
+  select {
+    @include field;
+
+    font-size: $font-size-md;
+    font-weight: $font-weight-regular;
+    cursor: pointer;
+  }
+}
