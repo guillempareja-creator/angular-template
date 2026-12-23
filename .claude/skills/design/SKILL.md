@@ -6,7 +6,7 @@ description: >
   maquetar, modo diseño, estudio de diseño, tokens de marca, componentes
   moleculares or probar una variante. Covers the local design studio, theme
   tokens, isolated controls and their variants, composition, responsive HTML
-  and SCSS, restrained motion and handoff to Angular.
+  and SCSS, restrained motion and handoff to the chosen framework.
 user-invocable: true
 ---
 
@@ -20,16 +20,17 @@ existentes antes de añadir otro.
    pantallas y estados hay que conectar. Si es una alternativa, conserva el
    original y da a la variante su propia URL.
 2. Elige una dirección visual propia del producto: composición, escala
-   tipográfica, paleta y un detalle reconocible. No copies el aspecto del
-   ejemplo ni uses una cuadrícula de tarjetas por defecto. Prioriza contraste,
+   tipográfica, paleta y un detalle reconocible. No uses una cuadrícula de
+   tarjetas por defecto. Prioriza contraste,
    lectura y una acción inequívoca sobre decoración.
-3. Inventaría los controles y estados del flujo antes de maquetar. Construye en
+3. El estudio vacío es válido. Crea las carpetas solo al necesitarlas.
+   Inventaría los controles y estados del flujo antes de maquetar. Construye en
    orden: tokens del producto → controles aislados con variantes → componentes
-   compuestos → páginas. Ejemplo del [acortador](../../../design/components/nexo/composer.html):
+   compuestos → páginas. Ejemplo de composición:
 
    ```html
-   <template data-use="nexo/controls/inputs" data-variant="url"></template>
-   <template data-use="nexo/controls/buttons" data-variant="submit"></template>
+   <template data-use="orders/controls/inputs" data-variant="search"></template>
+   <template data-use="orders/controls/buttons" data-variant="submit"></template>
    ```
 
 4. Usa transiciones breves solo si explican una interacción o un cambio de
@@ -63,4 +64,4 @@ existentes antes de añadir otro.
       el estudio. Entrega enlaces a colores, controles y flujo, no solo al inicio.
 - [ ] Navegación, textos, componentes y estilos comprobados en el navegador.
 - [ ] `npx stylelint "design/**/*.scss"` y **`npm run check` en verde** (`verify`).
-- [ ] Entrega los enlaces directos y explica qué falta para pasar a Angular.
+- [ ] Entrega enlaces directos a tokens, controles y flujo, y qué falta para pasarlo a la app.

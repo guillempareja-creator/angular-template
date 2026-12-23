@@ -1,8 +1,0 @@
-@use 'imports' as *;
-
-.nx-correction {
-  &:has(:valid) button,
-  &:has(:invalid) .nx-primary {
-    display: none;
-  }
-}

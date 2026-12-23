@@ -1,16 +1,14 @@
 # Capa de API
 
 > Cómo habla el frontend con sus backends. El patrón es agnóstico de framework;
-> la implementación de referencia (Angular) está en
-> `src/app/core/api/example-api/` y sus detalles en
-> [`../stack/angular.md`](../stack/angular.md). Paso a paso: skill
-> `api-endpoint`.
+> el cliente HTTP depende del [stack activo](../stack/README.md). Paso a paso:
+> skill `api-endpoint`.
 
 ## 1. Modelo: APIs y familias
 
-Una aplicación puede consumir **una o varias APIs** (backends distintos, cada
-uno con su URL base). Dentro de cada API, los endpoints se agrupan en
-**familias** por el primer segmento de su URL.
+Una aplicación puede consumir **cero o más APIs** (backends distintos, cada uno
+con su URL base). Dentro de cada API, los endpoints se agrupan en **familias**
+por el primer segmento de su URL.
 
 ```
 src/app/core/api/
@@ -22,8 +20,8 @@ src/app/core/api/
         └── {familia}.types.ts     ← Tipos de dominio + Request/Response
 ```
 
-Ejemplo del template: la API `example-api` con la familia `example`
-(`GET /example`).
+La plantilla arranca sin APIs. `example-api` solo ilustra la convención en esta
+guía; no se configura ni se solicita al abrir la aplicación.
 
 **Regla de profundidad**: solo el primer segmento de la URL crea carpeta. Los
 segmentos más profundos son **métodos** del mismo servicio, nunca subcarpetas:
@@ -41,7 +39,9 @@ inglés** (`searchExpedients()`).
 ## 2. URL base de cada API: entornos
 
 Cada API tiene su URL base por entorno en `environment.apis` (tipado con
-`src/environments/environment.types.ts`):
+`src/environments/environment.types.ts`). Para la primera API, sustituye el
+registro vacío `Record<string, never>` por las claves obligatorias (p. ej.
+`{ exampleApi: string }`); los tres entornos deben definirlas:
 
 ```typescript
 // src/environments/environment.ts (desarrollo y e2e: rutas del propio origen)
@@ -79,8 +79,8 @@ sus mocks:
 // core/api/example-api/example-api.constants.ts
 export const EXAMPLE_API_URL = environment.apis.exampleApi;
 
-// core/api/example-api/example/example.service.ts (Angular)
-this.http.get<GetExampleResponse>(`${EXAMPLE_API_URL}/example`);
+// core/api/example-api/example/example.service.ts
+const url = `${EXAMPLE_API_URL}/example`;
 ```
 
 Así cada llamada dice explícitamente a qué API va, sin magia. **Añadir una API**
@@ -103,9 +103,8 @@ Contrato (independiente del framework):
 - Todo servicio tiene su **test** (se aserta método, URL, body y respuesta) y su
   **mock MSW** (§7).
 
-Implementación de referencia:
-[`example.service.ts`](../../src/app/core/api/example-api/example/example.service.ts)
-y su [spec](../../src/app/core/api/example-api/example/example.service.spec.ts).
+El [registro compartido](../../src/fake-backend/handlers/index.ts) comienza
+vacío. El primer servicio y su mock se añaden juntos con `api-endpoint`.
 
 ## 4. Tipos: `{familia}.types.ts` y modelos moleculares
 

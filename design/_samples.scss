@@ -1,5 +1,4 @@
 @use 'imports' as *;
-@use 'nexo' as *;
 
 .tokens {
   padding: $spacing-md $spacing-lg;
@@ -40,28 +39,9 @@
     cursor: pointer;
   }
 
-  .colors:has([data-token^='color-nexo-']),
-  .effects:has([data-token^='shadow-nexo-']) {
-    padding: $spacing-xs;
-    background: $color-nexo-background;
-    border-radius: $border-radius-lg;
-  }
-
-  button:has([data-token*='-nexo-']) {
-    @include focus-ring;
-
-    color: $color-nexo-text;
-    background: $color-nexo-panel;
-    border-color: $color-nexo-divider;
-
-    small {
-      color: $color-nexo-muted;
-    }
-  }
-
-  .effects [data-token^='shadow-nexo-'] {
+  .effects [data-token^='shadow-'] {
     margin: $spacing-2xs;
-    background: $color-nexo-surface;
+    background: $color-background;
   }
 
   button {
@@ -106,10 +86,6 @@
   .colors span {
     background: var(--sample);
     border: $border-width-sm solid $color-neutral-100;
-  }
-
-  .colors [data-token^='color-nexo-'] {
-    border-color: $color-nexo-divider;
   }
 
   .spacing span {

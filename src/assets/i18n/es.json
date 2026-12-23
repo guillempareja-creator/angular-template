@@ -11,9 +11,6 @@
   },
   "main": {
     "title": "Inicio",
-    "welcomeMessage": "¡Hola! Bienvenido a {{appName}}",
-    "exampleTitle": "Llamada de ejemplo a la API",
-    "exampleLoading": "Cargando…",
-    "exampleError": "No se han podido cargar los datos de ejemplo."
+    "welcomeMessage": "Bienvenido a {{appName}}"
   }
 }

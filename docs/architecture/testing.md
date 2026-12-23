@@ -1,9 +1,8 @@
 # Testing
 
-> Estrategia agnóstica de framework. Las APIs de test de Angular (TestBed,
-> `HttpTestingController`…) están en
-> [`../stack/angular.md`](../stack/angular.md#11-tests). Paso a paso: skills
-> `unit-testing` y `e2e-testing`.
+> Estrategia agnóstica de framework. Las APIs concretas de test están en el
+> [stack activo](../stack/README.md). Paso a paso: skills `unit-testing` y
+> `e2e-testing`.
 
 ## 1. Estrategia
 
@@ -179,8 +178,9 @@ En VS Code, la extensión **Playwright Test** (recomendada en
 
 ### Cómo se escriben
 
-Referencia real: `e2e/specs/main/example-data.spec.ts` y
-`e2e/pages/main/main.page.ts`.
+Referencia real:
+[inicio sin datos y prueba de MSW](../../e2e/specs/main/start.spec.ts). El
+siguiente ejemplo es ilustrativo para cuando una pantalla consuma una API:
 
 ```typescript
 import { http, HttpResponse } from 'msw';

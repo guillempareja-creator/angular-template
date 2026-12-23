@@ -3,7 +3,7 @@
  * Renames the template: replaces the placeholders of the project with its
  * real name (README.md § Placeholders).
  *
- *   app-template   → technical slug  (package.json, package-lock.json, angular.json, docs)
+ *   app-template   → technical slug  (package.json, package-lock.json, build config, docs)
  *   App Template   → visible name    (index.html, i18n `app.name`, docs)
  *
  * It also removes the README sections that only make sense in the template
@@ -184,9 +184,7 @@ function main() {
 
   const slug = explicitSlug ?? slugify(name);
   if (!isValidSlug(slug)) {
-    fail(
-      `El slug "${slug}" no es válido: usa minúsculas, números y guiones (npm/angular.json).`,
-    );
+    fail(`El slug "${slug}" no es válido: usa minúsculas, números y guiones.`);
   }
 
   const touched = rename({ name, slug }, isDryRun);
@@ -201,8 +199,8 @@ function main() {
   console.log(
     '\nPendiente a mano:\n' +
       `  1. Renombrar la carpeta del repo a "${slug}" (con el editor cerrado).\n` +
-      '  2. URLs de cada API en src/environments/environment.{tst,prod}.ts.\n' +
-      '  3. Favicon en src/assets/images/ y paleta en src/styles/base/_variables.scss.\n' +
+      '  2. Elegir framework y versión estable con new-project; configurar solo las APIs necesarias.\n' +
+      '  3. Revisar la marca y los diseños del proyecto; el estudio es opcional.\n' +
       '  4. Responsables técnicos en .github/CODEOWNERS.\n' +
       '  5. `npm run format` y `npm run check`.',
   );

@@ -24,14 +24,14 @@ test('provides a copyable map lookup and keeps new token families discoverable',
 
 test('filters the theme by its visible role as well as the Sass value', () => {
   const primary = {
-    ...describeToken('color-nexo-primary', '#abcdef'),
-    label: texts.studio.roles['color-nexo-primary'],
+    ...describeToken('color-brand-action', '#abcdef'),
+    label: texts.studio.roles['color-primary-500'],
   };
   const tokens = [primary, describeToken('color-primary-500', '#123456')];
-  assert.deepEqual(groupSamples(tokens, 'colors', primary.label).nexo, [
+  assert.deepEqual(groupSamples(tokens, 'colors', primary.label).brand, [
     primary,
   ]);
-  assert.deepEqual(groupSamples(tokens, 'colors', '#abcdef').nexo, [primary]);
+  assert.deepEqual(groupSamples(tokens, 'colors', '#abcdef').brand, [primary]);
 });
 
 test('composes only the requested variants and rejects missing or ambiguous parts', () => {
@@ -91,6 +91,19 @@ test('composes nested parts, escapes translations and applies each stylesheet on
   );
 });
 
+test('supports plain translation keys in text and attributes without a framework', () => {
+  const { document } = new JSDOM().window;
+  const id = 'pages/first';
+  const html = '<p title="{{ page.tip }}">{{page.title}}</p>';
+  const page = { tip: '"quoted"', title: '<strong>Title</strong>' };
+
+  compose(document, id, new Map([[id, { html }]]), { page });
+
+  assert.equal(document.querySelector('p').title, page.tip);
+  assert.equal(document.querySelector('p').textContent, page.title);
+  assert.equal(document.querySelector('strong'), null);
+});
+
 test('reports missing components, circular references and unknown translations', () => {
   const { document } = new JSDOM().window;
   const id = 'components/card';
@@ -106,7 +119,8 @@ test('reports missing components, circular references and unknown translations',
     /card → components\/card/,
   );
   assert.throws(
-    () => render("{{ 'nexo.unknown' | translate }}"),
-    /nexo\.unknown/,
+    () => render("{{ 'page.unknown' | translate }}"),
+    /page\.unknown/,
   );
+  assert.throws(() => render('{{ page.unknown }}'), /page\.unknown/);
 });

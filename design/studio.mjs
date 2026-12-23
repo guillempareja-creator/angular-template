@@ -90,6 +90,9 @@ async function copy(value) {
 }
 
 function addSection(section, items) {
+  if (!items.length) {
+    return;
+  }
   $('nav').append(element('h2', ui[section]));
   for (const [id, title] of items) {
     const link = element('a', title);
@@ -126,7 +129,7 @@ function showTokens(group) {
   baseColors.append(summary);
   for (const [palette, items] of Object.entries(palettes)) {
     const target =
-      palettes.nexo && palette !== 'nexo' && !filter.value.trim()
+      palettes.brand && palette !== 'brand' && !filter.value.trim()
         ? baseColors
         : samples;
     if (palette) {
@@ -197,7 +200,7 @@ function render() {
   const isGroup = id.startsWith('tokens/') && Object.hasOwn(ui.groups, group);
   const title = isGroup ? ui.groups[group] : library.get(id)?.title;
   document.title = `${title ?? ui.missing} · ${ui.title}`;
-  $('h1').textContent = title;
+  $('h1').textContent = title ?? ui.missing;
   $('main').scrollTop = 0;
   $('.stage').hidden = $('.actions').hidden = true;
   $('.tokens').hidden = !isGroup;
@@ -244,9 +247,10 @@ for (const section of ['controls', 'components', 'pages']) {
   const items = [...library]
     .filter(([, item]) => item.section === section)
     .map(([id, item]) => [id, item.title]);
-  if (items.length) {
-    addSection(section, items);
-  }
+  addSection(section, items);
+}
+if (!library.size) {
+  $('nav').append(element('h2', ui.start), element('p', ui.startHint));
 }
 menu.onclick = () =>
   menu.setAttribute(

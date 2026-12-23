@@ -15,20 +15,13 @@
   padding: $spacing-3xs $spacing-xs;
   color: $color-text;
   background-color: $color-background;
-  border: $border-width-md solid $color-primary-500;
+  border: $border-width-md solid $color-border;
   border-radius: $border-radius-sm;
   transform: translateY(-200%);
 
   &:focus {
     transform: none;
   }
-}
-
-header {
-  position: sticky;
-  top: 0;
-  z-index: $z-index-header;
-  flex-shrink: 0;
 }
 
 main {

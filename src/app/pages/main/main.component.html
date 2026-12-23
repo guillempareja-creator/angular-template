@@ -1,22 +1,3 @@
 <h1>
   {{ 'main.welcomeMessage' | translate: { appName: 'app.name' | translate } }}
 </h1>
-
-<section>
-  <h2>{{ 'main.exampleTitle' | translate }}</h2>
-  <p role="status">
-    @if (example.isLoading()) {
-      {{ 'main.exampleLoading' | translate }}
-    }
-  </p>
-  @if (example.error()) {
-    <p role="alert">{{ 'main.exampleError' | translate }}</p>
-    <div class="buttons-group">
-      <button id="main-btn-retry" type="button" (click)="handleRetry()">
-        {{ 'common.retry' | translate }}
-      </button>
-    </div>
-  } @else if (example.hasValue()) {
-    <p>{{ example.value().example }}</p>
-  }
-</section>

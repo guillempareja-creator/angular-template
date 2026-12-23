@@ -43,7 +43,7 @@ que vayas a tocar. Explora el código afectado: qué se reutiliza, qué es nuevo
    reutilizar o crear un componente en `shared/`, estructura de rutas.
 2. Pregunta **en una sola ronda** (con la herramienta de preguntas si existe): por cada decisión,
    opciones, **tu recomendación como opción por defecto** y su porqué en una línea. Lo que ya fija
-   la arquitectura (signals, `OnPush`, ubicación, i18n…) no se pregunta.
+   la arquitectura o el stack activo (estado, ubicación, i18n…) no se pregunta.
 3. Escribe en la tarea la sección **6. Plan** (tabla de decisiones y pasos) y, en **7.
    Trazabilidad**, el test previsto para cada criterio.
 4. Presenta el plan y **espera la aprobación** antes de escribir código, salvo que el usuario haya

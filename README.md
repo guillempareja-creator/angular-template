@@ -2,10 +2,11 @@
 
 > **Plantilla para arrancar aplicaciones frontend construidas con IA.** No es una app funcional: es
 > la arquitectura, las convenciones, los quality gates y la configuración de IA (GitHub Copilot y
-> Claude Code) ya montados, más un ejemplo mínimo que enseña cómo se programa aquí.
+> Claude Code) ya montados, sin dominios, APIs ni prototipos de ejemplo.
 >
-> Hoy el stack es **Angular 22 (zoneless)**, pero la arquitectura es agnóstica de framework: la skill
-> `new-project` adapta el template si el proyecto usa otro.
+> Puedes diseñar o planificar sin elegir framework. Para ejecutar y verificar la plantilla
+> se incluye una implementación mínima en Angular. Al iniciar un producto, `new-project`
+> selecciona el stack antes de construir la primera pantalla. [Qué se reutiliza](docs/stack/README.md).
 
 ---
 
@@ -16,7 +17,7 @@
 ```bash
 git clone <repo-url> mi-proyecto
 cd mi-proyecto
-npm install
+npm ci
 npm run e2e:install   # una vez por máquina: navegador de Playwright
 ```
 
@@ -24,11 +25,11 @@ Abre la carpeta en VS Code y, en el chat de **GitHub Copilot** o de **Claude Cod
 en los dos):
 
 ```
-/new-project Una app para gestionar expedientes: listado con filtros, alta y edición
+/new-project Agenda, una app de citas. Vue en su última versión estable. Empieza sin API.
 ```
 
 La skill [`new-project`](.claude/skills/new-project/SKILL.md) pregunta lo que falte (nombre,
-framework, APIs…), renombra los placeholders, sustituye el ejemplo por los dominios reales con sus
+framework, APIs…), verifica versiones compatibles, renombra los placeholders y crea los dominios reales con sus
 tests unitarios y e2e, deja la documentación al día y termina con **`npm run check` en verde**.
 
 ### …o a mano
@@ -52,10 +53,8 @@ README las secciones que solo sirven al template. Después, sigue la checklist d
 | `app-template`                  | `package.json`, `package-lock.json`, `angular.json`, docs                     | Slug técnico en kebab-case           |
 | `App Template`                  | `src/index.html`, `src/assets/i18n/es.json` (`app.name`), docs                | Nombre visible de la aplicación      |
 | Carpeta del repo                | Sistema de ficheros                                                           | El slug (**a mano**, editor cerrado) |
-| API `example-api`               | `src/environments/` (`apis.exampleApi`), `src/app/core/api/example-api/`, `src/fake-backend/handlers/example-api/` | Las APIs reales y sus URLs |
-| Página `main`                   | `src/app/pages/main/`, `e2e/specs/main/`, `e2e/pages/main/`                   | Primera pantalla real                |
+| Inicio sin datos                | `src/app/pages/main/`, `e2e/specs/main/`, `e2e/pages/main/`                   | Primera pantalla real                |
 | Paleta de color                 | `src/styles/base/_variables.scss`                                             | Colores de marca                     |
-| Favicon                         | `src/assets/images/favicon.ico`                                               | Icono del proyecto                   |
 | Responsables de los gates       | `.github/CODEOWNERS`                                                          | Usuarios o equipo técnico            |
 
 Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
@@ -66,16 +65,14 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 
 ## Estudio de diseño
 
-Ejecuta `npm run design` y abre [el estudio](http://localhost:4400/). No necesitas
-arrancar Angular ni un backend. Explora los tokens reales, abre el
-[acortador de Nexo](http://localhost:4400/#pages/nexo/start) y pulsa **Presentar**
-para navegar sin herramientas. **Ver código** muestra la página y los componentes
-que utiliza, con su HTML y SCSS originales.
+Es opcional. Ejecuta `npm run design` y abre [el estudio](http://localhost:4400/).
+Empieza con los tokens reales y sin diseños. Al añadir el primer fragmento aparecen
+su sección, **Presentar** y **Ver código**. No necesitas arrancar la app ni un backend.
 
 Para diseñar otra pantalla, edita [design/](design/) o pide, por ejemplo,
 `/design Diseña la portada y la ficha de una librería de barrio`. El estudio
 se actualiza al guardar y **no se incluye en el despliegue**.
-[Guía de creación y paso a Angular](docs/architecture/design.md).
+[Guía de creación y paso a la app](docs/architecture/design.md).
 
 ## 📚 Documentación
 
@@ -83,7 +80,7 @@ se actualiza al guardar y **no se incluye en el despliegue**.
 | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
 | [`AGENTS.md`](AGENTS.md)                                         | Instrucciones para los agentes de IA (fuente única)             |
 | [`docs/architecture/`](docs/architecture/overview.md)            | Arquitectura agnóstica: capas, API, estilos, i18n, accesibilidad, testing, calidad y DoD |
-| [`docs/stack/angular.md`](docs/stack/angular.md)                 | Particularidades de Angular                                     |
+| [`docs/stack/`](docs/stack/README.md)                           | Contrato e implementación activa                              |
 | [`docs/ai/workflow.md`](docs/ai/workflow.md)                     | Cómo trabajamos con IA y cómo se auto-valida                    |
 | [`.claude/skills/README.md`](.claude/skills/README.md)           | Skills disponibles (procedimientos paso a paso)                 |
 | [`docs/project/TODOS.md`](docs/project/TODOS.md)                 | Pendientes reales del proyecto                                  |
@@ -93,19 +90,15 @@ se actualiza al guardar y **no se incluye en el despliegue**.
 
 ## 🧱 Qué trae montado
 
-- **Angular 22** standalone + **signals**, **zoneless**, `OnPush`, control flow moderno y
-  `resource()` para leer datos (estados de carga, error y reintento de serie).
 - **Arquitectura por capas**: `core/` (infraestructura) · `pages/` (dominios, _vertical slices_) ·
-  `shared/` (reutilizables entre 2+ dominios), con las carpetas vacías marcadas para que se vea dónde
-  va cada cosa.
-- **Capa de API para una o varias APIs**: `core/api/{api}/{familia}/`, URL de cada API por entorno y
-  un endpoint de ejemplo (`GET /example`) pintado en la página `main`.
+  `shared/` (reutilizables entre 2+ dominios). Se crea cada carpeta al necesitarla.
+- **Cero o más APIs**: `core/api/{api}/{familia}/`, URL de cada API por entorno.
 - **Interceptor HTTP único**, vacío, como punto de enganche para la lógica transversal de cada
   proyecto.
 - **Fake backend con MSW**, espejo de la capa de API: la app y los e2e arrancan sin backend real, y
   un endpoint sin mock falla con un error que lo nombra. `npm run start:api` usa la API real de test
   a través de un proxy, sin CORS.
-- **i18n** con `@ngx-translate` (cero texto hardcodeado, comprobado automáticamente) y título
+- **i18n** (cero texto hardcodeado, comprobado automáticamente) y título
   traducido en cada pantalla.
 - **Estilos propios**: capa compartida (`src/styles/`: tokens, reset moderno, rejilla, mixins) +
   estilos encapsulados por componente, con Stylelint impidiendo valores fuera de los tokens.
@@ -121,9 +114,7 @@ se actualiza al guardar y **no se incluye en el despliegue**.
 **Lo que no trae, a propósito**: autenticación, notificaciones, loader global, formularios ni
 librerías de UI. Cada proyecto los decide; dónde encajan está documentado en
 [`docs/architecture/api.md`](docs/architecture/api.md) y
-[`docs/stack/angular.md`](docs/stack/angular.md).
-
-Dependencias de runtime: Angular, `rxjs`, `tslib` y `@ngx-translate/core`. Nada más.
+[`docs/stack/`](docs/stack/README.md).
 
 ---
 
@@ -134,8 +125,7 @@ la misma que usa la CI) y npm. Con un gestor de versiones, `fnm use` / `nvm use`
 `.nvmrc` (nvm-windows no lee `.nvmrc`: `nvm install <versión>` y `nvm use <versión>`); con `fnm`,
 añade `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression` a tu perfil de
 PowerShell (o el equivalente de tu shell) para que cambie sola al entrar en la carpeta: si no, manda
-el Node del sistema aunque fnm tenga instalada otra versión. El Angular CLI va como dependencia del
-proyecto (`npx ng …`).
+el Node del sistema aunque fnm tenga instalada otra versión.
 
 | Comando                      | Qué hace                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------ |
@@ -150,7 +140,7 @@ proyecto (`npx ng …`).
 | `npm run test:integrity`     | Aserciones de tests existentes borradas o cambiadas (`-- origin/main` para comparar con la rama base) |
 | `npm run gates:changes`      | Ficheros de configuración de los gates cambiados (`-- origin/main` para comparar con la rama base) |
 | `npm run e2e:install`        | Instala Chromium para Playwright (una vez por máquina)                   |
-| `npm run e2e`                | Tests e2e (Playwright + axe) contra `ng serve` + MSW                     |
+| `npm run e2e`                | Tests e2e (Playwright + axe) contra el servidor local + MSW             |
 | `npm run e2e:ui`             | Tests e2e en modo UI (depuración paso a paso)                            |
 | `npm run e2e:report`         | Abre el último informe HTML de Playwright                                |
 | `npm run lint`               | ESLint (TS, plantillas, a11y, complejidad, orden de imports, arquitectura) |

@@ -1,6 +1,5 @@
 @use 'sass:meta';
 @use 'base/variables';
-@use 'nexo';
 
 // Keep each label and its swatch tied to the same evaluated Sass value.
 @mixin export-values($tokens, $prefix: '') {
@@ -16,5 +15,4 @@
   }
 }
 
-@include export-values(meta.module-variables('nexo'));
 @include export-values(meta.module-variables('variables'));
