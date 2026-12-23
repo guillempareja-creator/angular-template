@@ -20,7 +20,7 @@
     color: $color-text;
   }
 
-  > div {
+  div {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(210)), 1fr));
     gap: $spacing-2xs;
@@ -28,7 +28,20 @@
   }
 
   .colors {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(154)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(196)), 1fr));
+  }
+
+  summary {
+    padding-block: $spacing-2xs;
+    margin-top: $spacing-md;
+    font-weight: $font-weight-semibold;
+    color: $color-primary-700;
+    cursor: pointer;
+  }
+
+  .effects [data-token^='shadow-'] {
+    margin: $spacing-2xs;
+    background: $color-background;
   }
 
   button {

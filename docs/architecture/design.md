@@ -6,27 +6,50 @@ que imprime el comando. El editor es el del proyecto: cambia los ficheros a mano
 o con `/design` y el navegador se actualiza al guardar. No es un editor de
 arrastrar y soltar. Cada diseño queda versionado con el código.
 
-El estudio es opcional y empieza solo con tokens. Las secciones de componentes y
-páginas aparecen al añadir sus primeros archivos HTML. No hace falta crear
-carpetas vacías, registrar rutas ni elegir un framework.
+El estudio es opcional y empieza solo con tokens. Las secciones de controles,
+componentes y páginas aparecen al añadir sus primeros archivos HTML. No hace
+falta crear carpetas vacías, registrar rutas ni elegir un framework.
 
 ## Revisar un diseño
 
-- **Tokens**: filtra dentro del grupo por nombre o valor. Pulsa una muestra para
-  copiar su variable Sass. Las entradas de mapas copian `map.get(...)` (requiere
-  `@use 'sass:map';`). Para los cortes de pantalla usa normalmente
-  `@include breakpoint('tablet')`. El inventario se genera con
+- **Tokens**: filtra dentro del grupo por nombre, función o valor. Pulsa una
+  muestra para copiar su variable Sass. Las entradas de mapas copian
+  `map.get(...)` (requiere `@use 'sass:map';`). Para los cortes de pantalla usa
+  normalmente `@include breakpoint('tablet')`. El inventario se genera con
   `meta.module-variables` a partir de
   [las variables reales](../../src/styles/base/_variables.scss), sin mantener
   otra paleta. Las familias nuevas sin clasificación aparecen en «Otros».
-- **Componentes y páginas**: cada pieza tiene URL propia. En pantallas estrechas
-  pulsa **Explorar**. El selector cambia el ancho real del `iframe` para probar
-  las media queries, no la escala de una captura. Si el lienzo no cabe, se puede
-  desplazar. La URL conserva el ancho elegido al recargar.
+- **Controles, componentes y páginas**: cada pieza tiene URL propia. En
+  pantallas estrechas pulsa **Explorar**. El selector cambia el ancho real del
+  `iframe` para probar las media queries, no la escala de una captura. Si el
+  lienzo no cabe, se puede desplazar. La URL conserva el ancho elegido al
+  recargar.
 - **Presentar** abre otra pestaña sin el estudio, al ancho completo del
   navegador. Las URL locales requieren el servidor en marcha.
 - **Ver código** permite copiar por separado el HTML y el SCSS originales,
   incluidos los componentes anidados. El código no se reconstruye desde el DOM.
+
+## Preparar los tokens y los controles
+
+1. Para explorar una marca sin modificar producción, define un módulo Sass local
+   y expórtalo desde [tokens.scss](../../design/tokens.scss) igual que
+   `variables`. Usa `$color-brand-*` para mostrar primero la marca y plegar las
+   paletas base. Si no hay marca, se ven todas. Al filtrar se busca en todas las
+   paletas. Describe funciones en `studio.roles` y familias en `studio.palettes`
+   del diccionario, sin copiar los valores de Sass.
+2. Agrupa las variantes en `design/components/{dominio}/controls/`. Marca cada
+   pieza con un `data-part` único en su fichero, por ejemplo
+   `data-part="search"`. Incluye la etiqueta y el mensaje asociado dentro de la
+   pieza.
+3. En el componente compuesto inserta
+   `<template data-use="orders/controls/inputs" data-variant="search"></template>`.
+   Solo se monta esa pieza, sin el marco del muestrario. Una variante
+   inexistente o ambigua produce un error. Sin `data-variant` se monta el
+   fragmento completo.
+4. El lienzo añade una sola vez la hoja opcional `_preview.scss` del dominio de
+   la vista raíz (`components/{dominio}/` o `pages/{dominio}/`). Úsala para el
+   fondo y la disposición del muestrario o de las páginas, no para duplicar los
+   estilos de cada control.
 
 ## Añadir una pantalla
 

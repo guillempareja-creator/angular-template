@@ -21,6 +21,26 @@ test.describe('design studio', () => {
     await expect(studio.samples).toContainText('$spacing-md');
   });
 
+  test('uses the theme swatch for the isolated primary action and its page variant', async ({
+    studio,
+    checkAccessibility,
+  }) => {
+    await studio.goto();
+    const primary = texts.studio.roles['color-primary-500'];
+    await studio.filter(primary);
+    await expect(studio.samples).toHaveCount(1);
+    await expect(studio.samples.first()).toContainText(primary);
+    const color = await studio.sampleColor(primary);
+    await studio.open('controls/actions');
+    await expect(studio.primaryAction).toHaveCSS('background-color', color);
+    await expect(studio.disabledAction).toBeDisabled();
+    await checkAccessibility();
+    await studio.follow(texts.studio.pages);
+    await expect(studio.preview).toContainText(texts.studio.pages);
+    await expect(studio.primaryAction).toHaveCSS('background-color', color);
+    await expect(studio.disabledAction).toHaveCount(0);
+  });
+
   test('navigates inside the prototype, preserving its viewport and exposing nested sources', async ({
     studio,
     page,
@@ -33,17 +53,22 @@ test.describe('design studio', () => {
     await studio.open('first');
     await studio.previewMobile();
     await page.reload();
+    await expect(studio.viewport).toHaveCSS('width', '390px');
     await expect(studio.preview).toHaveCSS('width', '390px');
     await expect(studio.preview).toContainText(texts.studio.present);
     await checkAccessibility();
 
     await studio.follow(texts.studio.present);
     await expect(studio.preview).toContainText(texts.studio.components);
+    await expect(studio.viewport).toHaveCSS('width', '390px');
     await expect(studio.preview).toHaveCSS('width', '390px');
     await studio.follow(texts.studio.close);
     await expect(studio.preview).toContainText(texts.studio.pages);
     await studio.showCode();
     await expect(studio.source).toContainText('design/pages/first.html');
     await expect(studio.source).toContainText('design/components/next.scss');
+    await expect(studio.source).toContainText(
+      'design/components/controls/actions.scss',
+    );
   });
 });

@@ -4,11 +4,12 @@
     "skip": "Saltar al diseño",
     "menu": "Explorar",
     "tokens": "Tokens",
-    "components": "Componentes",
+    "controls": "Controles",
+    "components": "Componentes compuestos",
     "pages": "Páginas",
     "start": "Empieza desde cero",
     "startHint": "Usa /design o crea tu primer componente en design/components/ o una página en design/pages/.",
-    "filter": "Filtrar por nombre o valor",
+    "filter": "Filtrar por nombre, función o valor",
     "tip": "Pulsa una muestra para copiar su referencia Sass.",
     "empty": "No hay coincidencias en este grupo.",
     "width": "Ancho del lienzo",
@@ -24,6 +25,7 @@
     "close": "Cerrar",
     "missing": "Diseño no encontrado",
     "componentError": "Componente inexistente o referencia circular",
+    "variantError": "Variante inexistente o duplicada",
     "textError": "Falta la traducción",
     "sample": "Aa",
     "groups": {
@@ -35,7 +37,16 @@
       "effects": "Sombras, capas y movimiento",
       "other": "Otros"
     },
+    "baseColors": "Paletas base",
+    "roles": {
+      "color-primary-500": "Acción principal",
+      "color-text": "Texto principal",
+      "color-text-muted": "Texto secundario",
+      "color-background": "Fondo",
+      "color-border": "Borde de control"
+    },
     "palettes": {
+      "brand": "Marca",
       "primary": "Primarios",
       "secondary": "Secundarios",
       "error": "Error",

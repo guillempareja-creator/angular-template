@@ -210,7 +210,8 @@ dialog {
 
   pre {
     padding: $spacing-xs;
-    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
     color: $color-primary-50;
     background: $color-secondary-900;
     border-radius: $border-radius-md;

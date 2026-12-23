@@ -39,7 +39,7 @@ export const pagesTest = base.extend<PageFixtures, StudioWorker>({
       try {
         await copyStudioFiles('design', root);
         if (withPrototypes) {
-          for (const folder of ['components', 'pages']) {
+          for (const folder of ['components', 'components/controls', 'pages']) {
             await copyStudioFiles(
               join('e2e/fixtures/design', folder),
               join(root, folder),
@@ -48,6 +48,7 @@ export const pagesTest = base.extend<PageFixtures, StudioWorker>({
         }
         const server = await createServer({
           root,
+          cacheDir: join(root, 'node_modules', '.vite'),
           server: { host: '127.0.0.1', port: 0, hmr: false },
         });
         try {

@@ -27,15 +27,19 @@ export class StudioPage {
   }
 
   public async follow(name: string): Promise<void> {
-    await this.page.frameLocator('iframe').getByRole('link', { name }).click();
+    await this.viewport.contentFrame().getByRole('link', { name }).click();
   }
 
   public async showCode(): Promise<void> {
     await this.page.getByRole('button', { name: texts.studio.code }).click();
   }
 
+  public get viewport() {
+    return this.page.locator('iframe');
+  }
+
   public get preview() {
-    return this.page.frameLocator('iframe').getByRole('main');
+    return this.viewport.contentFrame().getByRole('main');
   }
 
   public get source() {
@@ -48,5 +52,23 @@ export class StudioPage {
 
   public get samples() {
     return this.page.getByRole('main').getByRole('button');
+  }
+
+  public async sampleColor(label: string): Promise<string> {
+    return this.samples
+      .filter({ hasText: label })
+      .locator('[data-token]')
+      .evaluate((swatch) => getComputedStyle(swatch).backgroundColor);
+  }
+
+  public get primaryAction() {
+    return this.preview.getByRole('link', {
+      name: texts.studio.present,
+      exact: true,
+    });
+  }
+
+  public get disabledAction() {
+    return this.preview.getByRole('button', { name: texts.studio.copy });
   }
 }
