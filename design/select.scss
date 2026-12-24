@@ -1,7 +1,13 @@
 @use 'imports' as *;
 
-@media (forced-colors: none) {
-  select:not([multiple]):is(:not([size]), [size='0'], [size='1']) {
+select {
+  max-inline-size: 100%;
+}
+
+select:not([multiple]):is(:not([size]), [size='0'], [size='1']) {
+  @include text-ellipsis;
+
+  @media (forced-colors: none) {
     padding-inline-end: $spacing-lg;
     appearance: none;
     background-image:

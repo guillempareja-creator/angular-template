@@ -15,8 +15,10 @@ Como {rol}, quiero {acción} para {beneficio}.
 Contexto: qué problema resuelve, quién lo usa y de dónde sale la petición. En un **bug**: pasos
 para reproducirlo, resultado actual y resultado esperado.
 
-<!-- Solo si existe diseño: por pantalla y estado, enlaza el HTML relativo, indica
-la ruta del estudio y el CA de fidelidad correspondiente. Si no, omite este bloque. -->
+<!-- Solo con diseño: sustituye este comentario por una fila por pantalla y estado.
+| Pantalla y estado | Enlace relativo al HTML | Ruta del estudio y variante | CA |
+| ----------------- | ----------------------- | --------------------------- | -- |
+Sin diseño, elimina el comentario sin dejar una sección vacía. -->
 
 ## 2. Criterios de aceptación
 
@@ -42,7 +44,7 @@ verificable con un test. Sin detalles de implementación.
 ## 4. Restricciones técnicas
 
 Solo lo que impone el humano: librería a usar o a evitar, contrato de API ya acordado, patrón,
-rendimiento… Si no hay ninguna: "Ninguna: la IA propone en el plan".
+rendimiento… Si no hay ninguna: "Sin restricciones adicionales a la arquitectura del proyecto".
 
 ## 5. Preguntas abiertas
 
@@ -52,6 +54,9 @@ rendimiento… Si no hay ninguna: "Ninguna: la IA propone en el plan".
 ## 6. Plan
 
 > Lo rellena la IA con la skill `implement-task` y lo aprueba el humano antes de escribir código.
+
+**Encaje en la arquitectura:** qué se reutiliza, qué se crea, dónde y por qué según las guías
+y los patrones del proyecto.
 
 ### Decisiones
 
@@ -64,6 +69,8 @@ rendimiento… Si no hay ninguna: "Ninguna: la IA propone en el plan".
 1. …
 
 ## 7. Trazabilidad
+
+<!-- Para CA visuales añade la comparación con la referencia de §1: estado, anchos y resultado. -->
 
 | Criterio | Test                                                    |
 | -------- | ------------------------------------------------------- |

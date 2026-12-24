@@ -12,7 +12,7 @@ Todas asumen la Definition of Done de [`AGENTS.md`](../../AGENTS.md): la tarea n
 | Skill          | Qué hace                                                                                                   |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
 | `new-project`  | Elige framework y versión compatible, prepara un único stack y crea el primer flujo real con tests y `npm run check` en verde |
-| `design`       | Prototipa páginas y componentes navegables en el estudio local con los tokens de la aplicación, sin implementar negocio |
+| `design`       | Prototipa controles, variantes y flujos con feedback en el estudio local; al implementar, recrea las piezas en la app sin importar el prototipo |
 | `new-page`     | Crea vistas según el stack activo: ubicación, estados, accesibilidad, tokens, rutas y tests |
 | `api-endpoint` | Conecta APIs: tipos, cliente HTTP, entornos, tests y mock MSW registrado |
 | `i18n`         | Textos visibles, claves en `es.json`, títulos y traducciones tipadas |
