@@ -87,13 +87,30 @@ El estudio está fuera de `src/`. Solo el estudio importa estilos de la app; la
 app no importa nada de `design/`. `npm run build` compila solo la aplicación,
 sin rutas, textos ni servidor de prototipos.
 
-Cuando se apruebe el diseño, usa `new-page` y copia solo las piezas necesarias:
+**Trata el prototipo como un Figma externo.** Solo HTML y SCSS estáticos, sin
+lógica de negocio. «Ver código» sirve para inspeccionar, no para pegar código en
+producción. No publiques el estudio ni enlaces sus recursos, ni siquiera en
+compilación. La app debe funcionar sin esa carpeta.
 
-1. Traslada las claves de negocio a
+Cuando se apruebe el diseño, usa `new-page`:
+
+1. Inventaría los valores aprobados de color, espacio, tipografía, radios,
+   sombras y puntos de corte. Mapea cada rol a un token equivalente de la app o
+   replica su valor exacto en
+   [las variables de producción](../../src/styles/base/_variables.scss)
+   siguiendo [estilos](styles.md). No importes el módulo del estudio ni
+   sustituyas valores por aproximaciones. No cambies un token ajeno para ajustar
+   una vista.
+2. **Crea desde cero** cada pieza nueva con el stack activo: primero controles,
+   luego [compuestos](overview.md#controles-y-componentes-compuestos) y páginas.
+   Reutiliza solo componentes reales de la app que ya cumplan el diseño.
+   Reescribe la plantilla, los estilos aislados, las entradas y los eventos.
+
+3. Traslada las claves de negocio a
    [es.json de la app](../../src/assets/i18n/es.json) y usa la sintaxis de
    traducción del stack elegido. No copies el diccionario del visor. Revisa los
    landmarks: la app ya tiene un `main`.
-2. Sustituye los `template[data-use]` por componentes y los enlaces del estudio
-   por rutas con título. Lleva cada SCSS a su componente y aísla sus selectores.
-3. Conecta los datos y estados reales y prueba el flujo con unitarios y e2e.
-   Compara ambos renderizados al mismo ancho antes de cerrar la tarea.
+4. Implementa rutas con título, datos y estados reales. Prueba con unitarios y
+   e2e. Compara capturas y estilos calculados de cada variante y pantalla a 390,
+   768 y 1440 px, incluidos foco, error y deshabilitado. Corrige diferencias en
+   la app, no en la referencia. Verifica el build sin recursos del estudio.

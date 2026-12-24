@@ -12,6 +12,10 @@ user-invocable: true
 Lee [arquitectura](../../../docs/architecture/overview.md), [stack activo](../../../docs/stack/README.md)
 y [accesibilidad](../../../docs/architecture/accessibility.md). Para prototipar sin lógica usa `design`.
 
+Si hay diseño aprobado, sigue el [traspaso obligatorio](../../../docs/architecture/design.md#pasar-a-la-aplicación).
+Recrea desde cero las piezas nuevas en la app, nunca desde imports o fragmentos de `design/`.
+Replica sus valores en tokens propios y compara cada estado con la referencia.
+
 1. Identifica el flujo y busca piezas existentes. Una pantalla vive en `src/app/pages/{domain}/{screen}/`
    (omite `{screen}` si es única). Un control de esa pantalla, en su `components/`; si lo usan
    varias pantallas del mismo dominio, sube al dominio. Solo con dos dominios reales pasa a

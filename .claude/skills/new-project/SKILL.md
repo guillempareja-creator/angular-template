@@ -56,6 +56,9 @@ tarea, usa `design` o `new-task`; no conviertas la plantilla.
 
 ## 3. Construir solo lo pedido
 
+Si partes de un prototipo, aplica el [traspaso obligatorio](../../../docs/architecture/design.md#pasar-a-la-aplicación):
+recrea los componentes desde cero y replica los valores de los tokens en la app, sin depender del estudio.
+
 - **Estudio opcional**: la plantilla empieza con tokens, sin pantallas. No importes ejemplos
   ni fixtures. Conserva los prototipos del usuario. Si pide empezar de cero, retira solo los
   diseños identificados como descartables, sus estilos, imports y claves locales. Mantén

@@ -40,6 +40,15 @@ existentes antes de añadir otro.
    teclado, foco, textos largos, desbordamientos y composición a 390, 768 y
    1440 px. Ajusta lo que no funcione al verlo.
 
+## Traspaso obligatorio: referencia, nunca dependencia
+
+Trata `design/` como un Figma externo: HTML y SCSS estáticos, sin lógica de
+producto ni despliegue. `data-use` solo reutiliza piezas dentro del estudio.
+Al implementar, **recrea desde cero** cada pieza nueva en el framework activo,
+no pegues fragmentos ni importes archivos o tokens del estudio. Replica los
+valores aprobados en el sistema de estilos de la app y exige fidelidad visual
+en todos los estados. Sigue el [traspaso](../../../docs/architecture/design.md#pasar-a-la-aplicación).
+
 ## Learnings
 
 - **Tokens del producto, no solo del template.** Exporta al estudio los mismos
@@ -50,7 +59,10 @@ existentes antes de añadir otro.
   campos, botones y selectores. Da a cada familia una URL en `controls/` con
   todas las variantes que realmente use el producto, aunque alguna aparezca
   una sola vez; no añadas variantes de relleno.
-- **Misma pieza, no una copia.** Compón las pantallas con `data-use` y
+- **Selectores.** Usa `select` nativo con etiqueta. El estudio aporta la
+  flecha: usa `background-color`, no `background` ni una segunda flecha.
+  Conserva el espacio final y prueba texto largo, teclado y alto contraste.
+- **Dentro del estudio, misma pieza.** Compón las pantallas con `data-use` y
   `data-variant` sobre el `data-part` real del muestrario. Comprueba que
   aislada y compuesta conserve colores, tamaños, nombres accesibles, foco,
   estados de interacción y mensajes de error; no dependas de la cabecera

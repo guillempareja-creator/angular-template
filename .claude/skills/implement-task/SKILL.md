@@ -32,6 +32,11 @@ por un test. Una tarea por conversación ([`docs/ai/workflow.md`](../../../docs/
 
 ### Paso 2 — Explorar
 
+Si la tarea enlaza diseños, abre cada referencia y sigue el
+[traspaso obligatorio](../../../docs/architecture/design.md#pasar-a-la-aplicación).
+Si falta un enlace para una pantalla con diseño o hay discrepancias, acuerda la
+actualización de la tarea antes de implementar. Sin diseño, continúa normalmente.
+
 Lee la tarea entera y lo que pida la tabla "Antes de…" de [`AGENTS.md`](../../../AGENTS.md) para lo
 que vayas a tocar. Explora el código afectado: qué se reutiliza, qué es nuevo y dónde va.
 
@@ -61,6 +66,9 @@ que vayas a tocar. Explora el código afectado: qué se reutiliza, qué es nuevo
    adapta un criterio en silencio para que encaje con el código.
 
 ### Paso 5 — Cerrar
+
+Para cada CA visual registra en §7 el test de los resultados observables y la
+comparación con los estados enlazados. El test de la app no debe depender del estudio.
 
 1. **7. Trazabilidad** con los tests reales: cada criterio tiene al menos un test (e2e si es un
    flujo de usuario, unitario si es una regla de lógica). Un criterio sin test = tarea sin

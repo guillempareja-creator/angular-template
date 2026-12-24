@@ -166,6 +166,20 @@ pantalla.
 
 ---
 
+### Controles y componentes compuestos
+
+Dentro de `components/` separa `controls/` (botón, selector, campo) de
+`composites/` (cabecera, barra de filtros). Los compuestos combinan controles,
+nunca al revés. Crea solo las carpetas necesarias en el nivel más local:
+pantalla, dominio o, con dos dominios consumidores, `shared/components/`. Por
+ejemplo, en Angular un botón transversal vive en
+`src/app/shared/components/controls/button/` y una cabecera transversal en
+`src/app/shared/components/composites/header/`. No subas lógica de dominio a
+`shared/`.
+
+El [estudio](design.md#pasar-a-la-aplicación) es una referencia externa, no una
+capa de la app.
+
 ## 4. Nomenclatura
 
 ```

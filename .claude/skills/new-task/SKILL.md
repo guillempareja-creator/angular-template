@@ -36,6 +36,13 @@ Lee `BACKLOG.md` (siguiente ID = el mayor existente + 1, con 3 dígitos; tareas 
 que dependa) y explora **lo justo** del código para proponer criterios realistas (pantallas,
 endpoints y textos que ya existen). No diseñes la solución.
 
+Al crear o refinar pantallas, busca **cada pantalla y estado** en `design/pages/`
+por flujo, contenido y títulos de `design/es.json`. Si hay coincidencia, es obligatorio
+enlazarla en §1 de la tarea: pantalla, estado, enlace relativo al HTML (por ejemplo,
+`[Pedidos](../../../design/pages/orders/list.html)`) y ruta `#pages/orders/list`.
+Si hay alternativas ambiguas, confirma cuál usar en la entrevista. Si no hay diseño,
+omite la referencia y el criterio visual sin preguntar, crear prototipos ni bloquear la tarea.
+
 ### Paso 2 — Entrevista
 
 Pregunta **en una sola ronda** (con la herramienta de preguntas si existe) solo lo que falte en la
@@ -57,6 +64,11 @@ mencionado** y la funcionalidad necesita: error de la API, lista vacía, estado 
 validaciones, valores límite, permisos, cancelar o volver. Preséntalos numerados (`CA-1`, `CA-2`…)
 y pide confirmación: el usuario acepta, edita o descarta cada uno. Las dudas que no se resuelvan
 van a "Preguntas abiertas".
+
+Por cada pantalla vinculada incluye un CA de fidelidad a los estados enlazados con
+resultados observables del diseño, no solo «seguir el diseño». Ejemplo: dado el listado
+con datos, cuando se abre a 390 px, entonces los filtros aparecen sobre los resultados
+en una columna, como en la referencia. Al dividir, conserva cada enlace y CA en su tarea.
 
 ### Paso 4 — Tamaño y división
 
@@ -89,6 +101,7 @@ Al dividir, cada tarea debe poder entregarse y probarse sola; el orden se expres
 - **Definition of Ready** (para 🟢 Lista): objetivo claro; cada criterio en Dado/Cuando/Entonces,
   observable y verificable con un test; casos de error y límite contemplados; fuera de alcance
   explícito; sin preguntas de negocio abiertas; tamaño S o M; dependencias enlazadas.
+  Cada pantalla con diseño existente tiene referencia resuelta y CA visual confirmado.
 - Los criterios describen **qué ve y hace** el usuario, no cómo se implementa ("se muestra el
   mensaje «Credenciales incorrectas»", no "el servicio devuelve 401 y el signal `error` cambia").
   Lo técnico solo entra si el humano lo impone, en "Restricciones técnicas".

@@ -15,6 +15,9 @@ Como {rol}, quiero {acción} para {beneficio}.
 Contexto: qué problema resuelve, quién lo usa y de dónde sale la petición. En un **bug**: pasos
 para reproducirlo, resultado actual y resultado esperado.
 
+<!-- Solo si existe diseño: por pantalla y estado, enlaza el HTML relativo, indica
+la ruta del estudio y el CA de fidelidad correspondiente. Si no, omite este bloque. -->
+
 ## 2. Criterios de aceptación
 
 Comportamiento **observable** por el usuario (o por quien consume el código, en una tarea técnica),

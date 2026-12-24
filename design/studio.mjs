@@ -1,9 +1,11 @@
 import '../src/styles/app.scss';
 import './studio.scss';
+import './select.scss';
 
 import base from '../src/styles/app.scss?inline';
 import texts from './es.json';
 import { compose, describeToken, groupSamples } from './library.mjs';
+import selectStyles from './select.scss?inline';
 import tokenCss from './tokens.scss?inline';
 
 const sources = import.meta.glob('./{components,pages}/**/*.{html,scss}', {
@@ -175,7 +177,7 @@ function preview(id, title) {
   const [section, domain] = id.split('/');
   const previewId = `${section}/${domain}/_preview`;
   const previewStyles = styles[`./${previewId}.scss`];
-  sheet.textContent = base + (previewStyles ?? '');
+  sheet.textContent = base + selectStyles + (previewStyles ?? '');
   page.head.append(sheet);
   const ids = compose(page, id, library, texts);
   if (previewStyles) {
