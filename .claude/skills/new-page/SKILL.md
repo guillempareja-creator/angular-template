@@ -19,7 +19,8 @@ Replica sus valores en tokens propios y compara cada estado con la referencia.
 1. Identifica el flujo y busca piezas existentes. Una pantalla vive en `src/app/pages/{domain}/{screen}/`
    (omite `{screen}` si es única). Un control de esa pantalla, en su `components/`; si lo usan
    varias pantallas del mismo dominio, sube al dominio. Solo con dos dominios reales pasa a
-   `shared/components/`. Nunca importes otro dominio ni crees carpetas vacías.
+   `shared/components/`. En cada nivel separa [controles y compuestos](../../../docs/architecture/overview.md#controles-y-componentes-compuestos)
+   en `controls/` y `composites/`. Nunca importes otro dominio ni crees carpetas vacías.
 2. Sigue la anatomía del stack activo para vista, entradas, eventos, estado y test. Usa estado
    local por defecto, deriva valores sin duplicarlos y extrae la lógica de negocio del render.
    No añadas un store para una sola vista.

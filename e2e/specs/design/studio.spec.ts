@@ -41,6 +41,29 @@ test.describe('design studio', () => {
     await expect(studio.disabledAction).toHaveCount(0);
   });
 
+  test('keeps a long select and its arrow inside the mobile preview', async ({
+    studio,
+    page,
+  }) => {
+    await studio.goto();
+    await studio.open('first');
+    await studio.previewMobile();
+    await expect(studio.viewport).toHaveCSS('width', '390px');
+    await expect(studio.previewSelect).toBeInViewport({ ratio: 1 });
+    await expect(studio.previewSelect).not.toHaveCSS(
+      'background-image',
+      'none',
+    );
+    await studio.previewSelect.press('End');
+    await expect(studio.previewSelect).toHaveValue(texts.studio.mobile);
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(studio.previewSelect).toHaveCSS('appearance', 'auto');
+    await expect(studio.previewSelect).toHaveCSS('background-image', 'none');
+    await page.emulateMedia({ forcedColors: null });
+    await expect(studio.previewSelect).toBeInViewport({ ratio: 1 });
+  });
+
   test('navigates inside the prototype, preserving its viewport and exposing nested sources', async ({
     studio,
     page,

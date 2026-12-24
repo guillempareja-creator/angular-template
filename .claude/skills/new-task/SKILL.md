@@ -30,18 +30,34 @@ tarea fija el **qué** (criterios de aceptación verificables) y deja el **cómo
 
 ## 2. Pasos
 
-### Paso 1 — Contexto
+### Paso 1 — Contexto y arquitectura obligatoria
+
+**Antes de redactar o refinar**, lee [`AGENTS.md`](../../../AGENTS.md), la
+[arquitectura](../../../docs/architecture/overview.md) y las guías de «Antes de…»
+que correspondan. Para UI, lee también el [contrato del stack](../../../docs/stack/README.md)
+y la implementación activa que enlaza. Busca una pieza similar y sus tests en el proyecto.
+No presupongas un framework ni una arquitectura por el aspecto del prototipo.
 
 Lee `BACKLOG.md` (siguiente ID = el mayor existente + 1, con 3 dígitos; tareas parecidas o de las
 que dependa) y explora **lo justo** del código para proponer criterios realistas (pantallas,
 endpoints y textos que ya existen). No diseñes la solución.
 
-Al crear o refinar pantallas, busca **cada pantalla y estado** en `design/pages/`
-por flujo, contenido y títulos de `design/es.json`. Si hay coincidencia, es obligatorio
-enlazarla en §1 de la tarea: pantalla, estado, enlace relativo al HTML (por ejemplo,
-`[Pedidos](../../../design/pages/orders/list.html)`) y ruta `#pages/orders/list`.
-Si hay alternativas ambiguas, confirma cuál usar en la entrevista. Si no hay diseño,
-omite la referencia y el criterio visual sin preguntar, crear prototipos ni bloquear la tarea.
+Contrasta lo pedido con las capas, los límites de dominio y los componentes disponibles.
+Si una restricción choca con la arquitectura, explica el conflicto y acláralo en la entrevista.
+Las reglas del repositorio **siempre aplican**, aunque §4 no añada restricciones.
+No las conviertas en CA ni decidas aquí rutas de archivos: eso pertenece al plan.
+
+Al crear o refinar una tarea, revisa **cada pantalla nueva o modificada**. Si existe
+`design/pages/`, busca por flujo, contenido y títulos de `design/es.json`, no solo por nombre:
+
+- Si hay diseño, vincúlalo en §1 **por pantalla y estado**. Usa el enlace relativo al HTML
+  y la ruta del estudio, no un puerto local. Ejemplo desde la tarea:
+  `[Pedidos · guardando](../../../design/pages/orders/saving.html)` · `#pages/orders/saving` · `CA-2`.
+  Si un estado solo se muestra en el muestrario, enlaza también la familia e identifica su `data-part`.
+- Si hay varias alternativas, confirma la elegida en la entrevista. Distingue los estados
+  propuestos de los aprobados: una variante de ejemplo no impone una regla de negocio.
+- **Sin diseño para esa pantalla**, omite su referencia y CA visual sin preguntar, crear
+  prototipos ni bloquear la tarea. Mantén sus criterios funcionales.
 
 ### Paso 2 — Entrevista
 
@@ -68,7 +84,9 @@ van a "Preguntas abiertas".
 Por cada pantalla vinculada incluye un CA de fidelidad a los estados enlazados con
 resultados observables del diseño, no solo «seguir el diseño». Ejemplo: dado el listado
 con datos, cuando se abre a 390 px, entonces los filtros aparecen sobre los resultados
-en una columna, como en la referencia. Al dividir, conserva cada enlace y CA en su tarea.
+en una columna, como en la referencia. Para una operación con espera, concreta qué se ve
+al enviarla, cómo se confirma y cómo recuperarse si falla. Al dividir, conserva cada
+enlace y CA en su tarea.
 
 ### Paso 4 — Tamaño y división
 
@@ -115,8 +133,10 @@ Al dividir, cada tarea debe poder entregarse y probarse sola; el orden se expres
 
 ## Checklist
 
+- [ ] Arquitectura y guías aplicables leídas; alcance contrastado con el código real
 - [ ] Entrevista en una ronda; criterios propuestos por la IA (con errores y límites) y confirmados
 - [ ] Tarea L dividida o justificada; dependencias enlazadas
+- [ ] Si hay diseños, cada referencia abre el estado correcto y apunta a su CA
 - [ ] `docs/project/tasks/T-NNN-{slug}.md` con las secciones 1 a 5 y el estado correcto (DoR)
 - [ ] Fila en `docs/project/BACKLOG.md` en su posición
 - [ ] **`npm run check:static` en verde** (skill `verify`)

@@ -10,6 +10,9 @@ Mientras exista la skill `new-project` (`.claude/skills/new-project/`), el repo 
 dominio propio. Si el usuario describe la aplicación que quiere construir o pide arrancar el
 proyecto, **carga la skill `new-project` antes de tocar nada**. Si solo pide diseñar o prototipar,
 usa `design`: el estudio no convierte el template en una aplicación.
+Si existe diseño para una pantalla, enlázalo en su tarea y sigue el
+[traspaso obligatorio](docs/architecture/design.md#pasar-a-la-aplicación): recrea los componentes
+desde cero y replica los valores con tokens de la app. Nunca importes ni despliegues `design/`.
 No deduzcas el framework del producto por las dependencias de la plantilla. Consulta
 el [contrato y la implementación activa](docs/stack/README.md) antes de escribir código de UI.
 

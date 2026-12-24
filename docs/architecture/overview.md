@@ -156,7 +156,7 @@ pantalla.
 
 ### Reglas de carpetas
 
-- **Sin prefijos redundantes**: `pages/{domain}/components/form/`, no
+- **Sin prefijos redundantes**: `pages/{domain}/components/composites/form/`, no
   `{domain}-form/`.
 - Cada componente en su propia carpeta, con su vista, estilos y test.
 - Los sub-componentes van en `components/` dentro de su padre (anidamiento

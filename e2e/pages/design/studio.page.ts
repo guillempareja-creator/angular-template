@@ -42,6 +42,10 @@ export class StudioPage {
     return this.viewport.contentFrame().getByRole('main');
   }
 
+  public get previewSelect() {
+    return this.preview.getByRole('combobox', { name: texts.studio.width });
+  }
+
   public get source() {
     return this.page.getByRole('dialog');
   }

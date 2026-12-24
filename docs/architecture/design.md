@@ -51,6 +51,33 @@ falta crear carpetas vacías, registrar rutas ni elegir un framework.
    fondo y la disposición del muestrario o de las páginas, no para duplicar los
    estilos de cada control.
 
+## Feedback en un flujo estático
+
+Por defecto, diseña la espera, el resultado y la recuperación aunque el encargo
+solo diga «crear un pedido». Respeta exclusiones expresas. Ejemplo de recorrido:
+
+1. **Formulario.** En el muestrario, el campo de cantidad tiene variantes vacía,
+   rellena, enfocada, deshabilitada y con error. En la página usa solo la que
+   corresponde. En la variante inválida conserva el valor, marca
+   `aria-invalid="true"` y enlaza la explicación mediante `aria-describedby`.
+2. **Envío.** Compón el botón ocupado con el loader y «Creando pedido…». Mantén
+   visible el formulario. Para una lectura inicial reutiliza el loader en el
+   área de datos o muestra un esqueleto si se conoce su estructura.
+3. **Éxito.** Muestra «Pedido 42 creado» y el siguiente paso, por ejemplo «Ver
+   pedido». No dependas solo de un cambio de color ni ocultes información
+   imprescindible en un aviso que desaparece.
+4. **Fallo alternativo.** «No se pudo crear el pedido. Tus datos siguen aquí».
+   Permite volver a editar o reintentar. No muestres éxito y error a la vez.
+
+Representa las ramas con fragmentos y enlaces entre estados, sin temporizadores,
+peticiones ni JavaScript de negocio. Da acceso directo a los estados
+transitorios: no dejes al revisor atrapado en un loader ni hagas que un botón
+deshabilitado actúe como enlace. Usa el diccionario local para los textos. Prevé
+`role="status"` para progreso y éxito, `role="alert"` para errores urgentes y
+una alternativa sin movimiento. Los anuncios dinámicos, el foco y la prevención
+real del doble envío se implementan y prueban en la app según
+[accesibilidad](accessibility.md).
+
 ## Añadir una pantalla
 
 1. Crea un fragmento `design/pages/orders/list.html` y, si lo necesitas,
@@ -105,7 +132,6 @@ Cuando se apruebe el diseño, usa `new-page`:
    luego [compuestos](overview.md#controles-y-componentes-compuestos) y páginas.
    Reutiliza solo componentes reales de la app que ya cumplan el diseño.
    Reescribe la plantilla, los estilos aislados, las entradas y los eventos.
-
 3. Traslada las claves de negocio a
    [es.json de la app](../../src/assets/i18n/es.json) y usa la sintaxis de
    traducción del stack elegido. No copies el diccionario del visor. Revisa los
