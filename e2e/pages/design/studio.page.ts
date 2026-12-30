@@ -34,6 +34,48 @@ export class StudioPage {
     await this.page.getByRole('button', { name: texts.studio.code }).click();
   }
 
+  public async present(): Promise<void> {
+    const link = this.page.getByRole('link', { name: texts.studio.present });
+    const url = await link.getAttribute('href');
+    if (!url) {
+      throw new Error('Presentation URL is missing');
+    }
+    await this.page.goto(url);
+  }
+
+  public async setWidth(pixels: string): Promise<void> {
+    await this.actions.selectOption({ label: texts.studio.custom });
+    const input = this.page.getByRole('spinbutton', {
+      name: texts.studio.pixels,
+    });
+    await input.fill(pixels);
+    await input.press('Tab');
+  }
+
+  public get inspect() {
+    return this.page.getByRole('button', { name: texts.studio.inspect });
+  }
+
+  public get grid() {
+    return this.page.getByRole('button', { name: texts.studio.grid });
+  }
+
+  public get returnButton() {
+    return this.page.getByRole('button', { name: texts.studio.back });
+  }
+
+  public get librarySearch() {
+    return this.page.getByRole('textbox', { name: texts.studio.search });
+  }
+
+  public get typeSample() {
+    return this.page.getByRole('textbox', { name: texts.studio.typeSample });
+  }
+
+  public get contrast() {
+    return this.page.getByRole('checkbox', { name: texts.studio.compare });
+  }
+
   public get viewport() {
     return this.page.locator('iframe');
   }

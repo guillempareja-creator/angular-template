@@ -1,34 +1,114 @@
 @use 'imports' as *;
 
 .tokens {
-  padding: $spacing-md $spacing-lg;
+  padding: 0 $spacing-lg $spacing-2xl;
   color: $color-text-muted;
 
-  input {
-    width: min(100%, rem(280));
+  .tools {
+    padding-block: $spacing-md $spacing-2xs;
+  }
+
+  .search {
+    width: min(100%, rem(364));
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3xs;
+  }
+
+  .type-sample {
+    flex-wrap: wrap;
+  }
+
+  .compare {
+    min-height: $spacing-xl;
+    cursor: pointer;
+  }
+
+  input[type='checkbox'] {
+    width: $spacing-xs;
+    height: $spacing-xs;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .contrast {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: $spacing-2xs;
+    color: $color-primary-700;
+    background: $color-primary-50;
+    border: $border-width-sm solid $color-primary-200;
+    border-radius: $border-radius-md;
+    overflow-wrap: anywhere;
+
+    &:not([hidden]) {
+      @include flex-wrap($spacing-2xs);
+
+      align-items: center;
+    }
+
+    strong {
+      padding: $spacing-3xs $spacing-2xs;
+      border-radius: $border-radius-sm;
+      font-size: $font-size-lg;
+    }
+  }
+
+  .tip {
+    font-size: $font-size-sm;
   }
 
   @include breakpoint('tablet') {
-    padding: $spacing-xs;
+    padding: 0 $spacing-xs $spacing-lg;
+  }
+
+  @include breakpoint('phone') {
+    .tools {
+      padding-block: $spacing-2xs;
+    }
   }
 }
 
 .samples {
   h2 {
     margin-top: $spacing-lg;
-    font-size: $font-size-md;
-    color: $color-text;
+    font-size: $font-size-lg;
+    letter-spacing: -0.035em;
+    color: $color-secondary-900;
   }
 
   div {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(210)), 1fr));
-    gap: $spacing-2xs;
-    margin-top: $spacing-2xs;
+    gap: $spacing-xs;
+    margin-top: $spacing-xs;
   }
 
   .colors {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(196)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(180)), 1fr));
+  }
+
+  .type {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, rem(300)), 1fr));
+  }
+
+  .type span {
+    padding: $spacing-2xs;
+    min-height: $spacing-8xl;
+    height: auto;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  @include breakpoint('phone') {
+    .colors {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: $spacing-3xs;
+    }
   }
 
   summary {
@@ -46,13 +126,21 @@
 
   button {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: $spacing-4xs;
     min-width: 0;
-    padding: $spacing-3xs;
+    padding: $spacing-3xs $spacing-3xs $spacing-2xs;
+    font-weight: $font-weight-regular;
     text-align: left;
     overflow-wrap: anywhere;
-    border-color: $color-neutral-100;
+    border-radius: $border-radius-lg;
+    scroll-margin-top: $spacing-9xl;
+
+    &:hover {
+      border-color: $color-primary-300;
+      box-shadow: $shadow-md;
+    }
 
     @include motion-safe {
       transition: transform $transition-speed;
@@ -69,6 +157,12 @@
     font-size: $font-size-xs;
   }
 
+  small,
+  code,
+  strong {
+    padding-inline: $spacing-4xs;
+  }
+
   small {
     color: $color-text-muted;
   }
@@ -76,11 +170,11 @@
   span {
     @include flex-center;
 
-    height: $spacing-5xl;
+    height: $spacing-7xl;
     margin-bottom: $spacing-3xs;
     color: $color-primary-700;
-    background: $color-primary-50;
-    border-radius: $border-radius-sm;
+    background: var(--surface);
+    border-radius: $border-radius-md;
   }
 
   .colors span {
@@ -90,6 +184,7 @@
 
   .spacing span {
     width: var(--sample);
+    max-width: 100%;
     height: $spacing-lg;
     background: $color-secondary-600;
   }

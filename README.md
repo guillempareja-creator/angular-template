@@ -67,7 +67,10 @@ Los dos primeros los cubre `npm run rename`; el resto es decisión de proyecto.
 
 Es opcional. Ejecuta `npm run design` y abre [el estudio](http://localhost:4400/).
 Empieza con los tokens reales y sin diseños. Al añadir el primer fragmento aparecen
-su sección, **Presentar** y **Ver código**. No necesitas arrancar la app ni un backend.
+su sección y las herramientas del lienzo. **Presentar** muestra la página a tamaño
+real. Pulsa **Esc** para volver o acerca el puntero al borde superior. Con
+**Inspeccionar** puedes copiar una ficha de medidas y estilos para implementar
+cada pieza. No necesitas arrancar la app ni un backend.
 
 Para diseñar otra pantalla, edita [design/](design/) o pide, por ejemplo,
 `/design Diseña la portada y la ficha de una librería de barrio`. El estudio

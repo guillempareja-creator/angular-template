@@ -3,11 +3,20 @@ import './studio.scss';
 import './select.scss';
 
 import base from '../src/styles/app.scss?inline';
-import texts from './es.json';
-import { compose, describeToken, groupSamples } from './library.mjs';
+import { canvas } from './canvas.mjs';
+import dictionary from './es.json';
+import { compose, studioTexts } from './library.mjs';
+import { catalog, colorReferences, readCatalog } from './samples.mjs';
 import selectStyles from './select.scss?inline';
 import tokenCss from './tokens.scss?inline';
 
+const texts = studioTexts(
+  dictionary,
+  import.meta.glob('./components/*/es.json', {
+    eager: true,
+    import: 'default',
+  }),
+);
 const sources = import.meta.glob('./{components,pages}/**/*.{html,scss}', {
   eager: true,
   query: '?raw',
@@ -41,21 +50,20 @@ for (const [path, html] of Object.entries(sources)) {
 const { document, location, navigator } = globalThis;
 const $ = (selector) => document.querySelector(selector);
 const ui = texts.studio;
+const themes = Object.entries(styles)
+  .filter(([path]) => /^\.\/components\/[^/]+\/tokens\.scss$/.test(path))
+  .map(([, css]) => css);
 const sheet = new globalThis.CSSStyleSheet();
-sheet.replaceSync(tokenCss);
+sheet.replaceSync([...themes, tokenCss].join('\n'));
+const tokens = readCatalog(sheet, ui);
 document.adoptedStyleSheets.push(sheet);
-const tokens = [...sheet.cssRules].map(({ style }) => {
-  const name = style.getPropertyValue('--name').trim();
-  const value = style.getPropertyValue('--sample').trim();
-  return { ...describeToken(name, value), label: ui.roles[name] };
-});
-const frame = $('iframe');
 const dialog = $('dialog');
 const menu = $('#studio-btn-menu');
-const filter = $('#studio-input-filter');
-const size = $('#studio-select-size');
-const presenting = new URL(location.href).searchParams.has('preview');
+const search = $('#studio-input-search');
 const timers = new Map();
+const helpers = { $, element, button, copy };
+const showTokens = catalog(tokens, ui, helpers);
+const showCanvas = canvas(ui, colorReferences(tokens), helpers);
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -91,66 +99,72 @@ async function copy(value) {
   );
 }
 
+const icons = {
+  colors: 'M12 3a9 9 0 1 0 0 18c5 0-2-7 5-7 7 0 4-11-5-11ZM7 12h1m1-4h1m4 0h1',
+  type: 'M3 6V4h12v2M9 4v16m-4 0h8m0-8v-2h8v2m-4-2v10m-2 0h4',
+  spacing: 'M3 4v16M21 4v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3',
+  borders: 'M4 20V10a6 6 0 0 1 6-6h10M4 4h.1M12 20h.1M20 20h.1M20 12h.1',
+  effects:
+    'm10 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm9-2v5m-2.5-2.5h5M19 17v5m-2.5-2.5h5',
+  controls: 'M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z',
+  components: 'm12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5',
+  pages: 'M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h4',
+  layout: 'M3 4h18v16H3ZM3 9h18M9 9v11',
+};
+
+function icon(key) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', icons[key] ?? icons.layout);
+  svg.append(path);
+  return svg;
+}
+
 function addSection(section, items) {
   if (!items.length) {
     return;
   }
-  $('nav').append(element('h2', ui[section]));
+  const group = element('div', '');
+  const heading = element('h2', ui[section]);
+  heading.append(element('small', items.length));
+  group.append(heading);
   for (const [id, title] of items) {
     const link = element('a', title);
+    link.prepend(icon(section === 'tokens' ? id.split('/')[1] : section));
+    link.title = id;
     link.href = `#${id}`;
     link.id = `studio-link-${id.replaceAll('/', '-')}`;
-    link.onclick = () => menu.setAttribute('aria-expanded', 'false');
-    $('nav').append(link);
+    link.onclick = () => {
+      menu.setAttribute('aria-expanded', 'false');
+      $('main').focus();
+    };
+    group.append(link);
   }
+  $('nav').append(group);
 }
 
-function sample({ name, reference, value, group, label }) {
-  const node = button(name, '', () => copy(reference));
-  const swatch = element('span', group === 'type' ? ui.sample : '');
-  if (name.startsWith('line-height-')) {
-    swatch.textContent = `${ui.sample}\n${ui.sample}`;
-  }
-  swatch.setAttribute('aria-hidden', 'true');
-  swatch.dataset.token = name;
-  node.append(swatch);
-  if (label) {
-    node.append(element('strong', label));
-  }
-  node.append(element('code', reference), element('small', value));
-  return node;
-}
-
-function showTokens(group) {
-  const samples = $('.samples');
-  samples.replaceChildren();
-  const palettes = groupSamples(tokens, group, filter.value);
-  const baseColors = element('details', '');
-  const summary = element('summary', ui.baseColors);
-  summary.id = 'studio-btn-base-colors';
-  baseColors.append(summary);
-  for (const [palette, items] of Object.entries(palettes)) {
-    const target =
-      palettes.brand && palette !== 'brand' && !filter.value.trim()
-        ? baseColors
-        : samples;
-    if (palette) {
-      target.append(element('h2', ui.palettes[palette] ?? palette));
+function searchLibrary() {
+  const query = search.value.trim().toLowerCase();
+  for (const group of document.querySelectorAll('nav > div')) {
+    const links = [...group.querySelectorAll('a')];
+    for (const link of links) {
+      link.hidden = !`${link.textContent} ${link.title}`
+        .toLowerCase()
+        .includes(query);
     }
-    const grid = element('div', '');
-    grid.className = group;
-    grid.append(...items.map(sample));
-    target.append(grid);
+    const count = links.filter((link) => !link.hidden).length;
+    group.hidden = !count;
+    group.querySelector('small').textContent = count;
   }
-  if (baseColors.childElementCount > 1) {
-    samples.append(baseColors);
-  }
-  if (!samples.childElementCount) {
-    samples.append(element('p', ui.empty));
-  }
+  $('.not-found').hidden = Boolean($('nav a:not([hidden])'));
 }
 
 function showCode(ids) {
+  $('#source-title').textContent = ui.code;
+  $('#studio-btn-spec').hidden = true;
   $('.files').replaceChildren();
   for (const id of ids) {
     for (const ext of ['html', 'scss']) {
@@ -183,30 +197,24 @@ function preview(id, title) {
   if (previewStyles) {
     ids.push(previewId);
   }
-  frame.title = title;
-  frame.srcdoc = `<!doctype html>${page.documentElement.outerHTML}`;
-  $('#studio-link-present').href = `?preview#${id}`;
+  showCanvas(page, title);
   $('#studio-btn-code').onclick = () => showCode(ids);
 }
 
 function render() {
   dialog.close();
-  const width = new URL(location.href).searchParams.get('width');
-  size.value = width ?? 'fluid';
-  if (!size.value || presenting) {
-    size.value = 'fluid';
-  }
-  frame.setAttribute('width', size.value === 'fluid' ? '100%' : size.value);
+  showCanvas(null);
   const id = location.hash.slice(1) || 'tokens/colors';
   const group = id.slice('tokens/'.length);
   const isGroup = id.startsWith('tokens/') && Object.hasOwn(ui.groups, group);
   const title = isGroup ? ui.groups[group] : library.get(id)?.title;
   document.title = `${title ?? ui.missing} · ${ui.title}`;
   $('h1').textContent = title ?? ui.missing;
+  $('.category').textContent = isGroup
+    ? ui.tokens
+    : (ui[library.get(id)?.section] ?? '');
   $('main').scrollTop = 0;
-  $('.stage').hidden = $('.actions').hidden = true;
   $('.tokens').hidden = !isGroup;
-  $('body').classList.toggle('present', presenting && library.has(id));
   $('[role=alert]').textContent = '';
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === `#${id}`) {
@@ -216,8 +224,6 @@ function render() {
     }
   }
   if (isGroup) {
-    filter.value = '';
-    filter.oninput = () => showTokens(group);
     showTokens(group);
     return;
   }
@@ -227,8 +233,6 @@ function render() {
   }
   try {
     preview(id, title);
-    $('.stage').hidden = $('.actions').hidden = false;
-    $('.stage').scrollLeft = 0;
   } catch (error) {
     $('[role=alert]').textContent = error.message;
     console.error(error);
@@ -238,7 +242,24 @@ function render() {
 for (const node of document.querySelectorAll('[data-label]')) {
   node.textContent = ui[node.dataset.label];
 }
-filter.placeholder = ui.filter;
+for (const node of document.querySelectorAll('[data-tip]')) {
+  node.title = ui[node.dataset.tip];
+}
+search.placeholder = ui.search;
+search.oninput = searchLibrary;
+globalThis.addEventListener('keydown', (event) => {
+  if (dialog.open || !$('nav').getClientRects().length) {
+    return;
+  }
+  if (event.key === '/' && !event.target.matches('input, select, textarea')) {
+    event.preventDefault();
+    search.focus();
+  }
+  if (event.key === 'Escape' && event.target === search) {
+    search.value = '';
+    searchLibrary();
+  }
+});
 addSection(
   'tokens',
   Object.entries(ui.groups)
@@ -263,27 +284,6 @@ $('.skip').onclick = (event) => {
   event.preventDefault();
   $('main').focus();
 };
-size.onchange = () => {
-  const url = new URL(location.href);
-  if (size.value === 'fluid') {
-    url.searchParams.delete('width');
-  } else {
-    url.searchParams.set('width', size.value);
-  }
-  globalThis.history.replaceState(null, '', url);
-  frame.setAttribute('width', size.value === 'fluid' ? '100%' : size.value);
-};
 $('#studio-btn-close').onclick = () => dialog.close();
-frame.onload = () => {
-  frame.contentDocument.addEventListener('click', (event) => {
-    const link = event.target.closest(
-      'a[href^="#pages/"], a[href^="#components/"]',
-    );
-    if (link) {
-      event.preventDefault();
-      location.hash = link.hash;
-    }
-  });
-};
 globalThis.addEventListener('hashchange', render);
 render();

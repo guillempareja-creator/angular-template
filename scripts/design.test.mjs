@@ -3,8 +3,98 @@ import { test } from 'node:test';
 
 import { JSDOM } from 'jsdom';
 
+import { canvasWidth } from '../design/canvas.mjs';
 import texts from '../design/es.json' with { type: 'json' };
-import { compose, describeToken, groupSamples } from '../design/library.mjs';
+import {
+  compose,
+  describeToken,
+  groupSamples,
+  studioTexts,
+} from '../design/library.mjs';
+import { contrast, specification } from '../design/measure.mjs';
+import { readCatalog } from '../design/samples.mjs';
+
+test('loads removable domain labels and rejects names that would replace the studio', () => {
+  const domain = {
+    texts: { total: 'Total' },
+    components: { 'controls/price': 'Price' },
+    pages: { list: 'Orders' },
+    roles: { 'color-brand-orders': 'Orders' },
+  };
+  const labels = studioTexts(texts, { './components/orders/es.json': domain });
+  assert.equal(labels.orders.total, 'Total');
+  assert.equal(labels.components['orders/controls/price'], 'Price');
+  assert.equal(labels.pages['orders/list'], 'Orders');
+  assert.equal(labels.studio.roles['color-brand-orders'], 'Orders');
+  assert.throws(
+    () => studioTexts(texts, { './components/studio/es.json': domain }),
+    /studio/,
+  );
+  assert.throws(
+    () => studioTexts(labels, { './components/cart/es.json': domain }),
+    /color-brand-orders/,
+  );
+});
+
+test('keeps token references unambiguous across theme and base styles', () => {
+  const rule = 'span { --name: color-brand-action; --sample: #abcd00; }';
+  const sheet = (css) =>
+    new JSDOM(`<style>${css}</style>`).window.document.styleSheets[0];
+  assert.equal(
+    readCatalog(sheet(rule), texts.studio)[0].reference,
+    '$color-brand-action',
+  );
+  assert.throws(
+    () => readCatalog(sheet(rule + rule), texts.studio),
+    /color-brand-action/,
+  );
+});
+
+test('uses unrounded contrast for WCAG thresholds and does not guess an alpha backdrop', () => {
+  const white = 'rgb(255, 255, 255)';
+  assert.deepEqual(contrast(white, 'rgb(0, 0, 0)'), {
+    ratio: 21,
+    normal: 'AAA',
+    large: 'AAA',
+  });
+  assert.equal(contrast('rgb(118, 118, 118)', white).normal, 'AA');
+  const below = contrast(white, 'rgb(119, 119, 119)');
+  assert.equal(below.normal, null);
+  assert.equal(below.large, 'AA');
+  assert.equal(contrast(white, 'rgba(0, 0, 0, 0.7)'), null);
+});
+
+test('accepts only whole canvas widths in the supported range from shared links', () => {
+  assert.equal(canvasWidth('517'), 517);
+  for (const value of [null, 'fluid', '-1', '380.5', '390px', '5000']) {
+    assert.equal(canvasWidth(value), null);
+  }
+});
+
+test('identifies nested variants in the handoff and keeps native anchors inside srcdoc', () => {
+  const { document } = new JSDOM().window;
+  const library = new Map([
+    [
+      'pages/about',
+      {
+        html: '<main><template data-use="links" data-variant="home"></template></main>',
+      },
+    ],
+    [
+      'components/links',
+      { html: '<a href="#home" data-part="home"><span>Home</span></a>' },
+    ],
+  ]);
+  compose(document, 'pages/about', library, texts);
+  const link = document.querySelector('a');
+  assert.equal(link.getAttribute('href'), 'about:srcdoc#home');
+  const ui = texts.studio;
+  const spec = Object.fromEntries(
+    specification(link.firstChild, ui, 'About', new Map()),
+  );
+  assert.equal(spec[ui.origin], 'design/components/links.html');
+  assert.equal(spec[ui.variant], 'home');
+});
 
 test('filters tokens by reference or evaluated value within the selected family', () => {
   const token = describeToken('color-brand-100', '#abcdef');

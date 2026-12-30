@@ -78,6 +78,15 @@ en todos los estados. Sigue el [traspaso](../../../docs/architecture/design.md#p
 
 ## Learnings
 
+- **Del encargo a la entrega.** Si el usuario solo describe una página, propón
+  contenido de ejemplo y una dirección visual; pregunta solo por decisiones
+  que cambien el objetivo. Para una prueba usa el [dominio extraíble](../../../docs/architecture/design.md#prototipos-que-se-pueden-retirar)
+  en vez de editar el catálogo común. Entrega el enlace al estudio y a Presentar
+  (Esc para volver).
+- **Revisión del traspaso.** Prueba textos reales en Tipografía, compara los
+  colores de texto y fondo y revisa el aviso de desbordamiento en cada ancho.
+  Con Inspeccionar comprueba la misma variante aislada y compuesta. Contrasta
+  los tokens sugeridos por valor con el rol real antes de adjuntar la ficha.
 - **Tokens del producto, no solo del template.** Define la marca en el estudio
   y exporta al catálogo los valores Sass que usan los prototipos, sin editar
   producción para experimentar. Al abrir «Colores» deben reconocerse

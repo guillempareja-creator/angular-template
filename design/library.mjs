@@ -38,6 +38,37 @@ export function groupSamples(tokens, group, query) {
   return Object.groupBy(matches, (item) => item.palette);
 }
 
+export function studioTexts(base, dictionaries) {
+  const texts = globalThis.structuredClone(base);
+  for (const [path, entries] of Object.entries(dictionaries)) {
+    const domain = path.split('/').at(-2);
+    if (
+      Object.hasOwn(texts, domain) ||
+      ['pages', 'components'].includes(domain)
+    ) {
+      throw new Error(`${texts.studio.duplicate}: ${domain}`);
+    }
+    texts[domain] = entries.texts;
+    for (const section of ['pages', 'components']) {
+      texts[section] ??= {};
+      for (const [id, label] of Object.entries(entries[section] ?? {})) {
+        const key = `${domain}/${id}`;
+        if (Object.hasOwn(texts[section], key)) {
+          throw new Error(`${texts.studio.duplicate}: ${key}`);
+        }
+        texts[section][key] = label;
+      }
+    }
+    for (const [name, role] of Object.entries(entries.roles ?? {})) {
+      if (Object.hasOwn(texts.studio.roles, name)) {
+        throw new Error(`${texts.studio.duplicate}: ${name}`);
+      }
+      texts.studio.roles[name] = role;
+    }
+  }
+  return texts;
+}
+
 // Only static translate expressions are supported. No template code is evaluated.
 function translate(source, texts) {
   return source.replace(
@@ -78,6 +109,11 @@ export function compose(document, id, library, texts) {
       }
       fragment.content.replaceChildren(parts[0]);
     }
+    for (const child of fragment.content.children) {
+      if (child.localName !== 'template') {
+        child.dataset.studioSource = key;
+      }
+    }
     for (const slot of fragment.content.querySelectorAll(
       'template[data-use]',
     )) {
@@ -94,6 +130,13 @@ export function compose(document, id, library, texts) {
   }
 
   document.body.replaceChildren(expand(id, []));
+  // A bare fragment in srcdoc otherwise resolves against the host studio URL.
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    const hash = link.getAttribute('href');
+    if (!/^#(pages|components)\//.test(hash)) {
+      link.setAttribute('href', `about:srcdoc${hash}`);
+    }
+  }
   const styles = document.createElement('style');
   styles.textContent = [...used].map((key) => library.get(key).css).join('\n');
   document.head.append(styles);

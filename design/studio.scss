@@ -1,17 +1,28 @@
 @use 'imports' as *;
 @use 'samples';
+@use 'canvas';
+@use 'sass:color';
+
+$surface: color.mix($color-primary-700, $color-basic-white, 3%);
+$stroke: color.mix($color-primary-700, $color-basic-white, 13%);
 
 body {
   display: grid;
-  grid-template-columns: rem(248) minmax(0, 1fr);
+  grid-template-columns: rem(264) minmax(0, 1fr);
   height: 100dvh;
   font-size: $font-size-sm;
-  background: $color-primary-10;
+  color: $color-secondary-900;
+  background: $color-background;
+  accent-color: $color-primary-500;
+
+  --surface: #{$surface};
+  --stroke: #{$stroke};
 }
 
 header,
 .actions,
-.tools {
+.tools,
+.canvas-tools {
   display: flex;
   flex-wrap: wrap;
   gap: $spacing-3xs;
@@ -19,8 +30,24 @@ header,
   justify-content: space-between;
 }
 
-[hidden] {
+:is(body, main, aside, nav, div, section, header, dialog, label) > [hidden] {
   display: none;
+}
+
+svg:not(.mark) {
+  width: rem(18);
+  height: rem(18);
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+:is(a, button, input, select, summary):focus-visible {
+  outline: $border-width-md solid $color-primary-500;
+  outline-offset: $spacing-5xs;
 }
 
 button,
@@ -29,31 +56,82 @@ input,
 .actions a,
 .skip {
   padding: $spacing-3xs $spacing-2xs;
-  color: $color-text;
+  color: $color-secondary-900;
   text-decoration: none;
   background: $color-background;
-  border: $border-width-sm solid $color-neutral-300;
+  border: $border-width-sm solid $stroke;
   border-radius: $border-radius-md;
 }
 
 button,
 select,
 .actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-3xs;
+  min-height: $spacing-xl;
+  font-weight: $font-weight-semibold;
   cursor: pointer;
 
   &:hover {
-    border-color: $color-primary-500;
+    border-color: $color-primary-300;
+    background-color: $color-primary-10;
   }
 }
 
-.actions a {
+.actions a,
+.actions a:hover {
   color: $color-basic-white;
-  background: $color-primary-600;
-  border-color: $color-primary-600;
+  background: $color-primary-500;
+  border-color: $color-primary-500;
+}
 
-  &::after {
-    content: ' ↗';
+.actions a:hover {
+  background: $color-primary-700;
+}
+
+button[data-tip]:not([aria-pressed]) {
+  padding-inline: $spacing-2xs;
+}
+
+input::placeholder {
+  color: $color-neutral-600;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: $color-neutral-600;
+
+  svg,
+  kbd {
+    position: absolute;
+    pointer-events: none;
   }
+
+  svg {
+    left: $spacing-2xs;
+  }
+
+  kbd {
+    right: $spacing-3xs;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding-left: $spacing-xl;
+    padding-right: $spacing-lg;
+  }
+}
+
+kbd {
+  padding: 0 $spacing-4xs;
+  border: $border-width-sm solid $stroke;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-xs;
 }
 
 .skip {
@@ -69,19 +147,21 @@ select,
 
 aside {
   overflow: auto;
-  color: $color-basic-white;
-  background: $color-secondary-900;
+  background: $surface;
+  border-right: $border-width-sm solid $stroke;
 
   header {
     justify-content: start;
     padding: $spacing-md;
     font-size: $font-size-xl;
-    letter-spacing: -0.04em;
-    color: $color-secondary-300;
+    letter-spacing: -0.05em;
   }
 
-  strong {
-    color: $color-basic-white;
+  .mark {
+    padding: $spacing-4xs;
+    color: $color-secondary-300;
+    background: $color-secondary-900;
+    border-radius: $border-radius-md;
   }
 
   button {
@@ -92,37 +172,62 @@ aside {
 }
 
 nav {
-  padding: 0 $spacing-2xs $spacing-md;
+  padding: 0 $spacing-xs $spacing-md;
+
+  .search {
+    font-size: $font-size-xs;
+  }
 
   p {
-    padding-inline: $spacing-2xs;
+    padding: $spacing-2xs;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    background: $color-background;
+    border: $border-width-sm solid $stroke;
+    border-radius: $border-radius-md;
     overflow-wrap: anywhere;
   }
 
   h2 {
-    margin: $spacing-md $spacing-2xs $spacing-3xs;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-4xs;
+    margin: $spacing-lg $spacing-2xs $spacing-3xs;
     font-size: $font-size-xs;
-    letter-spacing: 0.12em;
-    color: $color-primary-200;
+    letter-spacing: 0.06em;
+    color: $color-neutral-700;
     text-transform: uppercase;
   }
 
+  small {
+    font-size: inherit;
+    font-weight: $font-weight-regular;
+  }
+
+  .not-found {
+    margin-top: $spacing-xs;
+  }
+
   a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: $spacing-2xs;
     padding: $spacing-3xs $spacing-2xs;
+    min-height: $spacing-xl;
     overflow-wrap: anywhere;
-    color: $color-primary-50;
+    color: $color-neutral-700;
     text-decoration: none;
     border-radius: $border-radius-md;
 
     &:hover {
-      background: $color-secondary-800;
+      background: $color-neutral-100;
     }
 
     &[aria-current] {
       font-weight: $font-weight-semibold;
-      color: $color-secondary-900;
-      background: $color-secondary-300;
+      color: $color-primary-700;
+      background: $color-primary-100;
     }
   }
 }
@@ -136,9 +241,16 @@ main {
 }
 
 .toolbar {
-  padding: $spacing-sm $spacing-lg;
+  padding: $spacing-xs $spacing-lg;
   background: $color-background;
-  border-bottom: $border-width-sm solid $color-neutral-100;
+  border-bottom: $border-width-sm solid $stroke;
+
+  .category {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: $color-primary-500;
+    margin-bottom: $spacing-4xs;
+  }
 
   h1 {
     font-size: $font-size-xl;
@@ -146,62 +258,51 @@ main {
   }
 }
 
-.stage {
-  flex: 1;
-  min-height: rem(280);
-  padding: $spacing-md;
-  overflow: auto;
-  background-color: $color-primary-20;
-  background-image: radial-gradient(
-    $color-primary-200 $border-width-sm,
-    transparent $border-width-sm
-  );
-  background-size: $spacing-xs $spacing-xs;
-}
-
-iframe {
-  display: block;
-  height: 100%;
-  margin: auto;
-  background: $color-background;
-  border: 0;
-  border-radius: $border-radius-md;
-  box-shadow: $shadow-md;
-
-  &:not([width]) {
-    width: 100%;
-  }
-}
-
-.present {
-  display: block;
-
-  aside,
-  .toolbar,
-  .skip {
-    display: none;
-  }
-
-  .stage {
-    padding: 0;
-  }
-
-  iframe {
-    height: 100dvh;
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
-
 dialog {
   width: min(94vw, rem(850));
-  padding: $spacing-md;
+  padding: 0 $spacing-md $spacing-md;
+  color: $color-secondary-900;
   border: none;
   border-radius: $border-radius-lg;
 
   &::backdrop {
     background: $color-secondary-900;
     opacity: 0.65;
+  }
+
+  > header {
+    position: sticky;
+    top: 0;
+    padding-block: $spacing-xs;
+    background-color: $color-background;
+    border-bottom: $border-width-sm solid $stroke;
+  }
+
+  h2 {
+    margin-right: auto;
+    font-size: $font-size-lg;
+  }
+
+  .handoff {
+    margin-top: $spacing-xs;
+    color: $color-text-muted;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    overflow-wrap: anywhere;
+  }
+
+  dt,
+  dd {
+    padding: $spacing-2xs $spacing-3xs;
+    border-bottom: $border-width-sm solid $stroke;
+  }
+
+  dd {
+    font-family: $font-family-mono;
+    background: $surface;
   }
 
   code {
@@ -222,8 +323,7 @@ dialog {
   margin-top: $spacing-md;
 }
 
-[role='status']:not(:empty),
-[role='alert']:not(:empty) {
+[role='status']:not(:empty) {
   position: fixed;
   bottom: $spacing-md;
   left: 50%;
@@ -234,6 +334,14 @@ dialog {
   transform: translateX(-50%);
 }
 
+[role='alert']:not(:empty) {
+  margin: $spacing-md;
+  padding: $spacing-xs;
+  color: $color-error-700;
+  background: $color-error-50;
+  border-radius: $border-radius-md;
+}
+
 @include breakpoint('tablet') {
   body {
     grid-template-columns: minmax(0, 1fr);
@@ -241,7 +349,7 @@ dialog {
   }
 
   aside {
-    max-height: 55dvh;
+    max-height: 60dvh;
 
     button {
       display: block;
@@ -253,8 +361,22 @@ dialog {
   }
 
   aside header,
-  .toolbar,
-  .stage {
+  .toolbar {
     padding: $spacing-2xs;
+  }
+
+  .toolbar h1 {
+    font-size: $font-size-lg;
+  }
+
+  .toolbar .actions {
+    gap: $spacing-4xs;
+  }
+}
+
+@include breakpoint('phone') {
+  .toolbar :is(button, a) {
+    padding-inline: $spacing-3xs;
+    font-size: $font-size-xs;
   }
 }

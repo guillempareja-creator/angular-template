@@ -12,6 +12,8 @@ falta crear carpetas vacías, registrar rutas ni elegir un framework.
 
 ## Revisar un diseño
 
+- **Biblioteca**: filtra por nombre o ruta. `/` enfoca el buscador desde el
+  estudio, no desde los campos ni el prototipo. `Esc` en el buscador lo limpia.
 - **Tokens**: filtra dentro del grupo por nombre, función o valor. Pulsa una
   muestra para copiar su variable Sass. Las entradas de mapas copian
   `map.get(...)` (requiere `@use 'sass:map';`). Para los cortes de pantalla usa
@@ -19,15 +21,66 @@ falta crear carpetas vacías, registrar rutas ni elegir un framework.
   `meta.module-variables` a partir de
   [las variables reales](../../src/styles/base/_variables.scss), sin mantener
   otra paleta. Las familias nuevas sin clasificación aparecen en «Otros».
+- **Comparar contraste**: en Colores, activa la casilla y elige primero texto y
+  luego fondo, incluso con filtros distintos. Muestra la relación WCAG y los
+  niveles AA/AAA para texto normal y grande (18 pt o 14 pt en negrita). Solo
+  compara colores sRGB opacos; no presupone el fondo de una transparencia.
+  Desmarca la casilla para volver a copiar. En **Tipografía** puedes probar un
+  texto propio en toda la escala.
 - **Controles, componentes y páginas**: cada pieza tiene URL propia. En
   pantallas estrechas pulsa **Explorar**. El selector cambia el ancho real del
   `iframe` para probar las media queries, no la escala de una captura. Si el
   lienzo no cabe, se puede desplazar. La URL conserva el ancho elegido al
-  recargar.
+  recargar. **Personalizado** admite anchos enteros de 240 a 3840 px. **Copiar
+  enlace** incluye el ancho. El pie muestra las dimensiones reales y avisa si el
+  documento desborda horizontalmente. **Guías** superpone 12 columnas sin
+  alterar el HTML. **Reiniciar** vuelve a montar la vista, incluidas las
+  animaciones y los valores iniciales de los campos.
 - **Presentar** abre otra pestaña sin el estudio, al ancho completo del
-  navegador. Las URL locales requieren el servidor en marcha.
+  navegador. El botón **Volver al estudio** se oculta solo: acerca el puntero al
+  borde superior o toca la pantalla. También funciona **Esc** con el foco en el
+  lienzo. Recuperas el ancho anterior en la vista actual, sin recargar el
+  prototipo. Las URL locales requieren el servidor en marcha.
+- **Inspeccionar**: activa el selector y pulsa en la pieza o usa Tab e Intro
+  sobre un control. La selección no sigue enlaces. La ficha muestra el origen,
+  variante si existe, caja dibujada, estilos calculados y referencias Sass que
+  coinciden por valor con los colores. Son candidatos, no una deducción del
+  token original. **Copiar ficha** permite adjuntar las medidas a la tarea;
+  revisa cada estado y ancho. Esc cancela la selección.
 - **Ver código** permite copiar por separado el HTML y el SCSS originales,
   incluidos los componentes anidados. El código no se reconstruye desde el DOM.
+
+## Prototipos que se pueden retirar
+
+Para una prueba independiente, guarda todo bajo `design/components/{dominio}/` y
+`design/pages/{dominio}/`. No hace falta editar archivos comunes. Por ejemplo,
+`design/components/orders/es.json` puede contener:
+
+```json
+{
+  "texts": { "headline": "Mis pedidos" },
+  "pages": { "list": "Listado" },
+  "components": { "controls/buttons": "Botones" },
+  "roles": { "color-brand-orders-action": "Confirmar pedido" }
+}
+```
+
+El nombre de la carpeta da el prefijo: `{{ orders.headline }}` y
+`#pages/orders/list`. Para publicar una marca local define los valores en
+`components/orders/_theme.scss` y crea a su lado un `tokens.scss` con:
+
+```scss
+@use 'sass:meta';
+@use '../../catalog';
+@use 'theme';
+
+@include catalog.export-values(meta.module-variables('theme'));
+```
+
+Usa nombres de token únicos entre dominios. El estudio no sobreescribe títulos,
+roles ni tokens duplicados. Las páginas consumen el módulo local de tema, no el
+catálogo. Al retirar las dos carpetas desaparecen también los textos y muestras.
+Para una marca compartida sigue disponible el diccionario común.
 
 ## Preparar los tokens y los controles
 
@@ -90,7 +143,9 @@ real del doble envío se implementan y prueban en la app según
    `{{ orders.headline }}` y conserva la sintaxis
    `{{ 'orders.headline' | translate }}`. No ejecuta código del prototipo. Para
    modelar estados como vacío, error o confirmación, usa páginas separadas
-   enlazadas con `href="#pages/..."`.
+   enlazadas con `href="#pages/..."`. Para saltar a una sección de la misma
+   página usa un ancla normal como `href="#experiencia"`; el estudio la resuelve
+   dentro del lienzo.
 3. Reutiliza fragmentos mediante `<template data-use="search"></template>`. La
    ruta es relativa a `design/components/`, sin extensión. Se admite anidación.
    Cada hoja se añade una sola vez; los ciclos y las referencias ausentes
