@@ -3,7 +3,7 @@ import { dimensions, specification } from './measure.mjs';
 const MIN_WIDTH = 240;
 const MAX_WIDTH = 3840;
 const RETURN_DELAY = 3200;
-const REVEAL_EDGE = 48;
+const REVEAL_EDGE = 12;
 
 export function canvasWidth(value) {
   const width = Number(value);

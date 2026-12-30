@@ -14,6 +14,8 @@ export class StudioPage {
 
   public async open(name: string): Promise<void> {
     await this.page.getByRole('navigation').getByRole('link', { name }).click();
+    // The hash change replaces the group and clears the previous token filter.
+    await this.page.getByRole('heading', { level: 1, name }).waitFor();
   }
 
   public async filter(value: string): Promise<void> {

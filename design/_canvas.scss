@@ -118,15 +118,29 @@ iframe {
 
 .present .return {
   position: fixed;
-  top: $spacing-2xs;
+  top: 0;
   left: 50%;
   z-index: 1;
+  min-height: $spacing-md;
+  padding: 0 $spacing-3xs;
+  border-radius: 0 0 $border-radius-md $border-radius-md;
+  gap: $spacing-4xs;
+  font-size: $font-size-xs;
   color: $color-basic-white;
   background: $color-secondary-900;
   box-shadow: $shadow-md;
   border-color: $color-secondary-800;
   white-space: nowrap;
   transform: translate(-50%, calc(-100% - $spacing-md));
+
+  &:not(:hover, :focus-visible) span {
+    @include visually-hidden;
+  }
+
+  kbd {
+    border: 0;
+    padding: 0;
+  }
 
   &:is(.visible, :hover, :focus-visible) {
     transform: translateX(-50%);

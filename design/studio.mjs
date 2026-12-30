@@ -219,6 +219,7 @@ function render() {
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === `#${id}`) {
       link.setAttribute('aria-current', 'page');
+      link.scrollIntoView({ block: 'nearest' });
     } else {
       link.removeAttribute('aria-current');
     }
